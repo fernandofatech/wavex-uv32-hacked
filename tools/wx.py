@@ -18,6 +18,7 @@ Needs pyserial (and Pillow for picture).
 import argparse
 import csv
 import json
+import os
 import struct
 import sys
 import time
@@ -533,6 +534,182 @@ def cmd_theme(a):
     lk.finish()
 
 
+# ---------------------------------------------------------------------------- satellites and repeaters
+def locator(loc):
+    """Maidenhead locator → (lat, lon), centre of the square."""
+    loc = loc.strip()
+    lon = (ord(loc[0].upper()) - 65) * 20 - 180 + int(loc[2]) * 2
+    lat = (ord(loc[1].upper()) - 65) * 10 - 90 + int(loc[3])
+    if len(loc) >= 6:
+        lon += (ord(loc[4].lower()) - 97) * 5 / 60 + 2.5 / 60
+        lat += (ord(loc[5].lower()) - 97) * 2.5 / 60 + 1.25 / 60
+    else:
+        lon, lat = lon + 1, lat + 0.5
+    return lat, lon
+
+
+def read_tles(paths):
+    out = {}
+    for path in paths:
+        lines = [ln.rstrip() for ln in open(path) if ln.strip()]
+        for i in range(len(lines) - 2):
+            if lines[i + 1].startswith('1 ') and lines[i + 2].startswith('2 '):
+                out[lines[i].strip()] = (lines[i + 1], lines[i + 2])
+                out[int(lines[i + 2][2:7])] = (lines[i + 1], lines[i + 2])
+    return out
+
+
+def passes_for(sat, lat, lon, alt_m, t0, days, min_el):
+    """Passes of one satellite: rise, duration, max elevation, 9 points (az, el, range rate m/s). sgp4 + topocentric."""
+    import math
+    from sgp4.api import Satrec, jday
+    rec = Satrec.twoline2rv(*sat['tle'])
+    a, f = 6378.137, 1 / 298.257223563
+    e2 = f * (2 - f)
+    la, lo = math.radians(lat), math.radians(lon)
+    N = a / math.sqrt(1 - e2 * math.sin(la) ** 2)
+    h = alt_m / 1000
+    obs = ((N + h) * math.cos(la) * math.cos(lo), (N + h) * math.cos(la) * math.sin(lo), (N * (1 - e2) + h) * math.sin(la))
+
+    def gmst(jd):
+        t = (jd - 2451545.0) / 36525
+        g = 67310.54841 + (876600 * 3600 + 8640184.812866) * t + 0.093104 * t * t - 6.2e-6 * t ** 3
+        return math.radians((g % 86400) / 240)
+
+    def look(unix):
+        jd, fr = jday(1970, 1, 1, 0, 0, 0)
+        fr += unix / 86400
+        err, r, _ = rec.sgp4(jd, fr)
+        if err:
+            return None
+        g = gmst(jd + fr)
+        x = r[0] * math.cos(g) + r[1] * math.sin(g)
+        y = -r[0] * math.sin(g) + r[1] * math.cos(g)
+        z = r[2]
+        dx, dy, dz = x - obs[0], y - obs[1], z - obs[2]
+        sl, cl, so, co = math.sin(la), math.cos(la), math.sin(lo), math.cos(lo)
+        e = -so * dx + co * dy
+        n = -sl * co * dx - sl * so * dy + cl * dz
+        up = cl * co * dx + cl * so * dy + sl * dz
+        rng = math.sqrt(dx * dx + dy * dy + dz * dz)
+        return (math.degrees(math.atan2(e, n)) + 360) % 360, math.degrees(math.asin(up / rng)), rng
+
+    def el(t):
+        v = look(t)
+        return v[1] if v else -90
+
+    def cross(a, b):
+        for _ in range(20):
+            m = (a + b) / 2
+            if (el(a) > 0) == (el(m) > 0):
+                a = m
+            else:
+                b = m
+        return (a + b) / 2
+
+    out, end = [], t0 + days * 86400
+    prev, rise, t = el(t0), (t0 if el(t0) > 0 else None), t0 + 20
+    while t <= end:
+        e = el(t)
+        if prev <= 0 < e:
+            rise = cross(t - 20, t)
+        elif prev > 0 >= e and rise is not None:
+            st = cross(t - 20, t)
+            dur = st - rise
+            pts = []
+            for i in range(9):
+                ts = rise + dur * i / 8
+                az, elv, _ = look(ts)
+                rr = (look(ts + 0.5)[2] - look(ts - 0.5)[2]) * 1000
+                pts.append((az, max(0.0, elv), rr))
+            mx = max(el(x) for x in range(int(rise), int(st) + 1, 5))
+            if mx >= min_el and 60 <= dur < 65000:
+                out.append(dict(t=round(rise), dur=round(dur), max=mx, pts=pts))
+            rise = None
+        prev = e
+        t += 20
+    return out
+
+
+def sax_image(sats, lat, lon, t0, days, min_el, alt_m=0):
+    sats = sats[:16]
+    allp = []
+    for i, s in enumerate(sats):
+        for p in passes_for(s, lat, lon, alt_m, t0, days, min_el):
+            p['sat'] = i
+            allp.append(p)
+    allp.sort(key=lambda p: p['t'])
+    allp = allp[:890]
+    out = bytearray(400 + 36 * len(allp))
+    out[:4] = b'SAXB'
+    struct.pack_into('<IHH', out, 4, int(t0), len(allp), len(sats))
+    for i, s in enumerate(sats):
+        o = 16 + 24 * i
+        nm = s['name'][:7].encode('ascii')
+        out[o:o + len(nm)] = nm
+        struct.pack_into('<II', out, o + 8, round(s['down'] * 1e5), round((s.get('up') or 0) * 1e5))
+        out[o + 16] = tone_no(s['tone']) if s.get('tone') else 0
+        out[o + 17] = {'FM': 1, 'NFM': 2, 'AM': 3, 'USB': 4}.get(s.get('mode', ''), 0)   # Hacked Edition: receive mode
+    for i, p in enumerate(allp):
+        o = 400 + 36 * i
+        struct.pack_into('<IHBB', out, o, p['t'], p['dur'], p['sat'], min(90, round(p['max'])))
+        for j, (az, elv, rr) in enumerate(p['pts']):
+            out[o + 8 + j] = round(az / 2) % 180
+            out[o + 17 + j] = min(90, round(elv))
+            struct.pack_into('<b', out, o + 26 + j, max(-127, min(127, round(rr / 60))))
+    return bytes(out), allp
+
+
+def cmd_sat(a):
+    cfg = json.load(open(a.json))
+    tles = read_tles([os.path.expanduser(x) for x in cfg['tle_files']])
+    sats = []
+    for s in cfg['satellites']:
+        key = s.get('norad') or s['tle_name']
+        if key not in tles:
+            say(f"  no TLE for {s['name']} ({key}), left out")
+            continue
+        sats.append(dict(s, tle=tles[key]))
+    lat, lon = locator(cfg['locator']) if cfg.get('locator') else (cfg['lat'], cfg['lon'])
+    t0 = time.time() - 600
+    img, passes = sax_image(sats, lat, lon, t0, a.days, a.min_el, cfg.get('alt_m', 0))
+    say(f'{len(sats)} satellites, {len(passes)} passes over {a.days} days from {lat:.3f},{lon:.3f}')
+    for p in passes[:12]:
+        say(f"  {time.strftime('%d/%m %H:%M', time.localtime(p['t']))}  {sats[p['sat']]['name']:8} max {p['max']:4.1f}°  {p['dur'] // 60} min")
+    if a.dry:
+        open(a.dry, 'wb').write(img)
+        return
+    lk = Link(a.port)
+    lk.write_block(BASE['SAX'], img, 0x8000)
+    back = lk.read(BASE['SAX'], len(img))
+    say('satellites read back identical' if back == img else 'SATELLITES READ BACK DIFFERS')
+    lk.finish()
+
+
+def cmd_repeaters(a):
+    rows = list(csv.DictReader(open(a.csv, newline='')))
+    keep = []
+    for r in rows:
+        f = round(float(r['rx']) * 1e5)
+        sh = round(float(r['tx']) * 1e5) - f
+        nm = r['call'].upper()[:6].encode('ascii', 'replace')
+        keep.append((f, sh, round(float(r['lat']) * 600000), round(float(r['lon']) * 600000), tone_no(r['tone']) if r['tone'] else 0, nm))
+    keep.sort()
+    keep = keep[:4000]
+    img = bytearray(16 + 24 * len(keep))
+    img[:8] = b'RPXB' + struct.pack('<I', len(keep))
+    for i, (f, sh, la, lo, tn, nm) in enumerate(keep):
+        o = 16 + 24 * i
+        struct.pack_into('<IiiiBB', img, o, f, sh, la, lo, tn, 0)
+        img[o + 18:o + 18 + len(nm)] = nm
+    say(f'{len(keep)} repeaters')
+    lk = Link(a.port)
+    lk.write_block(BASE['RPX'], bytes(img))
+    back = lk.read(BASE['RPX'], len(img))
+    say('repeaters read back identical' if back == bytes(img) else 'REPEATERS READ BACK DIFFERS')
+    lk.finish()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--port', default='/dev/cu.usbserial-120')
@@ -567,6 +744,15 @@ def main():
     s = sub.add_parser('theme')
     s.add_argument('n', type=int)
     s.set_defaults(fn=cmd_theme)
+    s = sub.add_parser('sat', help='work out satellite passes and send them')
+    s.add_argument('json')
+    s.add_argument('--days', type=float, default=10)
+    s.add_argument('--min-el', type=float, default=5)
+    s.add_argument('--dry')
+    s.set_defaults(fn=cmd_sat)
+    s = sub.add_parser('repeaters', help='CSV with call,rx,tx,tone,lat,lon')
+    s.add_argument('csv')
+    s.set_defaults(fn=cmd_repeaters)
     a = ap.parse_args()
     a.fn(a)
 

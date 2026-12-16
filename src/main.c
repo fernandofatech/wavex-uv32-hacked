@@ -838,7 +838,14 @@ static inline const WxCfg *wxcfg(void)
 }
 #define RX_LOCK (wxcfg()->flags & 1u)
 #define FW_VER "9.0"
+#if WX_HACKED && !WX_PAGER
+#error "WX_HACKED needs WX_PAGER=1"
+#endif
+#if WX_HACKED
+#define FW_TAG " HX"                               /* Hacked Edition (PU2TQF) */
+#else
 #define FW_TAG ""                                  /* test build letter ("" for a release) */
+#endif
 static uint32_t ch_hide(uint32_t i);
 static void pal_load(void);
 static uint16_t crc16x(const uint8_t *p, uint32_t n);
@@ -1180,6 +1187,11 @@ static uint32_t rxf(void)                          /* the frequency really liste
    which are limited to half a watt, and not on channels marked as listen-only. */
 static uint32_t tx_band_ok(uint32_t f)
 {
+#if WX_HACKED
+    /* Hacked Edition: the Brazilian amateur bands this radio covers, 2 m (144-148) and 70 cm (430-440).
+       Everything else (air, marine, services, PMR, FRS) is listen only. */
+    return (f >= 14400000u && f <= 14800000u) || (f >= 43000000u && f <= 44000000u);
+#else
     uint32_t r;
     if ((f >= 14400000u && f <= 14800000u) || (f >= 22200000u && f <= 22500000u) || (f >= 42000000u && f <= 45000000u))
         return 1;                                  /* 8.0h: 1.25 m (222-225) added, experimental */
@@ -1194,6 +1206,7 @@ static uint32_t tx_band_ok(uint32_t f)
         return r == 0;
     }
     return 0;
+#endif
 }
 static uint32_t tx_ok(void)
 {
@@ -2029,6 +2042,7 @@ static void tl_open(void);
 static void tl_key(uint32_t k);
 static void hl_key(uint32_t k);
 static void cw_key(uint32_t k);
+static void cw_open(void);
 static void rg2_key(uint32_t k);
 static void hl_heard(uint32_t open);
 static uint16_t hl_pk;
@@ -2670,15 +2684,38 @@ static void retune(void)
 
 /* 1: a scan does not stop on channel i: marked "skip" in the list or on the radio, or outside the group chosen
    in Settings > Scan (All, Ham = 2 m and 70 cm, GMRS = 462/467 MHz, Air = 108-137 MHz, Other = the rest). */
+#if WX_HACKED
+/* Hacked Edition: the kind of band a frequency is in, for Settings > Scan (Brazil):
+   1 Ham (2 m, 70 cm), 2 Air (108-137, 225-400 AM), 3 Marine (156-163), 4 Walkie (PMR446, FRS),
+   5 Service (the rest of 136-174 and 400-520), 6 Other. */
+#define NGRP 7u
+static uint32_t band_grp(uint32_t f)
+{
+    if ((f >= 14400000u && f <= 14800000u) || (f >= 43000000u && f <= 44000000u)) return 1;
+    if ((f >= 10800000u && f < 13700000u) || (f >= 22500000u && f < 40000000u)) return 2;
+    if (f >= 15600000u && f <= 16302500u) return 3;
+    if ((f >= 44600000u && f <= 44620000u) || (f >= 46255000u && f <= 46772500u)) return 4;
+    if ((f >= 13600000u && f <= 17400000u) || (f >= 40000000u && f <= 52000000u)) return 5;
+    return 6;
+}
+#else
+#define NGRP 5u
+#endif
 static uint32_t scan_pass(uint32_t i)
 {
     uint32_t f = CH(i).f;
+#if WX_HACKED
+    if ((CH(i).flags & CH_SKIP) || sk_get(i))
+        return 1;
+    return scan_grp && band_grp(f) != scan_grp;
+#endif
     uint32_t ham = (f >= 14400000u && f <= 14800000u) || (f >= 22200000u && f <= 22500000u) || (f >= 42000000u && f <= 45000000u);
     uint32_t gm = f >= 46200000u && f <= 46800000u, air = f >= 10800000u && f < 13700000u;
     if ((CH(i).flags & CH_SKIP) || sk_get(i))
         return 1;
     return scan_grp == 1u ? !ham : scan_grp == 2u ? !gm : scan_grp == 3u ? !air : scan_grp == 4u ? ham || gm || air : 0;
 }
+
 
 static uint32_t ch_key(uint32_t i)                  /* 0: an empty place; else the zone is in the top four bits */
 {
@@ -2920,7 +2957,7 @@ static void set_load(void)
     rxm = (w[10] >> 6) & 3u;
     fmw_off = ((w[10] >> 5) & 1u) ^ 1u;            /* 8.5: the bit now means On, so FM watch starts Off (FM sounds cleaner) */
     saver_off = !((w[10] >> 8) & 1u);              /* the bit means "on" (7.2): off after 7.1 and on a fresh radio */
-    if (((w[10] >> 9) & 7u) <= 4u) scan_grp = (w[10] >> 9) & 7u;
+    if (((w[10] >> 9) & 7u) < NGRP) scan_grp = (w[10] >> 9) & 7u;
     wx_on = (w[10] >> 12) & 1u;
     sq_fac = (w[10] >> 13) & 1u;
     if (((w[11] & 0xFFu) | ((w[9] >> 14) << 8)) <= NCHAN) prio = (w[11] & 0xFFu) | ((w[9] >> 14) << 8);
@@ -3057,7 +3094,7 @@ static void set_flush(void)
 
 static void ab_switch(void);
 /* ---- tools: signal hunter and spectrum ----------------------------------------------------------- */
-enum { SCR_HOME, SCR_MENU, SCR_HUNT, SCR_SPEC, SCR_APPS, SCR_GPS, SCR_RANGE, SCR_FLAP, SCR_WPT, SCR_SNAKE, SCR_TEXT, SCR_TET, SCR_DTMF, SCR_PAC, SCR_SAT, SCR_APRS, SCR_SMTR, SCR_OFFS, SCR_RPT, SCR_HW, SCR_FC, SCR_CLK, SCR_TOOLS, SCR_LOG, SCR_CW, SCR_REG, SCR_CHK, SCR_CHM, SCR_PAGER, SCR_BRI };   /* values of in_menu: which screen is up */
+enum { SCR_HOME, SCR_MENU, SCR_HUNT, SCR_SPEC, SCR_APPS, SCR_GPS, SCR_RANGE, SCR_FLAP, SCR_WPT, SCR_SNAKE, SCR_TEXT, SCR_TET, SCR_DTMF, SCR_PAC, SCR_SAT, SCR_APRS, SCR_SMTR, SCR_OFFS, SCR_RPT, SCR_HW, SCR_FC, SCR_CLK, SCR_TOOLS, SCR_LOG, SCR_CW, SCR_REG, SCR_CHK, SCR_CHM, SCR_PAGER, SCR_BRI, SCR_BAND };   /* values of in_menu: which screen is up */
 static void set_mode(uint32_t m);
 static void home_draw(void);
 static void move(uint32_t up);
@@ -3444,6 +3481,10 @@ static void hw_release(void);
 static void hl_close(void);
 static void tool_close(void)
 {
+#if WX_HACKED
+    if (in_menu == SCR_SAT)
+        ch_mp = 0;                                 /* leave the satellite's mode behind */
+#endif
     st_txf = 0;
     if (in_menu == SCR_HW)
         hw_release();
@@ -3637,7 +3678,11 @@ static void menu_row(uint32_t i)
         break;
     }
     case MI_SAVER: v = saver_off ? "Off" : "On"; break;
+#if WX_HACKED
+    case MI_SCAN: { static const char *const gn[NGRP] = { "All", "Ham", "Air", "Marine", "Walkie", "Service", "Other" }; v = gn[scan_grp]; break; }
+#else
     case MI_SCAN: { static const char *const gn[5] = { "All", "Ham", "GMRS", "Air", "Other" }; v = gn[scan_grp]; break; }
+#endif
     case MI_SKIPS: {                               /* how many channels are marked on the radio; OK clears them */
         uint32_t c = 0, r;
         for (uint32_t k = 0; k < NCHAN; k++)
@@ -3980,7 +4025,7 @@ static void menu_change(uint32_t more)
         saver_off ^= 1u;
         break;
     case MI_SCAN:
-        scan_grp = more ? (scan_grp < 4u ? scan_grp + 1u : 0) : (scan_grp ? scan_grp - 1u : 4u);
+        scan_grp = more ? (scan_grp < NGRP - 1u ? scan_grp + 1u : 0) : (scan_grp ? scan_grp - 1u : NGRP - 1u);
         break;
     case MI_SKIPS:                                 /* every channel back into the scan */
         for (uint32_t k = SK_WORD; k < SK_WORD + 13u; k++)
@@ -5211,11 +5256,25 @@ static void gps_open(void)
 }
 
 /* ---- range scanner: sweep a band over and over and keep a list of where signals were found ------- */
+#if WX_HACKED
+/* Hacked Edition: the Brazilian band plan. go = where BAND puts the VFO, md = receive mode (1 FM, 2 NFM, 3 AM),
+   si = tuning step (index in steps[]). RANGE sweeps lo-hi in `step`. */
+static const struct { char name[8]; uint32_t lo, hi, go; uint16_t step; uint8_t md, si; } bands[] = {
+    {"2 m", 14400000, 14800000, 14600000, 1250, 1, 2}, {"70 cm", 43000000, 44000000, 43900000, 1250, 1, 2},
+    {"Sat 2m", 14580000, 14600000, 14580000, 500, 1, 0}, {"Sat 70", 43500000, 43800000, 43680000, 500, 1, 0},
+    {"Air", 11800000, 13700000, 11800000, 2500, 3, 3}, {"MilAir", 22500000, 40000000, 24300000, 2500, 3, 3},
+    {"Marine", 15600000, 16202500, 15680000, 2500, 1, 3}, {"PMR446", 44600625, 44619375, 44600625, 1250, 2, 1},
+    {"FRS", 46256250, 46771250, 46256250, 1250, 2, 1}, {"Sondes", 40000000, 40600000, 40300000, 1000, 2, 0},
+    {"WxSat", 13700000, 13800000, 13790000, 500, 1, 0}, {"VHF svc", 14800000, 17400000, 15000000, 1250, 2, 2},
+    {"UHF svc", 44000000, 47000000, 45000000, 1250, 2, 2}, {"VFO+-1", 0, 0, 0, 0, 0, 0}
+};
+#else
 static const struct { char name[8]; uint32_t lo, hi; uint16_t step; } bands[] = {
     {"2 m", 14400000, 14800000, 1250}, {"70 cm", 44000000, 45000000, 2500}, {"GMRS", 46255000, 46272500, 1250},
     {"MURS", 15182000, 15460000, 1250}, {"Marine", 15600000, 15740000, 2500}, {"Air", 11800000, 13700000, 2500},
     {"1.25 m", 22200000, 22500000, 2000}, {"MilAir", 22500000, 40000000, 2500}, {"VFO+-1", 0, 0, 0}
 };
+#endif
 #define NBANDS (sizeof bands / sizeof bands[0])
 #define NHITS 8u
 static struct { uint32_t f; uint16_t level, seen; } hits[NHITS];
@@ -5337,6 +5396,53 @@ static void rg_key(uint32_t k)
         home_draw();
     }
 }
+
+#if WX_HACKED
+/* ---- BAND (Hacked Edition): pick a band and the VFO lands there with the right mode and step ------ */
+static uint8_t bd_i;
+static void bd_draw(void)
+{
+    uint32_t r;
+    for (uint32_t i = 0; i + 1u < NBANDS; i++) {
+        uint32_t on = i == bd_i;
+        ln_clear(21);
+        ln_str(0, bands[i].name);
+        ln_num(8, udiv(bands[i].lo, 100000, &r), 3, ' ');
+        ln[11] = '-';
+        ln_num(12, udiv(bands[i].hi, 100000, &r), 3, ' ');
+        ln_str(16, bands[i].md == 3u ? "AM" : bands[i].md == 2u ? "NFM" : "FM");
+        text(&F_SML, 8, 48 + i * 17u, ln, on ? C_BG : C_TEXT, on ? C_ACCENT : C_BG);
+    }
+}
+static void bd_open(void)
+{
+    if (mode == M_FM)
+        set_mode(before_fm);
+    in_menu = SCR_BAND;
+    lcd_clear();
+    status_top(0);
+    text_c(&F_MED, 24, "Bands", C_TEXT, C_BG);
+    text_c(&F_S8, 296, "Up/Down  OK: tune  back", C_DIM, C_BG);
+    bd_draw();
+}
+static void bd_key(uint32_t k)
+{
+    if (k == K_BACK)
+        tool_close();
+    else if (k == K_UP || k == K_DOWN) {
+        bd_i = (uint8_t)(k == K_DOWN ? (bd_i + 2u < NBANDS ? bd_i + 1u : 0) : (bd_i ? bd_i - 1u : NBANDS - 2u));
+        bd_draw();
+    } else if (k == K_OK) {
+        in_menu = SCR_HOME;
+        freq = bands[bd_i].go;
+        rxm = bands[bd_i].md;
+        step_i = bands[bd_i].si;
+        ch_mp = 0;
+        set_mode(M_VFO);
+        home_draw();
+    }
+}
+#endif
 
 /* ---- GPS waypoints: six saved places, with distance and direction from where you are ---------------
    Kept in their own flash page (0x0801F800), written with the same register sequence as the settings. */
@@ -5702,6 +5808,7 @@ static void wp_key(uint32_t k)
     }
 }
 
+#if !WX_HACKED                                      /* Hacked Edition: no Snake */
 static void game_over(void)
 {
     text_c(&F_MED, 140, " GAME OVER  OK ", C_TEXT, C_RED);
@@ -5830,6 +5937,7 @@ static void sn_key(uint32_t k)
 /* ---- Pac-Man: 19 x 21 maze of 12-pixel tiles, three ghosts --------------------------------------------
    The maze is stored as its left half (columns 0-9, column 9 the middle) and mirrored. '#' wall, '.' dot,
    'o' power pill, '-' the ghost-house door (ghosts only), ' ' empty. Row 9 wraps round at the sides. */
+#endif /* !WX_HACKED (Snake) */
 #if !WX_PAGER                                      /* 9.0: the pager build leaves out Pac-Man too (room) */
 #define PM_W 19u
 #define PM_H 21u
@@ -6059,6 +6167,7 @@ static void pm_key(uint32_t k)
         pm_want = 3;
 }
 #endif
+#if !WX_HACKED                                      /* Hacked Edition: no Flappy (room for BAND and CW) */
 
 /* ---- Flappy: like the real one. Any key flaps; fly through the gaps. Sky, green pipes with lips, ground.
    Positions in 1/16 pixel; one frame every 9 main-loop passes. */
@@ -6179,6 +6288,7 @@ static void fl_key(uint32_t k)
     }
 }
 
+#endif /* !WX_HACKED (Flappy) */
 #if !WX_PAGER
 /* ---- Tetris: 10 x 20 well of 13-pixel cells. P1/P2 or 4/6 move, Up/2/OK turn, Down/8 drop. ------------ */
 #define TR_X 10u
@@ -8931,6 +9041,12 @@ static void st_follow(void)
     }
     k = udiv(down, 49965, &r);
     f = rr >= 0 ? down - udiv((uint32_t)rr * k, 10000, &r) : down + udiv((uint32_t)(-rr) * k, 10000, &r);
+#if WX_HACKED
+    if (sa->pad[0] >= 1u && sa->pad[0] <= 4u && (ch_mp >> 2) != sa->pad[0]) {   /* the satellite's own mode (1 FM 2 NFM 3 AM 4 USB) */
+        ch_mp = (uint8_t)(sa->pad[0] << 2);
+        st_last = 0;
+    }
+#endif
     if (f > freq + 30u || freq > f + 30u || st_last == 0) {        /* retune in steps of 300 Hz or more */
         freq = f;
         rf_tune();
@@ -9317,8 +9433,13 @@ static uint32_t app_i;
 #include "icons.h"
 static const struct { char name[8]; uint16_t color; } apps[] = {           /* label, icon colour */
     {"RADIO", C_BLUE}, {"SCOPE", C_GREEN}, {"HUNT", C_ORNG}, {"SCAN", C_RED}, {"SONDE", C_CYAN}, {"DUAL", C_ORNG},
-    {"FM", C_BLUE}, {"GPS", C_BLUE}, {"SETUP", C_DIM}, {"RANGE", C_PURP}, {"FLAPPY", C_GREEN}, {"WAYPT", C_GREEN},
-    {"SNAKE", C_GREEN}, {"TEXT", C_PURP}, {"TETRIS", C_PURP}, {"DTMF", C_GREEN}, {"PACMAN", C_YEL},
+    {"FM", C_BLUE}, {"GPS", C_BLUE}, {"SETUP", C_DIM}, {"RANGE", C_PURP},
+#if WX_HACKED
+    {"BAND", C_CYAN}, {"WAYPT", C_GREEN}, {"CW", C_YEL},
+#else
+    {"FLAPPY", C_GREEN}, {"WAYPT", C_GREEN}, {"SNAKE", C_GREEN},
+#endif
+    {"TEXT", C_PURP}, {"TETRIS", C_PURP}, {"DTMF", C_GREEN}, {"PACMAN", C_YEL},
     {"SAT", C_ORNG}, {"APRS", C_GREEN}, {"COMPASS", C_RED}, {"SMETER", C_YEL}, {"REPEAT", C_CYAN}, {"COUNTER", C_ORNG}, {"CLOCK", C_BLUE}, {"TOOLS", C_DIM}
 #if WX_PAGER
     , {"PAGER", C_PURP}
@@ -9505,9 +9626,17 @@ static void apps_launch(uint32_t i)
         menu_draw();
         break;
     case 9: rg_open(); break;
+#if !WX_HACKED
     case 10: fl_open(); break;
+#else
+    case 10: bd_open(); break;
+#endif
     case 11: wp_open(); break;
+#if !WX_HACKED
     case 12: sn_open(); break;
+#else
+    case 12: cw_open(); break;
+#endif
     case 13: t_open(); break;
 #if !WX_PAGER
     case 14: tr_open(); break;
@@ -10498,12 +10627,12 @@ static void hl_key(uint32_t k)
    # plays the APRS callsign; * changes the speed. Sound from the speaker only, nothing is transmitted. */
 static uint8_t cw_wpm;                            /* 0 = 15 wpm */
 #define CW_WPM (cw_wpm ? cw_wpm : 15u)
+static const uint8_t mc[36] = {                    /* bits from the top: 1 = dash; length in the low 3 bits */
+    0x42, 0x84, 0xA4, 0x83, 0x01, 0x24, 0xC3, 0x04, 0x02, 0x74, 0xA3, 0x44, 0xC2, 0x82, 0xE3, 0x64,
+    0xD4, 0x43, 0x03, 0x81, 0x23, 0x14, 0x63, 0x94, 0xB4, 0xC4,
+    0xFD, 0x7D, 0x3D, 0x1D, 0x0D, 0x05, 0x85, 0xC5, 0xE5, 0xF5 };
 static void cw_char(uint32_t c)                    /* one letter or digit, then the gap after it */
 {
-    static const uint8_t mc[36] = {                /* bits from the top: 1 = dash; length in the low 3 bits */
-        0x42, 0x84, 0xA4, 0x83, 0x01, 0x24, 0xC3, 0x04, 0x02, 0x74, 0xA3, 0x44, 0xC2, 0x82, 0xE3, 0x64,
-        0xD4, 0x43, 0x03, 0x81, 0x23, 0x14, 0x63, 0x94, 0xB4, 0xC4,
-        0xFD, 0x7D, 0x3D, 0x1D, 0x0D, 0x05, 0x85, 0xC5, 0xE5, 0xF5 };
     uint32_t r, dot = udiv(1200u, CW_WPM, &r), v, n;
     if (c == ' ') {
         boot_note(0, dot * 4u);
@@ -10546,11 +10675,92 @@ static void cw_open(void)
     cw_draw();
     text_c(&F_S8, 250, "OK: 5 letters to copy", C_DIM, C_BG);
     text_c(&F_S8, 268, "#: my call   *: speed", C_DIM, C_BG);
+#if WX_HACKED
+    text_c(&F_S8, 232, "P1: TX DE call  P2: TX CQ", C_ORNG, C_BG);
+#endif
     text_c(&F_S8, 286, "back: leave", C_DIM, C_BG);
 }
+#if WX_HACKED
+/* Hacked Edition: send text on the air as MCW, a 700 Hz tone keyed in Morse on FM, with the same tone path
+   as DTMF while talking (microphone off, the chip's tone generator into the transmitter). Only where
+   tx_ok() allows (Brazil: 2 m and 70 cm), within the 3 minute limit. */
+static void cw_tx(const char *s)
+{
+    uint32_t r, dot = udiv(1200u, CW_WPM, &r), v, n, r50;
+    if (!tx_ok()) {
+        text_c(&F_S8, 190, "No TX here", C_RED, C_BG);
+        return;
+    }
+    text_c(&F_MED, 170, " ON AIR ", C_BG, C_RED);
+    tx_start();
+    r50 = rf_read(0x50);
+    rf_write(0x50, 0xBB20);
+    rf_write(0x30, 0xC3FA);                        /* microphone off */
+    rf_write(0x71, 7227);                          /* 700 Hz, in the units of the DTMF table */
+    rf_write(0x72, 0);
+    rf_write(0x50, 0x3B20);                        /* tones out */
+    delay_ms(250);
+    for (; *s; s++) {
+        uint32_t c = (uint8_t)*s;
+        if (c == ' ') {
+            delay_ms(dot * 4u);
+            continue;
+        }
+        v = c >= 'A' && c <= 'Z' ? mc[c - 'A'] : c >= '0' && c <= '9' ? mc[26u + c - '0'] : c == '/' ? 0x95u : 0;
+        n = v & 7u;
+        for (uint32_t i = 0; i < n; i++) {
+            rf_write(0x70, 0xD300);
+            delay_ms((v & (0x80u >> i)) ? dot * 3u : dot);
+            rf_write(0x70, 0x0000);
+            delay_ms(dot);
+        }
+        delay_ms(dot * 2u);
+    }
+    rf_write(0x50, 0xBB20);
+    rf_write(0x70, 0x0000);
+    rf_audio(0);
+    delay_ms(30);
+    rf_write(0x30, 0xC1FE);                        /* microphone back, as tx_start set it up */
+    rf_write(0x50, r50);
+    tx_stop();
+    lcd_rect(0, 170, WIDTH, 24, C_BG);
+}
+static void cw_call(char *g)                       /* the APRS call sign, or else Studio's */
+{
+    if (ap_call) {
+        ap_unpack(g);
+        return;
+    }
+    {
+        const char *t = xr(STU_BASE + 0x34u, 12, 0);
+        uint32_t i = 0;
+        if (stu_fl & 0x80u)
+            for (; i < 10u && t[i] >= ' ' && t[i] < 0x7F; i++)
+                g[i] = t[i];
+        g[i] = 0;
+    }
+}
+#endif
 static void cw_key(uint32_t k)
 {
-    char g[8];
+    char g[16];
+#if WX_HACKED
+    if (k == K_P1 || k == K_P2) {                  /* P1: "DE call" on the air; P2: "CQ CQ DE call K" */
+        char m[40];
+        uint32_t n = 0;
+        cw_call(g);
+        if (!g[0]) {
+            text_c(&F_S8, 190, "Set a callsign first", C_ORNG, C_BG);
+            return;
+        }
+        for (const char *p = k == K_P2 ? "CQ CQ DE " : "DE "; *p; p++) m[n++] = *p;
+        for (const char *p = g; *p && n < 30u; p++) m[n++] = *p;
+        if (k == K_P2) { m[n++] = ' '; m[n++] = 'K'; }
+        m[n] = 0;
+        cw_tx(m);
+        return;
+    }
+#endif
     if (k == K_BACK)
         tl_open();
     else if (k == K_STAR) {
@@ -11043,11 +11253,15 @@ static void on_key(uint32_t k)
     if (in_menu >= SCR_RANGE) {
         if (in_menu == SCR_RANGE) rg_key(k);
         else if (in_menu == SCR_WPT) wp_key(k);
+#if !WX_HACKED
         else if (in_menu == SCR_SNAKE) sn_key(k);
+#endif
 #if !WX_PAGER
         else if (in_menu == SCR_PAC) pm_key(k);
 #endif
+#if !WX_HACKED
         else if (in_menu == SCR_FLAP) fl_key(k);
+#endif
 #if !WX_PAGER
         else if (in_menu == SCR_TET) tr_key(k);
 #endif
@@ -11072,6 +11286,9 @@ static void on_key(uint32_t k)
         }
         else if (in_menu == SCR_LOG) hl_key(k);
         else if (in_menu == SCR_CW) cw_key(k);
+#if WX_HACKED
+        else if (in_menu == SCR_BAND) bd_key(k);
+#endif
         else if (in_menu == SCR_REG) rg2_key(k);
         else if (k == K_BACK) tool_close();       /* any screen without keys of its own: back still leaves */
         return;
@@ -11538,9 +11755,9 @@ static void boot_show(void)
     lcd_rect(82, 312, 76, 3, C_CYAN);
     if (stu_fl & 4u)                               /* 9.0: the version at a glance (Parsons): under the name, or in the
                                                       corner when a call sign takes that place; not over a Studio picture */
-        text(&F_S8, 164, 4, "WaveX " FW_VER, C_DIM, C_BG);
+        text(&F_S8, 164, 4, "WaveX " FW_VER FW_TAG, C_DIM, C_BG);
     else
-        text_c(&F_S8, 292, "WaveX " FW_VER, C_DIM, C_BG);
+        text_c(&F_S8, 292, "WaveX " FW_VER FW_TAG, C_DIM, C_BG);
     }
     if (stu_fl & 4u) {                             /* the call sign, and under it Studio's second line */
         char *t = xr(STU_BASE + 0x34u, 36, 0);
@@ -11998,14 +12215,18 @@ void main_c(void)
                 }
             }
         }
+#if !WX_HACKED
         if (in_menu == SCR_SNAKE)
             sn_tick();
+#endif
 #if !WX_PAGER
         if (in_menu == SCR_PAC)
             pm_tick();
 #endif
+#if !WX_HACKED
         if (in_menu == SCR_FLAP)
             fl_tick();
+#endif
 #if !WX_PAGER
         if (in_menu == SCR_TET)
             tr_tick();
