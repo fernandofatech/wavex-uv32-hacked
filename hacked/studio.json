@@ -1,0 +1,31 @@
+{
+  "call": "PU2TQF",
+  "line2": "HACKED EDITION",
+  "id_minutes": 10,
+  "picture": true,
+  "colours": {
+    "background": "#07040F",
+    "topbar": "#1A0B2E",
+    "cards": "#120A24",
+    "text": "#E8F7FF",
+    "dim": "#7A6BA8",
+    "highlight": "#FF2BD6",
+    "green": "#39FF88",
+    "red": "#FF3355",
+    "cyan": "#00F0FF",
+    "blue": "#2F7BFF",
+    "yellow": "#FFE600",
+    "meter_empty": "#2A1A44",
+    "orange": "#FF8A00",
+    "purple": "#A040FF",
+    "groups": "#3A1F66",
+    "topband": "#FF2BD6",
+    "chosen": "#2B0F4A",
+    "accent": "#00F0FF"
+  },
+  "tune": [[440, 70], [0, 20], [554, 70], [0, 20], [659, 70], [0, 20], [880, 90], [0, 30],
+           [659, 60], [0, 20], [880, 60], [0, 20], [1109, 70], [0, 20], [1319, 260]],
+  "roger": [[1319, 50], [0, 25], [988, 50], [0, 25], [1760, 70]],
+  "chime": [[1568, 60], [0, 30], [2093, 90]],
+  "keys": [0, 0, 0, 0]
+}
