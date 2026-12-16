@@ -2124,7 +2124,16 @@ static void status_top(uint32_t level)          /* time left; percent, signal, b
     batt_icon();
     draw_bars(level);
     local_time(b);
+#if WX_HACKED
+    if (b[0] != '-') {                             /* Hacked Edition: 24-hour, as the military reads it */
+        b[5] = 0;
+        lcd_rect(0, 0, 116, 22, C_BAR);
+        text(&F_MED, 10, 0, b, C_TEXT, C_BAR);
+    }
+    if (0) {
+#else
     if (b[0] != '-') {                             /* 12-hour: "4:39 AM" */
+#endif
         uint32_t h = (uint32_t)(b[0] - '0') * 10u + (uint32_t)(b[1] - '0'), r, h12;
         char t[9];
         udiv(h, 12, &h12);
@@ -2336,6 +2345,7 @@ static void draw_freq_std(void)
     }
 }
 
+#if !WX_HACKED
 static void draw_freq_au(void);
 static void draw_name_au(void)
 {
@@ -2452,13 +2462,22 @@ static void draw_freq_au(void)
 
 /* 8.5c: the home readout of #11 (the name large in channel mode) with AU Light; the other themes keep the 8.5b
    layout (the frequency large) */
+#endif
 static void draw_name(void)
 {
+#if WX_HACKED
+    draw_name_std();
+#else
     if (theme == THEME_AU_LIGHT) draw_name_au(); else draw_name_std();
+#endif
 }
 static void draw_freq(void)
 {
+#if WX_HACKED
+    draw_freq_std();
+#else
     if (theme == THEME_AU_LIGHT) draw_freq_au(); else draw_freq_std();
+#endif
 }
 
 static void of_short(uint32_t at, int32_t s)       /* "+0.6", "+0.15", "-5.0", "+12.5", "+290" into ln (5 places) */
@@ -2636,7 +2655,7 @@ static void draw_rx(void)
 }
 
 /* The other side, small, at the bottom: "B 146.520 2M CALL". */
-static void draw_other(void)
+__attribute__((unused)) static void draw_other(void)
 {
     uint32_t r, f = other.mode == M_CH ? CH(other.ch).f : other.freq, mhz;
     if (in_menu)
@@ -2655,10 +2674,17 @@ static void draw_other(void)
 }
 
 static void draw_gps_home(void);
+#if WX_HACKED
+static void tac_draw(uint32_t all);
+#endif
 static void draw_all(void)
 {
+#if WX_HACKED
+    tac_draw(1);
+#else
     draw_gps_home();
     draw_other();
+#endif
     draw_name();
     draw_status();
     draw_freq();
@@ -5011,7 +5037,7 @@ static uint32_t moving(void)
 }
 
 /* The line at the bottom of the home screen while the GPS runs: "GPS 12mph 235SW   21:39". */
-static void draw_gps_home(void)
+__attribute__((unused)) static void draw_gps_home(void)
 {
     char b[10];
     uint32_t r;
@@ -11862,6 +11888,211 @@ static void vx_poll(void)
     if (vx_at && !--vx_at)
         speak(vx_txt, slen(vx_txt));
 }
+
+/* ---- tactical panel (Hacked Edition): under the main card, from y 200 to the bottom ------------------
+   Left, one line each: call and flag; the band here and whether it may transmit; side B; Zulu time and
+   grid locator; the next satellite pass; satellites and height, or speed and heading. Right: a radar scope,
+   sweeping all the time: faster while scanning, red while transmitting, a blip each time a signal opens. */
+#define TAC_Y 200u
+#define RD_X 196
+#define RD_Y 264
+#define RD_R 34
+static uint32_t tac_sum[6];
+static void tac_row(uint32_t i, uint32_t color)    /* ln on row i, only if it changed */
+{
+    uint32_t h = color, n = 0;
+    for (; ln[n] && n < 18u; n++)
+        h = h * 31u + (uint8_t)ln[n];
+    ln[n] = 0;
+    if (h == tac_sum[i])
+        return;
+    tac_sum[i] = h;
+    lcd_rect(10, TAC_Y + 18u + i * 16u, 150, 16, C_TILE);
+    text(&F_S8, 12, TAC_Y + 18u + i * 16u, ln, color, C_TILE);
+}
+static void tac_point(uint32_t a, uint32_t r, uint32_t *x, uint32_t *y)
+{
+    *x = (uint32_t)(RD_X + ((sm_sin(a + 1024u) * (int32_t)r) >> 7));
+    *y = (uint32_t)(RD_Y - ((sm_sin(a) * (int32_t)r) >> 7));
+}
+static void rd_ray(uint32_t a, uint32_t c)
+{
+    uint32_t x, y;
+    for (uint32_t r = 3; r < RD_R - 2; r += 2) {
+        tac_point(a, r, &x, &y);
+        lcd_rect(x, y, 2, 2, c);
+    }
+}
+static void rd_frame(void)
+{
+    uint32_t x, y;
+    for (uint32_t a = 0; a < 4096u; a += 64u) {
+        tac_point(a, RD_R, &x, &y);
+        lcd_rect(x, y, 2, 2, C_GREEN);
+        if (!(a & 127u)) {
+            tac_point(a, RD_R / 2, &x, &y);
+            lcd_rect(x, y, 1, 1, C_DIM);
+        }
+    }
+    for (int32_t d = -RD_R + 4; d <= RD_R - 4; d += 4) {
+        lcd_rect((uint32_t)(RD_X + d), RD_Y, 1, 1, C_DIM);
+        lcd_rect(RD_X, (uint32_t)(RD_Y + d), 1, 1, C_DIM);
+    }
+}
+static uint16_t rd_a, rd_t1, rd_t2;
+static struct { uint16_t a; uint8_t x, y; } rd_b[6];
+static uint8_t rd_bi;
+static void rd_step(void)
+{
+    uint32_t x, y, hot = txing ? C_RED : C_GREEN;
+    rd_ray(rd_t2, C_TILE);                         /* the tail end fades out */
+    rd_ray(rd_t1, C_SEG);
+    rd_t2 = rd_t1;
+    rd_t1 = rd_a;
+    rd_a = (uint16_t)((rd_a + (scanning ? 160u : 64u)) & 4095u);
+    rd_ray(rd_a, hot);
+    lcd_rect(RD_X - 1u, RD_Y - 1u, 3, 3, hot);
+    for (uint32_t i = 0; i < 6u; i++)              /* a blip goes when the sweep comes round to it again */
+        if (rd_b[i].x && ((rd_a - rd_b[i].a) & 4095u) < (scanning ? 160u : 64u)) {
+            lcd_rect(rd_b[i].x, rd_b[i].y, 4, 4, C_TILE);
+            rd_b[i].x = 0;
+        }
+    if ((is_open || txing) && !(rd_a & 255u)) {    /* a contact: closer to the middle the stronger it is */
+        uint32_t lv = s_level(), r = lv >= 12u ? 6u : RD_R - 4u - lv * 2u;
+        tac_point(rd_a, r, &x, &y);
+        if (rd_b[rd_bi].x)
+            lcd_rect(rd_b[rd_bi].x, rd_b[rd_bi].y, 4, 4, C_TILE);
+        rd_b[rd_bi].a = rd_a;
+        rd_b[rd_bi].x = (uint8_t)(x - 1u);
+        rd_b[rd_bi].y = (uint8_t)(y - 1u);
+        lcd_rect(x - 1u, y - 1u, 4, 4, txing ? C_RED : C_YEL);
+        rd_bi = (uint8_t)(rd_bi < 5u ? rd_bi + 1u : 0);
+    }
+    if (!(rd_a & 1023u))
+        rd_frame();                                /* the rings and cross again, where the sweep wore them */
+}
+static void tac_draw(uint32_t all)
+{
+    uint32_t r, f = mode == M_CH ? CH(ch).f : freq, now;
+    if (in_menu || nb_left)
+        return;
+    if (all) {
+        char g[16];
+        rcard(6, TAC_Y, 228, 118, C_TILE);
+        lcd_rect(6, TAC_Y, 228, 17, C_GROUP);
+        cw_call(g);
+        ln_clear(21);
+        ln_str(0, "TAC // ");
+        ln_str(7, g[0] ? g : "HX");
+        text(&F_S8, 12, TAC_Y, ln, C_ACCENT, C_GROUP);
+        lcd_rect(200, TAC_Y + 3u, 26, 6, C_BLUE);   /* for Ukraine */
+        lcd_rect(200, TAC_Y + 9u, 26, 6, C_YEL);
+        for (uint32_t i = 0; i < 6u; i++)
+            tac_sum[i] = 0;
+        for (uint32_t i = 0; i < 6u; i++)
+            rd_b[i].x = 0;
+        rd_frame();
+    }
+    ln_clear(21);                                  /* the band, and may it transmit */
+    if (mode == M_FM)
+        ln_str(0, "BROADCAST FM");
+    else {
+        uint32_t i = 0, ok = tx_band_ok(f) && !RX_LOCK && !(mode == M_CH && (CH(ch).flags & CH_NOTX));
+        while (i + 1u < NBANDS && !(f >= bands[i].lo && f <= bands[i].hi))
+            i++;
+        ln_str(0, i + 1u < NBANDS ? bands[i].name : f < 30000000u ? "VHF" : "UHF");
+        ln_str(8, ok ? "TX OK" : "RX ONLY");
+        tac_row(0, ok ? C_GREEN : C_ORNG);
+    }
+    if (mode == M_FM)
+        tac_row(0, C_DIM);
+    {                                              /* the other side */
+        uint32_t of = other.mode == M_CH ? CH(other.ch).f : other.freq;
+        ln_clear(21);
+        ln[0] = ab ? 'A' : 'B';
+        ln_num(2, udiv(of, 100000, &r), 3, ' ');
+        ln[5] = '.';
+        ln_num(6, udiv(r, 100, &r), 3, '0');
+        ln_str(10, other.mode == M_CH ? CH(other.ch).name : "VFO");
+        tac_row(1, C_TEXT);
+    }
+    ln_clear(21);                                  /* Zulu time and grid */
+    if (!gps_on)
+        ln_str(0, "GPS OFF");
+    else if (!g_time[0])
+        ln_str(0, "GPS ACQUIRING");
+    else {
+        ln[0] = g_time[0]; ln[1] = g_time[1]; ln[2] = g_time[3]; ln[3] = g_time[4]; ln[4] = 'Z';
+        if (g_fix) {
+            uint32_t lo = (uint32_t)(g_loni + 108000000), la = (uint32_t)(g_lati + 54000000);
+            ln[7] = (char)('A' + udiv(lo, 12000000, &lo));
+            ln[8] = (char)('A' + udiv(la, 6000000, &la));
+            ln[9] = (char)('0' + udiv(lo, 1200000, &lo));
+            ln[10] = (char)('0' + udiv(la, 600000, &la));
+            ln[11] = (char)('a' + udiv(lo, 50000, &r));
+            ln[12] = (char)('a' + udiv(la, 25000, &r));
+        } else
+            ln_str(7, "NO FIX");
+    }
+    tac_row(2, gps_on && g_fix ? C_TEXT : C_ORNG);
+    ln_clear(21);                                  /* the next satellite pass */
+    now = utc_now();
+    if (!st_np)
+        ln_str(0, "SAT NO PASSES");
+    else if (!now)
+        ln_str(0, "SAT WAIT GPS TIME");
+    else {
+        uint32_t woke = xf_wake();
+        const Pass *p;
+        for (; st_first < st_np; st_first++) {
+            p = ST_P(st_first);
+            if (p->t + p->dur >= now)
+                break;
+        }
+        if (st_first < st_np) {
+            p = ST_P(st_first);
+            ln_str(0, ST_S(p->sat)->name);
+            ln[8] = ' ';
+            if (p->t <= now)
+                ln_str(9, " NOW ");
+            else
+                st_span(9, p->t - now);
+            ln_num(16, p->maxel, 2, ' ');
+            {                                      /* two minutes before it rises: said aloud, once a pass */
+                static uint16_t told;                  /* pass number + 1 (no initial values: no .data here) */
+                if (p->t > now && p->t - now <= 120u && told != st_first + 1u) {
+                    char nm[9];
+                    uint32_t k = 0;
+                    told = (uint16_t)(st_first + 1u);
+                    for (const char *q = ST_S(p->sat)->name; k < 8u && q[k] > ' '; k++)
+                        nm[k] = q[k];
+                    nm[k] = 0;
+                    vx_set("satelite", nm);
+                }
+            }
+        } else
+            ln_str(0, "SAT ALL PAST");
+        if (woke)
+            hw_release();
+    }
+    tac_row(3, ln[9] == ' ' && ln[10] == 'N' ? C_GREEN : C_TEXT);
+    ln_clear(21);                                  /* moving: speed and heading; else satellites and height */
+    if (gps_on && g_fix && moving()) {
+        ln_num(0, udiv(g_kn10 * 1852u, 10000, &r), 3, ' ');
+        ln_str(3, "KMH");
+        ln_num(8, g_course, 3, '0');
+        ln_str(12, wind8[udiv(g_course * 2u + 45u, 90, &r) & 7u]);
+    } else if (gps_on && g_fix) {
+        ln_str(0, "SATS");
+        ln_num(5, g_sats, 2, '0');
+        ln_str(8, "ALT");
+        ln_str(12, g_alt);
+    }
+    tac_row(4, C_DIM);
+    ln_clear(21);
+    ln_str(0, scanning ? "SCANNING" : txing ? "TRANSMIT" : is_open ? "CONTACT" : "STANDBY");
+    tac_row(5, txing ? C_RED : is_open ? C_YEL : scanning ? C_GREEN : C_DIM);
+}
 #endif
 
 static void boot_note(uint32_t hz, uint32_t ms)
@@ -12073,7 +12304,7 @@ void main_c(void)
         char g[16];
         cw_call(g);
         vx_sync();
-        vx_set("bemvindo", g[0] ? g : 0);
+        vx_set("slava bemvindo", g[0] ? g : 0);
     }
 #endif
     /* The memory chip is left alone: no voice from it, no backup, no loading. */
@@ -12087,6 +12318,9 @@ void main_c(void)
     cable_brr = R32(0x4001380Cu);                  /* the loader's cable speed (115200); the GPS speed comes from it */
     if (cable_brr < 100u || cable_brr > 5000u)
         cable_brr = 833u;
+#if WX_HACKED
+    gps_keep = 1;
+#endif
     if (gps_keep)
         gps_start();
     bt_pins(0);                                    /* Bluetooth wires idle the factory way before the module wakes */
@@ -12107,6 +12341,12 @@ void main_c(void)
         ck_poll();
 #if WX_HACKED
         vx_poll();
+        if (in_menu == SCR_HOME && !nb_left && !pager_active) {
+            if (!(tick & 15u))
+                rd_step();
+            if ((tick & 255u) == 128u)
+                tac_draw(0);
+        }
 #endif
         dmr_step();
         if ((tick & 63u) == 0 && in_menu == SCR_CLK)
@@ -12378,7 +12618,9 @@ void main_c(void)
                 }
                 else if (in_menu == SCR_HOME) {
                     gps_new = 0;
+#if !WX_HACKED
                     draw_gps_home();
+#endif
                 }
             }
         }

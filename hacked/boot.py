@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Start-up picture of the Hacked Edition: 240 x 320, cyberpunk, PU2TQF.
+"""Start-up picture of the Hacked Edition: 240 x 320, military, with a tribute to Ukraine.
+The bottom 42 dots stay plain: the radio writes the call sign and Studio's second line there.
 python3 hacked/boot.py → hacked/boot.png (and boot-preview.png, 3x)."""
 import math
 import random
@@ -10,135 +11,119 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H = 240, 320
 AQUI = Path(__file__).resolve().parent
 SUP = '/System/Library/Fonts/Supplemental/'
-BG = (6, 4, 14)
-CYAN = (0, 240, 255)
-MAG = (255, 30, 200)
-YEL = (255, 230, 0)
-PUR = (140, 60, 255)
+BG = (10, 15, 7)
+OLIVE = (36, 48, 24)
+KHAKI = (201, 185, 138)
+AMBER = (224, 176, 64)
+PHOS = (124, 255, 79)
+UA_B = (0, 87, 183)
+UA_Y = (255, 215, 0)
 
 
 def font(name, size):
-    return ImageFont.truetype(name, size)
-
-
-def glow(base, layer, radius, times=2):
-    g = layer.filter(ImageFilter.GaussianBlur(radius))
-    for _ in range(times):
-        base = Image.alpha_composite(base, g)
-    return Image.alpha_composite(base, layer)
+    return ImageFont.truetype(SUP + name, size)
 
 
 def main():
-    random.seed(73)
-    S = 3                                    # draw at 3x and shrink: smooth lines on the small screen
+    random.seed(1991)                          # the year of Ukraine's independence
+    S = 3
     w, h = W * S, H * S
     img = Image.new('RGBA', (w, h), BG + (255,))
     d = ImageDraw.Draw(img)
 
-    # sky: vertical gradient purple → black
-    for y in range(h // 2):
-        t = y / (h / 2)
-        c = tuple(int(BG[i] * t + (40, 6, 60)[i] * (1 - t)) for i in range(3))
-        d.line([(0, y), (w, y)], fill=c + (255,))
+    # topographic contours, faint, like a field map
+    for k in range(9):
+        cx, cy = random.uniform(0, w), random.uniform(0, h * 0.8)
+        for ring in range(1, 9):
+            r = ring * random.uniform(22, 30) * S / 3 * 3
+            pts = []
+            for i in range(73):
+                a = i / 72 * 2 * math.pi
+                rr = r * (1 + 0.18 * math.sin(3 * a + k) + 0.08 * math.sin(7 * a + ring))
+                pts.append((cx + rr * math.cos(a), cy + rr * 0.8 * math.sin(a)))
+            d.line(pts, fill=(22, 31, 15), width=S)
+    # grid squares with map numbers
+    for x in range(0, w, 60 * S):
+        d.line([(x, 0), (x, h)], fill=(26, 36, 18), width=1)
+    for y in range(0, h, 60 * S):
+        d.line([(0, y), (w, y)], fill=(26, 36, 18), width=1)
 
-    # neon sun with bands
-    sun = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sun)
-    cx, cy, r = w // 2, int(h * 0.555), 52 * S
-    for y in range(cy - r, cy + 1):
-        t = (y - (cy - r)) / r
-        col = tuple(int(YEL[i] * (1 - t) + MAG[i] * t) for i in range(3))
-        half = int(math.sqrt(max(0, r * r - (y - cy) ** 2)))
-        band = (y - (cy - r)) // (5 * S)
-        if y > cy - r * 0.45 and band % 2 and (cy - y) < r * 0.6:
-            continue
-        sd.line([(cx - half, y), (cx + half, y)], fill=col + (255,))
-    img = glow(img, sun, 14 * S, 1)
+    # title
+    d.text((10 * S, 4 * S), 'UV-32', font=font('Impact.ttf', 40 * S), fill=KHAKI)
+    d.text((10 * S, 45 * S), 'TACTICAL // HACKED EDITION', font=font('DIN Condensed Bold.ttf', 12 * S), fill=AMBER)
+    # small flag, top right
+    fx, fy = 182 * S, 12 * S
+    d.rectangle([fx, fy, fx + 46 * S, fy + 15 * S], fill=UA_B)
+    d.rectangle([fx, fy + 15 * S, fx + 46 * S, fy + 30 * S], fill=UA_Y)
+    d.rectangle([fx, fy, fx + 46 * S, fy + 30 * S], outline=KHAKI, width=S)
 
-    # city skyline in front of the sun
+    # radar scope
+    cx, cy, R = 120 * S, 140 * S, 62 * S
+    scope = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(scope)
+    for k in range(60):                        # the sweep, fading behind
+        a0 = math.radians(-50 - k * 1.2)
+        a1 = math.radians(-50 - (k + 1) * 1.2)
+        alpha = int(170 * (1 - k / 60) ** 2)
+        sd.polygon([(cx, cy), (cx + R * math.cos(a0), cy + R * math.sin(a0)),
+                    (cx + R * math.cos(a1), cy + R * math.sin(a1))], fill=PHOS + (alpha,))
+    img = Image.alpha_composite(img, scope.filter(ImageFilter.GaussianBlur(S)))
     d = ImageDraw.Draw(img)
-    x = 0
-    horizon = int(h * 0.60)
-    while x < w:
-        bw = random.randint(10, 26) * S
-        bh = random.randint(10, 46) * S
-        d.rectangle([x, horizon - bh, x + bw, horizon], fill=(10, 6, 24, 255))
-        for wy in range(horizon - bh + 4 * S, horizon - 3 * S, 6 * S):
-            for wx in range(x + 3 * S, x + bw - 3 * S, 5 * S):
-                if random.random() < 0.22:
-                    d.rectangle([wx, wy, wx + S, wy + S], fill=random.choice([CYAN, MAG, YEL]) + (255,))
-        x += bw + random.randint(0, 3) * S
-    # antenna mast with waves on the tallest building
-    ax = int(w * 0.72)
-    d.rectangle([ax - 9 * S, horizon - 70 * S, ax + 9 * S, horizon], fill=(10, 6, 24, 255), outline=PUR + (255,), width=S)
-    d.ellipse([ax - 2 * S, horizon - 102 * S, ax + 2 * S, horizon - 98 * S], fill=MAG + (255,))
-    d.line([(ax, horizon - 70 * S), (ax, horizon - 100 * S)], fill=CYAN + (255,), width=S)
-    waves = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    wd = ImageDraw.Draw(waves)
-    for k in range(1, 4):
-        rr = k * 9 * S
-        box = [ax - rr, horizon - 100 * S - rr, ax + rr, horizon - 100 * S + rr]
-        wd.arc(box, 200, 340, fill=CYAN + (255,), width=S)
-    img = glow(img, waves, 4 * S, 1)
-
-    # perspective grid floor
-    grid = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(grid)
-    for i in range(-14, 15):
-        gd.line([(cx + i * 9 * S, horizon), (cx + i * 90 * S, h)], fill=MAG + (255,), width=S)
-    y, step = horizon, 3 * S
-    while y < h:
-        gd.line([(0, y), (w, y)], fill=MAG + (255,), width=S)
-        step = int(step * 1.32) + S
-        y += step
-    img = glow(img, grid, 3 * S, 1)
-
-    # title block
-    layer = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(layer)
-    f_big = font(SUP + 'Impact.ttf', 50 * S)
-    f_mono = font(SUP + 'Andale Mono.ttf', 11 * S)
-    f_tag = font(SUP + 'DIN Condensed Bold.ttf', 22 * S)
-    t = 'UV-32'
-    tw = ld.textlength(t, font=f_big)
-    ty = 14 * S
-    ld.text(((w - tw) / 2 - 3 * S, ty), t, font=f_big, fill=MAG + (255,))       # chromatic split
-    ld.text(((w - tw) / 2 + 3 * S, ty), t, font=f_big, fill=CYAN + (255,))
-    ld.text(((w - tw) / 2, ty), t, font=f_big, fill=(245, 245, 255, 255))
-    tag = 'HACKED EDITION'
-    tw = ld.textlength(tag, font=f_tag)
-    ld.rectangle([(w - tw) / 2 - 6 * S, 70 * S, (w + tw) / 2 + 6 * S, 94 * S], fill=YEL + (255,))
-    ld.text(((w - tw) / 2, 71 * S), tag, font=f_tag, fill=BG + (255,))
-    img = glow(img, layer, 6 * S, 1)
-
-    # glitch slices
-    for _ in range(7):
-        y0 = random.randint(16, 60) * S
-        hh = random.randint(1, 2) * S
-        dx = random.choice([-1, 1]) * random.randint(2, 5) * S
-        strip = img.crop((0, y0, w, y0 + hh))
-        img.paste(strip, (dx, y0))
-
-    # terminal lines over the floor
+    for r in (R, R * 2 // 3, R // 3):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(60, 140, 40), width=S)
+    d.line([(cx - R, cy), (cx + R, cy)], fill=(60, 140, 40), width=S)
+    d.line([(cx, cy - R), (cx, cy + R)], fill=(60, 140, 40), width=S)
+    for deg in range(0, 360, 10):
+        a = math.radians(deg)
+        r0 = R + (2 if deg % 30 else 5) * S
+        d.line([(cx + R * math.cos(a), cy + R * math.sin(a)), (cx + r0 * math.cos(a), cy + r0 * math.sin(a))],
+               fill=(90, 170, 60), width=S)
+    a = math.radians(-50)
+    d.line([(cx, cy), (cx + R * math.cos(a), cy + R * math.sin(a))], fill=PHOS, width=2 * S)
+    glowl = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glowl)
+    for bx, by, br in ((0.34, -0.42, 4), (-0.5, 0.2, 3), (0.12, 0.55, 3), (0.62, 0.18, 2)):
+        x, y = cx + bx * R, cy + by * R
+        gd.ellipse([x - br * S, y - br * S, x + br * S, y + br * S], fill=UA_Y + (255,))
+    img = Image.alpha_composite(img, glowl.filter(ImageFilter.GaussianBlur(2 * S)))
+    img = Image.alpha_composite(img, glowl)
     d = ImageDraw.Draw(img)
-    lines = ['> rx 14-660 / 894-1850 MHz', '> tx 144-148 / 430-440 (BR ham)', '> band scan cw sat aprs pager', '> PU2TQF // root access granted']
-    yy = int(h * 0.68)
-    d.rectangle([6 * S, yy - 5 * S, w - 6 * S, yy + 4 * 15 * S + 2 * S], fill=(4, 2, 10, 255), outline=CYAN + (255,), width=S)
-    for ln in lines:
-        d.text((12 * S, yy), ln, font=f_mono, fill=(CYAN if ln[2:4] != 'PU' else YEL) + (255,))
-        yy += 15 * S
+    small = font('DIN Condensed Bold.ttf', 10 * S)
+    for txt, ang in (('N', -90), ('E', 0), ('S', 90), ('W', 180)):
+        a = math.radians(ang)
+        tx, ty = cx + (R + 11 * S) * math.cos(a), cy + (R + 11 * S) * math.sin(a)
+        d.text((tx, ty), txt, font=small, fill=KHAKI, anchor='mm')
 
-    # scanlines and vignette
-    sl = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    sld = ImageDraw.Draw(sl)
-    for y in range(0, h, 3 * S):
-        sld.line([(0, y), (w, y)], fill=(0, 0, 0, 70), width=S)
-    img = Image.alpha_composite(img, sl)
+    # HUD brackets around the scope
+    L = 14 * S
+    for (x, y, sx, sy) in ((40, 58, 1, 1), (200, 58, -1, 1), (40, 214, 1, -1), (200, 214, -1, -1)):
+        x, y = x * S, y * S
+        d.line([(x, y), (x + sx * L, y)], fill=AMBER, width=2 * S)
+        d.line([(x, y), (x, y + sy * L)], fill=AMBER, width=2 * S)
 
-    small = img.convert('RGB').resize((W, H), Image.LANCZOS)
-    small.save(AQUI / 'boot.png')
-    small.resize((W * 3, H * 3), Image.NEAREST).save(AQUI / 'boot-preview.png')
-    print('ok', AQUI / 'boot.png')
+    # Ukraine: the flag across, the salute and its answer
+    y0 = 218 * S
+    d.rectangle([0, y0, w, y0 + 24 * S], fill=UA_B)
+    d.rectangle([0, y0 + 24 * S, w, y0 + 48 * S], fill=UA_Y)
+    uni = font('Arial Unicode.ttf', 15 * S)
+    d.text((w / 2, y0 + 12 * S), 'СЛАВА УКРАЇНІ', font=uni, fill=UA_Y, anchor='mm', stroke_width=S // 2, stroke_fill=UA_Y)
+    d.text((w / 2, y0 + 36 * S), 'ГЕРОЯМ СЛАВА', font=uni, fill=UA_B, anchor='mm', stroke_width=S // 2, stroke_fill=UA_B)
+
+    # terminal lines
+    mono = font('DIN Condensed Bold.ttf', 11 * S)
+    d.text((8 * S, 268 * S), '> TX 144-148 / 430-440   RX 14-1850 MHz', font=mono, fill=AMBER)
+
+    img = img.convert('RGB')
+    # the bottom band is the radio's
+    ImageDraw.Draw(img).rectangle([0, 278 * S, w, h], fill=BG)
+    # scanlines, very light
+    sl = ImageDraw.Draw(img)
+    for y in [v for v in range(0, 278 * S, 3 * S) if not 218 * S <= v <= 266 * S]:
+        sl.line([(0, y), (w, y)], fill=(0, 0, 0), width=1)
+    small_img = img.resize((W, H), Image.LANCZOS)
+    small_img.save(AQUI / 'boot.png')
+    small_img.resize((W * 3, H * 3), Image.NEAREST).save(AQUI / 'boot-preview.png')
+    print('boot.png', small_img.size)
 
 
 if __name__ == '__main__':

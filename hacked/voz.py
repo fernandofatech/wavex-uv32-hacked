@@ -4,21 +4,22 @@
 Every word is spoken by the macOS voice (Luciana by default), cut of its silence, made 8000 samples a second
 and IMA ADPCM (4 bits, low nibble first, from 0), then indexed as the firmware reads it at VC_INDEX:
 "UVV1", count, rate, 0; count entries of key[12] address(u32) samples(u32), sorted by key; the sounds after.
-Keys: "D0".."D9" digits, "LA".."LZ" letters, lower-case words; the firmware spells what it does not find."""
+Keys: "D0".."D9" digits, "LA".."LZ" letters (NATO alphabet), lower-case words; the firmware spells what it does not find."""
 import array, os, struct, subprocess, sys, tempfile, wave
 
-BASE, TOP, RATE = 0x1B8000, 0x1F0000, 8000
+BASE, TOP, RATE = 0x1B8000, 0x1F0000, 6000
 WORDS = {
     **{f'D{d}': w for d, w in enumerate('zero um dois três quatro cinco seis sete oito nove'.split())},
     **dict(zip([f'L{c}' for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
-               'á bê cê dê é éfe gê agá i jota cá éle ême êne ó pê quê érre ésse tê u vê dáblio xis ípsilon zê'.split())),
+               'Alfa Bravo Tchárli Délta Éco Fóxtrot Gólf Rotél Índia Júliet Quílo Líma Máique Novêmber Óscar Papá '
+               'Quebéc Romêo Siérra Tângo Iuniform Víctor Uísqui Écsrei Iânqui Zulu'.split())),
     'ponto': 'ponto', 'canal': 'canal', 'memoria': 'memória', 'zona': 'zona', 'todas': 'todas',
     'vfo': 'vê éfe ó', 'auto': 'automático', 'fm': 'éfe ême', 'nfm': 'éfe ême estreito', 'am': 'á ême',
     'usb': 'u ésse bê', 'radio': 'rádio éfe ême', 'varredura': 'varredura',
     'trava': 'teclado travado', 'destrava': 'teclado liberado', 'txno': 'transmissão bloqueada aqui',
     'ocupado': 'canal ocupado', 'msg': 'nova mensagem', 'gpsbusca': 'buscando gê pê ésse', 'tempo': 'tempo esgotado',
     'parado': 'parado', 'nada': 'nenhuma estação', 'pulado': 'canal pulado', 'semoffset': 'sem deslocamento aqui',
-    'bemvindo': 'Bem-vindo,', 'no': 'nenhuma', 'messages': 'mensagem',
+    'satelite': 'Atenção: satélite em dois minutos.', 'bemvindo': 'Bem-vindo,', 'slava': 'Slava Ukraíni! Glória à Ucrânia.', 'no': 'nenhuma', 'messages': 'mensagem',
     # BAND app, in the order of bands[] (bda = first)
     'bda': 'dois metros', 'bdb': 'setenta centímetros', 'bdc': 'satélite, dois metros',
     'bdd': 'satélite, setenta centímetros', 'bde': 'aviação', 'bdf': 'aviação militar', 'bdg': 'marítimo',
@@ -63,7 +64,7 @@ def ima(samples):
     return bytes(out[i] | out[i + 1] << 4 for i in range(0, len(out), 2)), len(samples)
 
 
-def build(voice='Luciana', rate=185):
+def build(voice='Luciana', rate=215):
     keys = sorted(WORDS, key=lambda k: k.encode())
     head = 16 + 20 * len(keys)
     data, ents = bytearray(), []
