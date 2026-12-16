@@ -121,7 +121,7 @@ def main():
 
     # terminal lines over the floor
     d = ImageDraw.Draw(img)
-    lines = ['> rx 14-660 / 894-1850 MHz', '> tx 136-174 / 220-260 / 400-520', '> scope hunt sonde aprs sat', '> PU2TQF // root access granted']
+    lines = ['> rx 14-660 / 894-1850 MHz', '> tx 144-148 / 430-440 (BR ham)', '> band scan cw sat aprs pager', '> PU2TQF // root access granted']
     yy = int(h * 0.68)
     d.rectangle([6 * S, yy - 5 * S, w - 6 * S, yy + 4 * 15 * S + 2 * S], fill=(4, 2, 10, 255), outline=CYAN + (255,), width=S)
     for ln in lines:
