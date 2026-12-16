@@ -2207,9 +2207,17 @@ static void name_put(uint32_t color)              /* ln, left in the card where 
     text(&F_MED, 18, Y_NAME + 7u, ln, color, C_TILE);   /* 8.5c: the sharp medium font (no doubled small one) */
 }
 
+#if WX_HACKED
+static void vx_set(const char *a, const char *b);
+static void vx_sync(void);
+static void vx_note(const char *s);
+#endif
 /* A short message where the name is; the name comes back after a second and a half. */
 static void note(const char *s)
 {
+#if WX_HACKED
+    vx_note(s);
+#endif
     if (in_menu)
         return;
     ln_clear(21);
@@ -5440,6 +5448,13 @@ static void bd_key(uint32_t k)
         ch_mp = 0;
         set_mode(M_VFO);
         home_draw();
+        {
+            char t[6] = "bd";
+            t[2] = (char)('a' + bd_i);
+            t[3] = 0;
+            vx_sync();
+            vx_set(t, 0);
+        }
     }
 }
 #endif
@@ -6473,6 +6488,7 @@ static void tr_key(uint32_t k)
    the pulse, plus hiss for the noisy sounds. 8000 samples a second go to tts_out(), -127..127. */
 static const int8_t tts_sin[256] = {0,3,6,9,12,16,19,22,25,28,31,34,37,40,43,46,49,51,54,57,60,63,65,68,71,73,76,78,81,83,85,88,90,92,94,96,98,100,102,104,106,107,109,111,112,113,115,116,117,118,120,121,122,122,123,124,125,125,126,126,126,127,127,127,127,127,127,127,126,126,126,125,125,124,123,122,122,121,120,118,117,116,115,113,112,111,109,107,106,104,102,100,98,96,94,92,90,88,85,83,81,78,76,73,71,68,65,63,60,57,54,51,49,46,43,40,37,34,31,28,25,22,19,16,12,9,6,3,0,-3,-6,-9,-12,-16,-19,-22,-25,-28,-31,-34,-37,-40,-43,-46,-49,-51,-54,-57,-60,-63,-65,-68,-71,-73,-76,-78,-81,-83,-85,-88,-90,-92,-94,-96,-98,-100,-102,-104,-106,-107,-109,-111,-112,-113,-115,-116,-117,-118,-120,-121,-122,-122,-123,-124,-125,-125,-126,-126,-126,-127,-127,-127,-127,-127,-127,-127,-126,-126,-126,-125,-125,-124,-123,-122,-122,-121,-120,-118,-117,-116,-115,-113,-112,-111,-109,-107,-106,-104,-102,-100,-98,-96,-94,-92,-90,-88,-85,-83,-81,-78,-76,-73,-71,-68,-65,-63,-60,-57,-54,-51,-49,-46,-43,-40,-37,-34,-31,-28,-25,-22,-19,-16,-12,-9,-6,-3};
 enum { K_VOICED = 1, K_HISS_S = 2, K_HISS_SH = 4, K_HISS_LOW = 6, K_HISSMASK = 6, K_STOP = 8, K_SILENT = 16 };
+#if !WX_HACKED
 typedef struct { char code; uint8_t f1, f2, f3, a12, a3n, dur, kind; } Phon;   /* formants in units of 16 Hz; dur in 5 ms */
 static const Phon phons[] = {
     /* vowels */
@@ -6757,6 +6773,7 @@ static void tts_say(const char *s, uint32_t n)
     }
     tts_frames(&phons[32], 8, 0, 0, 0);
 }
+#endif
 
 /* The sound goes out the way the factory's voice prompts did (set-up at 0x0800CD40, start at 0x0800CEB0):
    timer 1 channel 4 on PA11 as a 48 kHz pulse train of 2000 steps, a new width every sixth pulse = 8000
@@ -6849,6 +6866,29 @@ static void beep_out(uint32_t talk)                /* a key beep, or the talk pe
     spk_end();
 }
 
+#if WX_HACKED
+static void vc_check(void);
+static void speak(const char *s, uint32_t n)       /* Hacked Edition: the recorded Portuguese words in the memory chip */
+{
+    uint32_t woke;
+    if (no_speak)
+        return;
+    woke = xf_wake();
+    if (!vc_n)
+        vc_check();
+    if (vc_n) {
+        if (is_open)
+            squelch(0);
+        rf_write(0x30, 0x0000);
+        spk_begin(vc_arr, vc_arr >> 1);
+        tts_dead = 0;
+        vc_say(s, n);
+        spk_end();
+    }
+    if (woke)
+        hw_release();
+}
+#else
 static void speak(const char *s, uint32_t n)
 {
     if (is_open)
@@ -6859,6 +6899,7 @@ static void speak(const char *s, uint32_t n)
     tts_say(s, n);
     spk_end();
 }
+#endif
 
 
 /* ---- the second memory chip (serial flash) --------------------------------------------------------
@@ -7053,7 +7094,11 @@ __attribute__((unused)) static void xf_report(void)
    Index at VC_INDEX: "UVV1", count (u32), sample rate (u32), 0; then count entries of 20 bytes sorted by
    key: key[12] (zero padded; words in lower case, "LA".."LZ" letters, "D0".."D9" digits), address (u32),
    number of samples (u32). Sounds are IMA ADPCM, 4 bits a sample, low nibble first, starting from 0. */
+#if WX_HACKED
+#define VC_INDEX 0x1B8000u                         /* Hacked Edition: the Portuguese voice, written by tools/wx.py voice */
+#else
 #define VC_INDEX 0x167000u
+#endif
 static const uint16_t ima_step[89] = { 7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767 };
 static const int8_t ima_idx[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
 
@@ -7103,6 +7148,19 @@ __attribute__((unused)) static void vc_sample(int32_t v)
     uint32_t n = 0;
     if (tts_dead)
         return;
+#if WX_HACKED
+    {
+        static uint32_t cnt, down;
+        if (!(++cnt & 255u)) {
+            uint32_t k = scan() != K_NONE;
+            if ((k && !down) || !(R16(GPIOA + IDR) & (1u << 10))) {
+                tts_dead = 1;
+                return;
+            }
+            down = k;
+        }
+    }
+#endif
     while (!(R32(TIM1_BASE + 0x10) & 1u))
         if (++n > 20000u) {
             tts_dead = 1;
@@ -8103,7 +8161,11 @@ static void t_poll(void)
             nb_show(t_say_slot);                   /* heard from home: an iPhone-style banner, OK opens it */
         msg_chime();
         if (!no_speak && t_say_slot < T_LOG && tlog[t_say_slot].st == TS_GOT) {
+#if WX_HACKED
+            speak("msg", 3);
+#else
             speak(tlog[t_say_slot].t, tlog[t_say_slot].len);
+#endif
             t_modem_rx();
             t_now += 3000u;
             t_lastbusy = t_now;
@@ -11708,6 +11770,100 @@ static void boot_wave(uint32_t r, uint32_t color)  /* a ring: a coloured half di
     half_disc(120, 126, 8, C_YEL, 1);
 }
 
+#if WX_HACKED
+/* ---- the voice of the Hacked Edition: what changes on the home screen is said in Portuguese ----------
+   Channel and its number, zone, frequency digit by digit, receive mode, scan; the notes (keys locked, no
+   transmit here, busy...). Half a second after the last change, never over a signal or while talking. */
+static char vx_txt[28];
+static uint32_t vx_at, vx_was[6];
+static void vx_set(const char *a, const char *b)
+{
+    uint32_t n = 0;
+    for (; *a && n < 26u; a++)
+        vx_txt[n++] = *a;
+    if (b) {
+        vx_txt[n++] = ' ';
+        for (; *b && n < 27u; b++)
+            vx_txt[n++] = *b;
+    }
+    vx_txt[n] = 0;
+    vx_at = 250;                                   /* main loop passes, about half a second */
+}
+static void vx_now(uint32_t *v)
+{
+    v[0] = mode; v[1] = ch; v[2] = zone; v[3] = freq; v[4] = rxm; v[5] = scanning;
+}
+static void vx_sync(void)
+{
+    vx_now(vx_was);
+}
+static uint32_t vx_dig(char *o, uint32_t v, uint32_t w)   /* v in at least w digits */
+{
+    char t[10];
+    uint32_t k = 0, r, n = 0;
+    do {
+        v = udiv(v, 10, &r);
+        t[k++] = (char)('0' + r);
+    } while ((v || k < w) && k < 10u);
+    while (k)
+        o[n++] = t[--k];
+    o[n] = 0;
+    return n;
+}
+static void vx_note(const char *s)
+{
+    static const char *const en[] = { "Keys locked", "Keys unlocked", "Locked: hold *", "No transmit on this freq.", "Busy",
+        "New message", "Getting GPS position", "Timer done", "Stopped", "No station found", "Skipped", "No offset here" };
+    static const char pt[][10] = { "trava", "destrava", "trava", "txno", "ocupado", "msg", "gpsbusca", "tempo", "parado",
+        "nada", "pulado", "semoffset" };
+    for (uint32_t i = 0; i < sizeof en / sizeof en[0]; i++) {
+        const char *a = en[i], *b = s;
+        while (*a && *a == *b)
+            a++, b++;
+        if (!*a && !*b) {
+            vx_set(pt[i], 0);
+            return;
+        }
+    }
+}
+static void vx_poll(void)
+{
+    uint32_t now[6];
+    char b[20];
+    if (txing || ptt || is_open)
+        return;                                    /* later: never over a signal or a transmission */
+    vx_now(now);
+    if (in_menu == SCR_HOME && (now[0] != vx_was[0] || now[1] != vx_was[1] || now[2] != vx_was[2] || now[3] != vx_was[3] ||
+                                now[4] != vx_was[4] || now[5] != vx_was[5])) {
+        static const char *const md[5] = { "auto", "fm", "nfm", "am", "usb" };
+        if (now[5]) {
+            if (!vx_was[5])
+                vx_set("varredura", 0);
+        } else if (now[2] != vx_was[2]) {
+            vx_dig(b, now[2], 1);
+            vx_set("zona", now[2] ? b : "todas");
+        } else if (now[4] != vx_was[4] && now[0] == vx_was[0] && now[1] == vx_was[1] && now[3] == vx_was[3])
+            vx_set(md[now[4] < 5u ? now[4] : 0], 0);
+        else if (now[0] == M_CH) {
+            vx_dig(b, CH(ch).num, 1);
+            vx_set(now[0] != vx_was[0] ? "memoria canal" : "canal", b);
+        } else if (now[0] == M_VFO) {
+            uint32_t r, n = vx_dig(b, udiv(freq, 100000, &r), 1), d;
+            b[n++] = ' '; b[n++] = 'p'; b[n++] = 'o'; b[n++] = 'n'; b[n++] = 't'; b[n++] = 'o'; b[n++] = ' ';
+            d = vx_dig(b + n, r, 5);
+            while (d > 1u && b[n + d - 1u] == '0')
+                d--;
+            b[n + d] = 0;
+            vx_set(now[0] != vx_was[0] ? "vfo" : b, now[0] != vx_was[0] ? b : 0);
+        } else
+            vx_set("radio", 0);
+        vx_sync();
+    }
+    if (vx_at && !--vx_at)
+        speak(vx_txt, slen(vx_txt));
+}
+#endif
+
 static void boot_note(uint32_t hz, uint32_t ms)
 {
     uint32_t phase = 0, step = hz * 2097u, n = ms * 8u;     /* 2^24 / 8000 = 2097: phase in 1/2^24 turns */
@@ -11912,6 +12068,14 @@ void main_c(void)
     rf_tune();
     r30 = rf_read(0x30);
     boot_play();
+#if WX_HACKED
+    {
+        char g[16];
+        cw_call(g);
+        vx_sync();
+        vx_set("bemvindo", g[0] ? g : 0);
+    }
+#endif
     /* The memory chip is left alone: no voice from it, no backup, no loading. */
     puts_("#chip r30=");
     put_hex(r30, 4);
@@ -11941,6 +12105,9 @@ void main_c(void)
         }
 #endif
         ck_poll();
+#if WX_HACKED
+        vx_poll();
+#endif
         dmr_step();
         if ((tick & 63u) == 0 && in_menu == SCR_CLK)
             ck_draw();

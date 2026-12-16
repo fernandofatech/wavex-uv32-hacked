@@ -710,6 +710,18 @@ def cmd_repeaters(a):
     lk.finish()
 
 
+def cmd_voice(a):
+    img = open(a.bin, 'rb').read()
+    if img[:4] != b'UVV1' or 0x1B8000 + len(img) > 0x1F0000:
+        raise SystemExit('not a voice pack for 0x1B8000 (hacked/voz.py makes one)')
+    say(f'voice: {struct.unpack_from("<I", img, 4)[0]} words, {len(img)} bytes')
+    lk = Link(a.port)
+    lk.write_block(0x1B8000, img)
+    back = lk.read(0x1B8000, len(img))
+    say('voice read back identical' if back == img else 'VOICE READ BACK DIFFERS')
+    lk.finish()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--port', default='/dev/cu.usbserial-120')
@@ -753,6 +765,9 @@ def main():
     s = sub.add_parser('repeaters', help='CSV with call,rx,tx,tone,lat,lon')
     s.add_argument('csv')
     s.set_defaults(fn=cmd_repeaters)
+    s = sub.add_parser('voice', help='Hacked Edition voice pack (hacked/voz.py) at 0x1B8000')
+    s.add_argument('bin')
+    s.set_defaults(fn=cmd_voice)
     a = ap.parse_args()
     a.fn(a)
 
