@@ -39,3 +39,12 @@ def cw(d):                         # C W in Morse: -.-. .--
 
 for name, fn in (('BAND', band), ('CW', cw)):
     print('  {' + ','.join(map(str, icon(fn))) + '},  /* ' + name + ' (Hacked Edition) */')
+
+
+def sos(d):                        # warning triangle with an exclamation mark
+    d.polygon([(18, 1), (35, 33), (1, 33)], fill=1)
+    d.polygon([(18, 8), (29, 29), (7, 29)], fill=0)
+    d.rectangle([16, 13, 19, 22], fill=1)
+    d.rectangle([16, 25, 19, 27], fill=1)
+
+print('  {' + ','.join(map(str, icon(sos))) + '},  /* SOS (Hacked Edition) */')

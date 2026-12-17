@@ -19,7 +19,7 @@ WORDS = {
     'trava': 'teclado travado', 'destrava': 'teclado liberado', 'txno': 'transmissão bloqueada aqui',
     'ocupado': 'canal ocupado', 'msg': 'nova mensagem', 'gpsbusca': 'buscando gê pê ésse', 'tempo': 'tempo esgotado',
     'parado': 'parado', 'nada': 'nenhuma estação', 'pulado': 'canal pulado', 'semoffset': 'sem deslocamento aqui',
-    'satelite': 'Atenção: satélite em dois minutos.', 'bemvindo': 'Bem-vindo,', 'slava': 'Slava Ukraíni! Glória à Ucrânia.', 'no': 'nenhuma', 'messages': 'mensagem',
+    'satelite': 'Atenção: satélite em dois minutos.', 'bemvindo': 'Bem-vindo,', 'slava': 'Slava Ukraíni! Glória à Ucrânia.', 'sos': 'Emergência! S O S ativado. Enviando posição.', 'sosoff': 'Emergência cancelada.', 'no': 'nenhuma', 'messages': 'mensagem',
     # BAND app, in the order of bands[] (bda = first)
     'bda': 'dois metros', 'bdb': 'setenta centímetros', 'bdc': 'satélite, dois metros',
     'bdd': 'satélite, setenta centímetros', 'bde': 'aviação', 'bdf': 'aviação militar', 'bdg': 'marítimo',

@@ -3128,12 +3128,16 @@ static void set_flush(void)
 
 static void ab_switch(void);
 /* ---- tools: signal hunter and spectrum ----------------------------------------------------------- */
-enum { SCR_HOME, SCR_MENU, SCR_HUNT, SCR_SPEC, SCR_APPS, SCR_GPS, SCR_RANGE, SCR_FLAP, SCR_WPT, SCR_SNAKE, SCR_TEXT, SCR_TET, SCR_DTMF, SCR_PAC, SCR_SAT, SCR_APRS, SCR_SMTR, SCR_OFFS, SCR_RPT, SCR_HW, SCR_FC, SCR_CLK, SCR_TOOLS, SCR_LOG, SCR_CW, SCR_REG, SCR_CHK, SCR_CHM, SCR_PAGER, SCR_BRI, SCR_BAND };   /* values of in_menu: which screen is up */
+enum { SCR_HOME, SCR_MENU, SCR_HUNT, SCR_SPEC, SCR_APPS, SCR_GPS, SCR_RANGE, SCR_FLAP, SCR_WPT, SCR_SNAKE, SCR_TEXT, SCR_TET, SCR_DTMF, SCR_PAC, SCR_SAT, SCR_APRS, SCR_SMTR, SCR_OFFS, SCR_RPT, SCR_HW, SCR_FC, SCR_CLK, SCR_TOOLS, SCR_LOG, SCR_CW, SCR_REG, SCR_CHK, SCR_CHM, SCR_PAGER, SCR_BRI, SCR_BAND, SCR_SOS };   /* values of in_menu: which screen is up */
 static void set_mode(uint32_t m);
 static void home_draw(void);
 static void move(uint32_t up);
 static uint16_t hunt_peak;
 static uint8_t hunt_div;
+#if WX_HACKED
+static uint8_t hunt_mute;
+static void hx_tone(uint32_t hz, uint32_t ms);
+#endif
 #define SP_BINS 110u
 #define SP_X    10u
 #define SP_TOP  96u
@@ -3147,8 +3151,16 @@ static void tool_bar(const char *title)
 {
     lcd_clear();
     lcd_rect(0, 0, WIDTH, 28, C_BAR);
+#if WX_HACKED
+    lcd_rect(0, 27, WIDTH, 2, C_ACCENT);           /* Hacked Edition: amber rule, a stencil tab, Ukraine at the right */
+    lcd_rect(0, 0, 5, 27, C_ACCENT);
+    lcd_rect(222, 8, 12, 5, C_BLUE);
+    lcd_rect(222, 13, 12, 5, C_YEL);
+    text_c(&F_MED, 3, title, C_ACCENT, C_BAR);
+#else
     lcd_rect(0, 28, WIDTH, 1, C_SEG);
     text_c(&F_MED, 3, title, theme == THEME_AU_LIGHT ? 0xFFFFu : C_TEXT, C_BAR);
+#endif
 }
 
 /* "146.520 MHz" at the given place */
@@ -3178,7 +3190,12 @@ static void hunt_static(void)
 {
     tool_bar("SIGNAL HUNTER");
     freq_line(freq, 40, C_CYAN);
+#if WX_HACKED
+    hint(10, 279, "up/down tune  OK reset peak");
+    hint(10, 296, "P1: fox beep on/off");
+#else
     hint(10, 296, "up/down tune  OK reset peak");
+#endif
 }
 
 static void hunt_open(void)
@@ -3219,6 +3236,15 @@ static void hunt_update(void)
     ln_str(0, "Peak");
     dbm_text(5, hunt_peak);
     text(&F_MED, 10, 210, ln, C_TEXT, C_BG);
+#if WX_HACKED
+    ln_clear(20);                                  /* how near the peak: the fox is where this reads 100 */
+    ln_str(0, "Near");
+    ln_num(5, hunt_peak > 40u ? udiv(w * 100u, p ? p : 1u, &p) : 0, 3, ' ');
+    ln_str(9, hunt_mute ? "% mute" : "% beep");
+    text(&F_MED, 10, 240, ln, hunt_mute ? C_DIM : C_GREEN, C_BG);
+    if (!hunt_mute && rssi > 70u)                  /* fox-hunt beep: higher the stronger */
+        hx_tone(200u + rssi * 8u, 25);
+#endif
 }
 
 static void rf_hop(uint32_t f)                     /* quick retune for the sweep: frequency only */
@@ -3552,6 +3578,10 @@ static void tool_key(uint32_t k, uint32_t back, uint32_t ok, uint32_t up, uint32
             hunt_peak = 0;
         } else if (k == ok)
             hunt_peak = 0;
+#if WX_HACKED
+        else if (k == p1)
+            hunt_mute ^= 1u;
+#endif
         return;
     }
     if (in_menu == SCR_SMTR) {
@@ -6891,6 +6921,18 @@ static void beep_out(uint32_t talk)                /* a key beep, or the talk pe
         boot_note(1480u, 80u);
     spk_end();
 }
+#if WX_HACKED
+static void hx_tone(uint32_t hz, uint32_t ms)      /* Hacked Edition: one note on the speaker (fox hunt, SOS, CW drill) */
+{
+    if (is_open)
+        squelch(0);
+    rf_write(0x30, 0x0000);
+    spk_begin(1999u, 1000u);
+    tts_dead = 0;
+    boot_note(hz, ms);
+    spk_end();
+}
+#endif
 
 #if WX_HACKED
 static void vc_check(void);
@@ -9293,6 +9335,12 @@ static void ap_byte(uint32_t v, uint32_t stuff)
 }
 
 static int32_t ap_lat, ap_lon;
+#if WX_HACKED
+static uint8_t sos_on, sos_n;                      /* SOS: an emergency beacon every minute until cancelled */
+static uint32_t sos_t;
+static void sos_live(void);
+static void apps_open(void);
+#endif
 static uint32_t ap_pos(void)                       /* 8.5e: the position a beacon sends: the fix, else my position */
 {
     if (g_fix) { ap_lat = g_lati; ap_lon = g_loni; return 1; }
@@ -9331,7 +9379,11 @@ static uint32_t ap_frame(uint8_t *f)
     f[n++] = '.'; f[n++] = (uint8_t)('0' + udiv(m, 10, &r)); f[n++] = (uint8_t)('0' + r);
     f[n++] = ap_lon < 0 ? 'W' : 'E';
     f[n++] = '[';
+#if WX_HACKED
+    for (const char *c = sos_on ? "SOS EMERGENCY - NEED HELP" : "UV-32 HX"; *c; c++) f[n++] = (uint8_t)*c;
+#else
     for (const char *c = "UV-32 open fw"; *c; c++) f[n++] = (uint8_t)*c;
+#endif
     {                                              /* X.25 check, sent low byte first */
         uint32_t crc = 0xFFFFu;
         for (uint32_t i = 0; i < n; i++) {
@@ -9510,7 +9562,104 @@ static void ap_tick(void)
         ap_send();
         if (in_menu == SCR_APRS) ap_draw();
     }
+#if WX_HACKED
+    if (sos_on) {
+        if (!txing && !ptt && up_s - sos_t >= 60u) {
+            sos_t = up_s;
+            if (ap_send())
+                sos_n++;
+        }
+        if (in_menu == SCR_SOS) {
+            sos_live();
+            hx_tone(up_s & 1u ? 1760u : 1320u, 140);   /* the alarm, two notes, while the SOS screen is up */
+        }
+    }
+#endif
 }
+
+#if WX_HACKED
+static void hx_grid(char *o, int32_t la_, int32_t lo_)   /* six-character Maidenhead locator */
+{
+    uint32_t r, lo = (uint32_t)(lo_ + 108000000), la = (uint32_t)(la_ + 54000000);
+    o[0] = (char)('A' + udiv(lo, 12000000, &lo));
+    o[1] = (char)('A' + udiv(la, 6000000, &la));
+    o[2] = (char)('0' + udiv(lo, 1200000, &lo));
+    o[3] = (char)('0' + udiv(la, 600000, &la));
+    o[4] = (char)('a' + udiv(lo, 50000, &r));
+    o[5] = (char)('a' + udiv(la, 25000, &r));
+}
+static void sos_ll(int32_t v, uint32_t dd, char pos, char neg)   /* "S 23 39.12'" into ln */
+{
+    uint32_t r, a = (uint32_t)(v < 0 ? -v : v), d = udiv(a, 600000, &r), m = udiv(r, 100, &r);
+    ln_clear(21);
+    ln[0] = v < 0 ? neg : pos;
+    ln_num(2, d, dd, '0');
+    ln_num(3u + dd, udiv(m, 100, &r), 2, '0');
+    ln[5u + dd] = '.';
+    ln_num(6u + dd, r, 2, '0');
+    ln[8u + dd] = '\'';
+}
+static void sos_live(void)                         /* the part that changes every second */
+{
+    uint32_t c = sos_on && (up_s & 1u) ? C_RED : C_BG, r;
+    lcd_rect(0, 30, 4, 290, c);                    /* flashing side bars */
+    lcd_rect(236, 30, 4, 290, c);
+    ln_clear(21);
+    ln_str(0, "SENT");
+    ln_num(5, sos_n, 3, ' ');
+    if (sos_on) {
+        ln_str(10, "NEXT");
+        ln_num(15, up_s - sos_t >= 60u ? 0 : 60u - (up_s - sos_t), 2, ' ');
+        ln[17] = 's';
+    }
+    text(&F_MED, 12, 196, ln, C_TEXT, C_BG);
+    (void)r;
+}
+static void sos_draw(void)
+{
+    char g[8];
+    in_menu = SCR_SOS;
+    lcd_clear();
+    lcd_rect(0, 0, WIDTH, 30, sos_on ? C_RED : C_BAR);
+    text_c(&F_MED, 4, sos_on ? "SOS // ACTIVE" : "SOS // SAFE", sos_on ? 0xFFFFu : C_ACCENT, sos_on ? C_RED : C_BAR);
+    ln_clear(21);
+    ln_str(0, "CALL ");
+    if (ap_call) {
+        ap_unpack(g);
+        ln_str(5, g);
+    } else
+        ln_str(5, "SET IN APRS");
+    text(&F_MED, 12, 40, ln, ap_call ? C_TEXT : C_ORNG, C_BG);
+    if (ap_pos()) {
+        sos_ll(ap_lat, 2, 'N', 'S');
+        text(&F_MED, 12, 68, ln, C_GREEN, C_BG);
+        sos_ll(ap_lon, 3, 'E', 'W');
+        text(&F_MED, 12, 94, ln, C_GREEN, C_BG);
+        ln_clear(21);
+        ln_str(0, "GRID ");
+        hx_grid(ln + 5, ap_lat, ap_lon);
+        ln_str(12, g_fix ? "GPS" : "MANUAL");
+        text(&F_MED, 12, 120, ln, C_TEXT, C_BG);
+    } else
+        text(&F_MED, 12, 80, gps_on ? "WAITING FOR GPS" : "NO POSITION: GPS OFF", C_RED, C_BG);
+    freq_line(AP_F, 158, C_CYAN);
+    sos_live();
+    rcard(10, 228, 220, 34, sos_on ? C_RED : C_TILE);
+    text_c(&F_S8, 236, sos_on ? "APRS EMERGENCY EVERY 60 S" : "OK ARMS THE BEACON", sos_on ? 0xFFFFu : C_YEL, sos_on ? C_RED : C_TILE);
+    hint(12, 270, sos_on ? "OK: cancel the SOS" : "OK: send SOS now, then each min");
+    hint(12, 287, "back: leave (SOS keeps going)");
+}
+static void sos_key(uint32_t k)
+{
+    if (k == K_OK) {
+        sos_on ^= 1u;
+        sos_t = up_s - 60u;                        /* armed: the first one goes at once */
+        vx_set(sos_on ? "sos" : "sosoff", 0);
+        sos_draw();
+    } else if (k == K_BACK)
+        apps_open();
+}
+#endif
 
 #if WX_PAGER
 #include "pager_app.h"
@@ -9527,7 +9676,11 @@ static const struct { char name[8]; uint16_t color; } apps[] = {           /* la
 #else
     {"FLAPPY", C_GREEN}, {"WAYPT", C_GREEN}, {"SNAKE", C_GREEN},
 #endif
+#if WX_HACKED
+    {"TEXT", C_PURP}, {"TETRIS", C_PURP}, {"DTMF", C_GREEN}, {"SOS", C_RED},
+#else
     {"TEXT", C_PURP}, {"TETRIS", C_PURP}, {"DTMF", C_GREEN}, {"PACMAN", C_YEL},
+#endif
     {"SAT", C_ORNG}, {"APRS", C_GREEN}, {"COMPASS", C_RED}, {"SMETER", C_YEL}, {"REPEAT", C_CYAN}, {"COUNTER", C_ORNG}, {"CLOCK", C_BLUE}, {"TOOLS", C_DIM}
 #if WX_PAGER
     , {"PAGER", C_PURP}
@@ -9564,7 +9717,7 @@ static const uint8_t order0[] = {
 #if WX_PAGER
     25, /* Pager takes Tetris's place in this build. */
 #endif
-#if !WX_PAGER
+#if !WX_PAGER || WX_HACKED
     16,
 #endif
     10,
@@ -9730,7 +9883,9 @@ static void apps_launch(uint32_t i)
     case 14: tr_open(); break;
 #endif
     case 15: dt_open(); break;
-#if !WX_PAGER
+#if WX_HACKED
+    case 16: sos_draw(); break;
+#elif !WX_PAGER
     case 16: pm_open(); break;
 #endif
     case 17: st_open(); break;
@@ -10754,14 +10909,40 @@ static void cw_draw(void)
     lcd_rect(0, 60, WIDTH, 24, C_BG);
     text_c(&F_MED, 60, ln, C_TEXT, C_BG);
 }
+#if WX_HACKED
+static char cw_g[6];                               /* the drill: the group just played, and the score */
+static uint8_t cw_st, cw_ok, cw_n, cw_run;
+static void cw_score(void)
+{
+    uint32_t r;
+    ln_clear(21);
+    ln_str(0, "SCORE");
+    ln_num(6, cw_ok, 3, ' ');
+    ln[9] = '/';
+    ln_num(10, cw_n, 3, ' ');
+    ln_num(14, cw_n ? udiv(cw_ok * 100u, cw_n, &r) : 0, 3, ' ');
+    ln[17] = '%';
+    lcd_rect(0, 92, WIDTH, 24, C_BG);
+    text_c(&F_MED, 92, ln, C_GREEN, C_BG);
+}
+#endif
 static void cw_open(void)
 {
     in_menu = SCR_CW;
+#if WX_HACKED
+    tool_bar("CW // MORSE");
+    cw_draw();
+    cw_score();
+    text_c(&F_S8, 196, "OK: drill group  then 1 right 0 wrong", C_DIM, C_BG);
+#else
     lcd_clear();
     status_top(0);
     text_c(&F_MED, 26, "Morse", C_TEXT, C_BG);
     cw_draw();
+#endif
+#if !WX_HACKED
     text_c(&F_S8, 250, "OK: 5 letters to copy", C_DIM, C_BG);
+#endif
     text_c(&F_S8, 268, "#: my call   *: speed", C_DIM, C_BG);
 #if WX_HACKED
     text_c(&F_S8, 232, "P1: TX DE call  P2: TX CQ", C_ORNG, C_BG);
@@ -10846,6 +11027,51 @@ static void cw_key(uint32_t k)
         if (k == K_P2) { m[n++] = ' '; m[n++] = 'K'; }
         m[n] = 0;
         cw_tx(m);
+        return;
+    }
+#endif
+#if WX_HACKED
+    if (k == K_BACK) {
+        apps_open();
+        return;
+    }
+    if (cw_st == 2u && k < 20u && digit_of[k] <= 1u) {   /* the drill: marked right or wrong */
+        uint32_t ok = digit_of[k];
+        cw_n++;
+        cw_ok = (uint8_t)(cw_ok + ok);
+        cw_run = ok ? (uint8_t)(cw_run + 1u) : 0;
+        if (cw_run >= 3u && CW_WPM < 30u) {       /* three right in a row: one word a minute faster */
+            cw_wpm = (uint8_t)(CW_WPM + 1u);
+            cw_run = 0;
+        } else if (!ok && CW_WPM > 5u)
+            cw_wpm = (uint8_t)(CW_WPM - 1u);
+        hx_tone(ok ? 1320u : 330u, ok ? 60u : 160u);
+        cw_st = 0;
+        cw_draw();
+        cw_score();
+        return;
+    }
+    if (k == K_OK && cw_st == 1u) {                /* show what was sent */
+        lcd_rect(0, 120, WIDTH, 60, C_BG);
+        text_c(&F_MED, 130, cw_g, C_ACCENT, C_BG);
+        text_c(&F_S8, 160, "1: copied   0: missed", C_YEL, C_BG);
+        cw_st = 2;
+        return;
+    }
+    if (k == K_OK) {                               /* a new group of five, letters and figures */
+        uint32_t r;
+        for (uint32_t i = 0; i < 5u; i++) {
+            tick_seed = tick_seed * 1103515245u + 12345u;
+            udiv(tick_seed >> 16, 36, &r);
+            cw_g[i] = (char)(r < 26u ? 'A' + r : '0' + r - 26u);
+        }
+        lcd_rect(0, 120, WIDTH, 60, C_BG);
+        text_c(&F_MED, 130, "COPY...", C_DIM, C_BG);
+        cw_play(cw_g);
+        lcd_rect(0, 120, WIDTH, 60, C_BG);
+        text_c(&F_MED, 130, "? ? ? ? ?", C_TEXT, C_BG);
+        text_c(&F_S8, 160, "OK: show the group", C_DIM, C_BG);
+        cw_st = 1;
         return;
     }
 #endif
@@ -11376,6 +11602,7 @@ static void on_key(uint32_t k)
         else if (in_menu == SCR_CW) cw_key(k);
 #if WX_HACKED
         else if (in_menu == SCR_BAND) bd_key(k);
+        else if (in_menu == SCR_SOS) sos_key(k);
 #endif
         else if (in_menu == SCR_REG) rg2_key(k);
         else if (k == K_BACK) tool_close();       /* any screen without keys of its own: back still leaves */
@@ -12023,15 +12250,9 @@ static void tac_draw(uint32_t all)
         ln_str(0, "GPS ACQUIRING");
     else {
         ln[0] = g_time[0]; ln[1] = g_time[1]; ln[2] = g_time[3]; ln[3] = g_time[4]; ln[4] = 'Z';
-        if (g_fix) {
-            uint32_t lo = (uint32_t)(g_loni + 108000000), la = (uint32_t)(g_lati + 54000000);
-            ln[7] = (char)('A' + udiv(lo, 12000000, &lo));
-            ln[8] = (char)('A' + udiv(la, 6000000, &la));
-            ln[9] = (char)('0' + udiv(lo, 1200000, &lo));
-            ln[10] = (char)('0' + udiv(la, 600000, &la));
-            ln[11] = (char)('a' + udiv(lo, 50000, &r));
-            ln[12] = (char)('a' + udiv(la, 25000, &r));
-        } else
+        if (g_fix)
+            hx_grid(ln + 7, g_lati, g_loni);
+        else
             ln_str(7, "NO FIX");
     }
     tac_row(2, gps_on && g_fix ? C_TEXT : C_ORNG);
@@ -12090,7 +12311,31 @@ static void tac_draw(uint32_t all)
     }
     tac_row(4, C_DIM);
     ln_clear(21);
+    if (sos_on) {
+        ln_str(0, "SOS ACTIVE");
+        ln_num(11, sos_n, 3, ' ');
+        ln_str(14, "TX");
+        tac_row(5, C_RED);
+        return;
+    }
     ln_str(0, scanning ? "SCANNING" : txing ? "TRANSMIT" : is_open ? "CONTACT" : "STANDBY");
+    if (is_open && !txing) {                       /* signal strength, and the sub-tone the station sends */
+        uint32_t s = s_level();
+        ln[9] = 'S';
+        ln[10] = s > 9u ? '+' : (char)('0' + s);
+        if (at_tone && at_f == freq) {
+            uint32_t t = tone_regs[at_tone - 1u][0];
+            ln[12] = 'T';
+            ln_num(13, udiv(t, 10, &r), 3, ' ');
+            ln[16] = '.';
+            ln[17] = (char)('0' + r);
+        } else if (ad_code && ad_f == freq) {
+            ln[12] = 'D';
+            ln[13] = (char)('0' + ((ad_code >> 6) & 7u));
+            ln[14] = (char)('0' + ((ad_code >> 3) & 7u));
+            ln[15] = (char)('0' + (ad_code & 7u));
+        }
+    }
     tac_row(5, txing ? C_RED : is_open ? C_YEL : scanning ? C_GREEN : C_DIM);
 }
 #endif
@@ -12540,7 +12785,7 @@ void main_c(void)
                 static const uint16_t bl_lim[4] = { 1875, 3750, 0, 937 };      /* in key scans of 16 ms */
                 bl_swallow = 0;
                 if (bl_lim[bl_i] && !bl_dark && in_menu != SCR_SPEC && in_menu != SCR_HUNT && in_menu != SCR_RANGE && in_menu != SCR_SMTR
-                    && in_menu != SCR_FLAP && in_menu != SCR_GPS && in_menu != SCR_WPT && in_menu != SCR_SAT
+                    && in_menu != SCR_FLAP && in_menu != SCR_SOS && in_menu != SCR_GPS && in_menu != SCR_WPT && in_menu != SCR_SAT
                     && (is_open ? (bl_idle = 0) : ++bl_idle) >= bl_lim[bl_i]) {   /* 8.5e: on while a signal is heard, then the usual time */
                     bl_dark = 1;
                     bl_off();
