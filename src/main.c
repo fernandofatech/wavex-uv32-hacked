@@ -2229,7 +2229,7 @@ static uint32_t pill(uint32_t x, const char *s, uint32_t c)
 #if WX_HACKED
     if (theme != THEME_AU_LIGHT) {                 /* HX: a dark chip, the colour in the word */
         rcard(x, Y_CHIP, w, 28, C_GROUP);
-        text(&F_MED, x + 7u, Y_CHIP + 3u, s, c, C_GROUP);
+        text(&F_MED, x + 7u, Y_CHIP + 3u, s, c == C_GROUP ? C_TEXT : c, C_GROUP);   /* A / B came in the chip's own colour */
         return x + w + 6u;
     }
 #endif
