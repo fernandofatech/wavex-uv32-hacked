@@ -1,31 +1,74 @@
 {
   "call": "PU2TQF",
-  "line2": "SLAVA UKRAINI // HX",
+  "line2": "UV-32 HX",
   "id_minutes": 10,
   "picture": true,
   "colours": {
-    "background": "#0A0F07",
-    "topbar": "#1C2614",
-    "cards": "#121A0C",
-    "text": "#DDE6C2",
-    "dim": "#7F8C5E",
-    "highlight": "#E0B040",
-    "green": "#7CFF4F",
-    "red": "#E8402F",
-    "cyan": "#A9C96A",
-    "blue": "#0057B7",
-    "yellow": "#FFD700",
-    "meter_empty": "#263018",
-    "orange": "#E89A2C",
-    "purple": "#A8996A",
-    "groups": "#2C3A1E",
-    "topband": "#C8A24A",
-    "chosen": "#334322",
-    "accent": "#E0B040"
+    "background": "#0B0E13",
+    "topbar": "#11161D",
+    "cards": "#161C24",
+    "text": "#F1F4F8",
+    "dim": "#8A94A3",
+    "highlight": "#FFFFFF",
+    "green": "#34D399",
+    "red": "#F87171",
+    "cyan": "#38BDF8",
+    "blue": "#4DA3FF",
+    "yellow": "#FBBF24",
+    "meter_empty": "#273040",
+    "orange": "#FB923C",
+    "purple": "#A78BFA",
+    "groups": "#1E2631",
+    "topband": "#4DA3FF",
+    "chosen": "#233041",
+    "accent": "#4DA3FF"
   },
-  "tune": [[392, 110], [0, 30], [523, 110], [0, 30], [659, 110], [0, 30], [784, 240], [0, 60],
-           [659, 110], [0, 30], [784, 380], [0, 40], [1047, 520]],
-  "roger": [[1000, 60], [0, 20], [750, 90]],
-  "chime": [[1200, 80], [0, 40], [1200, 80], [0, 40], [1600, 120]],
-  "keys": [0, 0, 0, 0]
+  "tune": [
+    [
+      784,
+      90
+    ],
+    [
+      0,
+      30
+    ],
+    [
+      1047,
+      90
+    ],
+    [
+      0,
+      30
+    ],
+    [
+      1319,
+      160
+    ]
+  ],
+  "roger": [
+    [
+      1200,
+      70
+    ]
+  ],
+  "chime": [
+    [
+      1047,
+      80
+    ],
+    [
+      0,
+      40
+    ],
+    [
+      1568,
+      120
+    ]
+  ],
+  "keys": [
+    0,
+    0,
+    0,
+    0
+  ]
 }
