@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Start-up picture of the Hacked Edition: 240 x 320, clean.
-Dark slate, the name, a calm spectrum line and the bands the radio may use.
+Dark slate, the name, the start tune as Morse (V, Beethoven 5), what the radio does and its bands.
 The bottom 42 dots stay plain: the radio writes the call sign and Studio's second line there.
 python3 hacked/boot.py → hacked/boot.png (and boot-preview.png, 3x)."""
 import math
@@ -40,31 +40,33 @@ def main():
     d.text((px + 29 * S, py + 10 * S), 'HX', font=font('DIN Alternate Bold.ttf', 14 * S), fill=BG, anchor='mm')
     d.text((px + 68 * S, py + 10 * S), 'Hacked Edition', font=font('DIN Alternate Bold.ttf', 14 * S), fill=DIM, anchor='lm')
 
-    # spectrum card: a calm noise floor with a few stations
-    cx0, cy0, cx1, cy1 = 14 * S, 128 * S, 226 * S, 218 * S
+    # the start tune is Beethoven's Fifth, which is also V in Morse: dit dit dit dah
+    cx0, cy0, cx1, cy1 = 14 * S, 120 * S, 226 * S, 178 * S
     d.rounded_rectangle([cx0, cy0, cx1, cy1], radius=12 * S, fill=CARD)
-    base = cy1 - 14 * S
-    for gx in range(cx0 + 20 * S, cx1, 32 * S):
-        d.line([(gx, cy0 + 10 * S), (gx, base)], fill=(32, 40, 51), width=S)
-    pts = []
-    for i in range(201):
-        t = i / 200
-        y = 6 + 3 * math.sin(t * 61) + 2 * math.sin(t * 137)
-        for c, hgt, wid in ((0.22, 46, 5), (0.47, 62, 4), (0.74, 34, 6)):
-            y += hgt * math.exp(-((t - c) * 100 / wid) ** 2)
-        pts.append((cx0 + 10 * S + t * (cx1 - cx0 - 20 * S), base - y * S))
-    layer = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(layer).polygon(pts + [(pts[-1][0], base), (pts[0][0], base)], fill=ACCENT + (60,))
-    img = Image.alpha_composite(img, layer)
-    d = ImageDraw.Draw(img)
-    d.line(pts, fill=ACCENT, width=2 * S, joint='curve')
-    d.line([(cx0 + 10 * S, base), (cx1 - 10 * S, base)], fill=(48, 58, 72), width=S)
+    x, y = 28 * S, 140 * S
+    for k in range(3):
+        d.ellipse([x, y, x + 12 * S, y + 12 * S], fill=ACCENT)
+        x += 20 * S
+    d.rounded_rectangle([x, y, x + 40 * S, y + 12 * S], radius=6 * S, fill=ACCENT)
+    d.text((158 * S, 146 * S), 'V', font=font('Arial Bold.ttf', 34 * S), fill=TEXT, anchor='mm')
+    d.text((198 * S, 147 * S), 'Morse', font=font('DIN Alternate Bold.ttf', 11 * S), fill=DIM, anchor='mm')
+    d.text((28 * S, 166 * S), "Beethoven's 5th: the start tune", font=font('DIN Alternate Bold.ttf', 10 * S), fill=DIM, anchor='lm')
+
+    # what the radio does, as chips
+    f = font('DIN Alternate Bold.ttf', 11 * S)
+    for i, (name, col) in enumerate((('SCOPE', ACCENT), ('SAT', (251, 146, 60)), ('GPS', ACCENT),
+                                     ('APRS', GREEN), ('CW', (251, 191, 36)), ('FM', (56, 189, 248)))):
+        r, c = divmod(i, 3)
+        x0, y0 = 14 * S + c * 72 * S, 188 * S + r * 24 * S
+        d.rounded_rectangle([x0, y0, x0 + 66 * S, y0 + 19 * S], radius=9 * S, fill=CARD)
+        d.ellipse([x0 + 8 * S, y0 + 7 * S, x0 + 13 * S, y0 + 12 * S], fill=col)
+        d.text((x0 + 38 * S, y0 + 10 * S), name, font=f, fill=TEXT, anchor='mm')
 
     f = font('DIN Alternate Bold.ttf', 12 * S)   # the bands, as two rows
-    d.ellipse([16 * S, 236 * S, 24 * S, 244 * S], fill=GREEN)
-    d.text((30 * S, 240 * S), 'TX  144-148 / 430-440 MHz', font=f, fill=TEXT, anchor='lm')
-    d.ellipse([16 * S, 256 * S, 24 * S, 264 * S], fill=ACCENT)
-    d.text((30 * S, 260 * S), 'RX  VHF / UHF / FM / AM', font=f, fill=DIM, anchor='lm')
+    d.ellipse([16 * S, 242 * S, 24 * S, 250 * S], fill=GREEN)
+    d.text((30 * S, 246 * S), 'TX  144-148 / 430-440 MHz', font=f, fill=TEXT, anchor='lm')
+    d.ellipse([16 * S, 260 * S, 24 * S, 268 * S], fill=ACCENT)
+    d.text((30 * S, 264 * S), 'RX  VHF / UHF / AIR / FM', font=f, fill=DIM, anchor='lm')
 
     img = img.convert('RGB')
     ImageDraw.Draw(img).rectangle([0, 278 * S, w, h], fill=BG)   # the bottom band is the radio's

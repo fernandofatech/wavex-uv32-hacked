@@ -2022,6 +2022,25 @@ static uint32_t slen(const char *p)
 static void batt_icon(void)
 {
     uint32_t w = batt_bar();
+#if WX_HACKED
+    if (theme != THEME_AU_LIGHT) {                 /* HX: "85%" and a slim pack, green / yellow / red */
+        char t[5];
+        uint32_t r, pc = w * 5u, c = !batt ? C_DIM : w < 4u ? C_RED : w < 7u ? C_YEL : C_GREEN;
+        t[0] = pc > 99u ? '1' : ' ';
+        t[1] = (char)('0' + udiv(pc > 99u ? 0u : pc, 10, &r));
+        if (t[1] == '0' && pc < 100u) t[1] = ' ';
+        t[2] = (char)('0' + r);
+        t[3] = '%';
+        t[4] = 0;
+        text(&F_S8, 174, 3, batt ? t : "  --", C_TEXT, C_BAR);
+        lcd_rect(208, 5, 26, 13, C_DIM);
+        lcd_rect(234, 9, 2, 5, C_DIM);
+        lcd_rect(209, 6, 24, 11, C_BAR);
+        if (batt)
+            lcd_rect(210, 7, w + (w >> 1) - (w >> 3) > 22u ? 22u : w + (w >> 1) - (w >> 3), 9, c);   /* 0 .. 20 -> 0 .. 22 */
+        return;
+    }
+#endif
     uint32_t x = theme == THEME_AU_LIGHT ? 148u : 204u;
     uint32_t ink = theme == THEME_AU_LIGHT ? 0xFFFFu : C_TEXT;
     lcd_rect(x, 5, 23, 12, ink);
@@ -2037,6 +2056,19 @@ static uint32_t us_dst(void);
 static uint32_t s_level(void);
 static void draw_bars(uint32_t level)              /* four signal bars in the status bar */
 {
+#if WX_HACKED
+    if (theme != THEME_AU_LIGHT) {                 /* HX: what the bars mean, in words: "S7", "9+" (over S9), "FM" */
+        char t[3];
+        t[0] = mode == M_FM ? 'F' : level > 9u ? '9' : 'S';
+        t[1] = mode == M_FM ? 'M' : level > 9u ? '+' : (char)('0' + level);
+        t[2] = 0;
+        text(&F_S8, 132, 3, t, level ? C_TEXT : C_DIM, C_BAR);
+        for (uint32_t i = 0; i < 4; i++)
+            lcd_rect(152u + i * 5u, 15u - i * 3u, 3, 3u + i * 3u,
+                     level > i * 3u ? (level > 9u ? C_GREEN : C_TEXT) : C_SEG);
+        return;
+    }
+#endif
     for (uint32_t i = 0; i < 4; i++)
         lcd_rect((theme == THEME_AU_LIGHT ? 124u : 180u) + i * 5u, 13 - i * 2u, 3, 4 + i * 2u, level > i * 3u ? (theme == THEME_AU_LIGHT ? 0xFFFFu : C_TEXT) : C_SEG);
 }
@@ -2121,9 +2153,34 @@ static void gps_status_pin(uint32_t x)
         lcd_rect(x + 3u, 8, 4, 3, C_BAR);
 }
 
+static uint32_t g_sats;
 static void status_top(uint32_t level)          /* time left; percent, signal, battery right */
 {
     char b[10];
+#if WX_HACKED
+    if (theme != THEME_AU_LIGHT) {                 /* HX: 14:32 | GPS + satellites | BT | VOX ... S7 bars | 85% pack */
+        uint32_t r;
+        lcd_rect(0, 0, WIDTH, 22, C_BAR);
+        local_time(b);
+        b[5] = 0;
+        text(&F_MED, 6, 0, b[0] == '-' ? "--:--" : b, b[0] == '-' ? C_DIM : C_TEXT, C_BAR);
+        if (gps_on) {
+            gps_status_pin(66);
+            b[0] = (char)('0' + udiv(g_sats > 99u ? 99u : g_sats, 10, &r));
+            b[1] = (char)('0' + r);
+            b[2] = 0;
+            text(&F_S8, 78, 3, b[0] == '0' ? b + 1 : b, g_fix ? C_TEXT : C_DIM, C_BAR);
+        }
+        if (bt_on)
+            bt_rune(98, 5, 1, bt_link ? C_BLUE : C_DIM);
+        if (vox_lv)
+            text(&F_S8, 106, 3, "VOX", vox_tx && txing ? C_RED : C_DIM, C_BAR);
+        batt_icon();
+        draw_bars(level);
+        lcd_rect(0, 22, WIDTH, 1, C_SEG);
+        return;
+    }
+#endif
     if (theme == THEME_AU_LIGHT) {
         lcd_rect(0, 0, WIDTH, 22, C_BAR);
         gps_status_pin(88);
@@ -2169,6 +2226,13 @@ static void status_top(uint32_t level)          /* time left; percent, signal, b
 static uint32_t pill(uint32_t x, const char *s, uint32_t c)
 {
     uint32_t w = slen(s) * 11u + 14u;
+#if WX_HACKED
+    if (theme != THEME_AU_LIGHT) {                 /* HX: a dark chip, the colour in the word */
+        rcard(x, Y_CHIP, w, 28, C_GROUP);
+        text(&F_MED, x + 7u, Y_CHIP + 3u, s, c, C_GROUP);
+        return x + w + 6u;
+    }
+#endif
     rcard(x, Y_CHIP, w, 28, c);
     text(&F_MED, x + 7u, Y_CHIP + 3u, s, theme == THEME_AU_LIGHT && c != C_GROUP ? 0xFFFFu : C_TEXT, c);
     return x + w + 6u;
@@ -2180,8 +2244,10 @@ static void draw_status(void)
     if (in_menu || nb_left)
         return;
     status_top(mode == M_FM ? 0 : s_level());
+#if !WX_HACKED
     if (theme != THEME_AU_LIGHT)
         gps_status_pin(160);
+#endif
     /* the pills inside the card: mode, squelch, scan / dual / side */
     lcd_rect(14, Y_CHIP, 214, 28, C_TILE);
     ln_clear(21);
@@ -4006,7 +4072,6 @@ static void home_draw(void)
     in_menu = SCR_HOME;
     bt_sub = 0;
     lcd_clear();
-    lcd_rect(0, 22, WIDTH, 118, C_WALL);
     rcard(6, 30, 228, 166, C_TILE);
     draw_all();
 }
@@ -9168,6 +9233,56 @@ static void st_list(void)
         hw_release();
 }
 
+#if WX_HACKED
+/* HX: sky plot: the horizon ring, 45 degrees, north up; the pass as dots, the satellite now as a square. */
+static int32_t hx_sin(uint32_t a)                  /* degrees -> x 128 */
+{
+    static const uint8_t t[19] = { 0, 11, 22, 33, 44, 54, 64, 73, 82, 91, 98, 105, 111, 116, 120, 124, 126, 127, 128 };
+    uint32_t r;
+    int32_t sg = 1;
+    udiv(a, 360, &r);
+    if (r >= 180u) { r -= 180u; sg = -1; }
+    if (r > 90u) r = 180u - r;
+    return sg * (int32_t)t[udiv(r + 2u, 5, &r)];
+}
+#define SK_X 190
+#define SK_Y 162
+#define SK_R 40
+static uint32_t sk_at(uint32_t az, uint32_t el, uint32_t *y)   /* screen x (and y) of a direction and height */
+{
+    uint32_t r;
+    int32_t d = (int32_t)udiv((el > 90u ? 0u : 90u - el) * SK_R, 90, &r);
+    *y = (uint32_t)(SK_Y - ((d * hx_sin(az + 90u)) >> 7));
+    return (uint32_t)(SK_X + ((d * hx_sin(az)) >> 7));
+}
+static uint16_t sk_ox, sk_oy;
+static void sk_frame(void)
+{
+    half_disc(SK_X, SK_Y, SK_R + 1u, C_SEG, 1);
+    half_disc(SK_X, SK_Y, SK_R, C_BG, 1);
+    half_disc(SK_X, SK_Y, SK_R / 2u + 1u, C_SEG, 1);
+    half_disc(SK_X, SK_Y, SK_R / 2u, C_BG, 1);
+    lcd_rect(SK_X - SK_R, SK_Y, 2u * SK_R, 1, C_SEG);
+    lcd_rect(SK_X, SK_Y - SK_R, 1, 2u * SK_R, C_SEG);
+    text(&F_S8, SK_X + 4u, SK_Y - SK_R + 2u, "N", C_RED, C_BG);
+    sk_ox = 0;
+}
+static void sk_track(const void *pp, uint32_t az, uint32_t el)
+{
+    const Pass *p = (const Pass *)pp;
+    uint32_t x, y;
+    if (sk_ox)
+        lcd_rect(sk_ox - 3u, sk_oy - 3u, 7, 7, C_BG);
+    for (uint32_t i = 0; i < 9u; i++) {
+        x = sk_at(p->az[i] * 2u, p->el[i], &y);
+        lcd_rect(x - 1u, y - 1u, 3, 3, i ? C_DIM : C_GREEN);   /* green: where it rises */
+    }
+    x = sk_at(az, el, &y);
+    lcd_rect(x - 3u, y - 3u, 7, 7, C_ACCENT);
+    sk_ox = (uint16_t)x;
+    sk_oy = (uint16_t)y;
+}
+#endif
 static int32_t st_lerp(int32_t a, int32_t b, uint32_t fr)
 {
     return a + (((b - a) * (int32_t)fr) >> 8);
@@ -9235,6 +9350,22 @@ static void st_follow(void)
     } else
         ln_str(0, "Pass is over");
     text(&F_MED, 6, 96, ln, now >= p->t && now < p->t + p->dur ? C_GREEN : C_FREQ, C_BG);
+#if WX_HACKED
+    ln_clear(13);
+    ln_str(0, "Az ");
+    ln_num(3, az, 3, '0');
+    ln_str(7, wind8[udiv(az * 2u + 45u, 90, &r) & 7u]);
+    text(&F_MED, 6, 130, ln, C_TEXT, C_BG);
+    ln_clear(13);
+    ln_str(0, "El ");
+    ln_num(3, el, 2, ' ');
+    ln_str(6, "max");
+    ln_num(10, p->maxel, 2, ' ');
+    text(&F_MED, 6, 156, ln, el >= 10u ? C_GREEN : C_TEXT, C_BG);
+    sk_track(p, az, el);
+    ln_clear(13);
+    ln_str(0, "Dop");
+#else
     ln_clear(21);
     ln_str(0, "Point");
     ln_num(6, az, 3, '0');
@@ -9248,12 +9379,22 @@ static void st_follow(void)
     text(&F_MED, 6, 156, ln, C_TEXT, C_BG);
     ln_clear(21);
     ln_str(0, "Shift");
+#endif
+#if WX_HACKED
+    ln[4] = rr > 0 ? '-' : '+';
+    k = freq > down ? freq - down : down - freq;
+    ln_num(5, udiv(k, 100, &r), 2, ' ');
+    ln[7] = '.';
+    ln[8] = (char)('0' + udiv(r, 10, &r));
+    ln_str(9, "kHz");
+#else
     ln[6] = rr > 0 ? '-' : '+';
     k = freq > down ? freq - down : down - freq;
     ln_num(7, udiv(k, 100, &r), 2, ' ');
     ln[9] = '.';
     ln[10] = (char)('0' + udiv(r, 10, &r));
     ln_str(12, "kHz");
+#endif
     text(&F_MED, 6, 182, ln, C_DIM, C_BG);
 }
 
@@ -9303,6 +9444,9 @@ static void st_key(uint32_t k)
         text(&F_MED, 6, 34, ln, C_ACCENT, C_BG);
         hint(6, 284, st_up ? "Talk button: the uplink." : "Listen only. Tunes itself.");
         hint(6, 301, "back: pass list");
+#if WX_HACKED
+        sk_frame();
+#endif
         st_follow();
     }
 }
@@ -9752,7 +9896,20 @@ static uint32_t icon_px(uint32_t g, uint32_t r, uint32_t c)   /* menu_paint: mar
 /* iPhone-style springboard: 3 x 3 big icons a page, a dock of 4 (RADIO TEXT GPS SETUP) under them.
    app_i is a position: < NG on the grid (order[] gives the app), NG + k is dock slot k. */
 #include "icons36.h"
-#define APG 9u
+#if WX_HACKED
+/* HX: a list, six a page in four groups; each row a mark, the name and what it is for. Digits 1-6 open a row. */
+#define APG 6u
+static const uint8_t order0[] = {
+    3, 1, 6, 5, 21, 8,                             /* Radio */
+    17, 7, 19, 18, 11, 9,                          /* Sky and map */
+    20, 2, 12, 13,
+#if WX_PAGER
+    25,
+#endif
+    15,                                            /* Signals */
+    10, 22, 23, 24, 16                             /* Tools */
+};
+#else
 static const uint8_t order0[] = {
     1, 2, 3, 21, 18, 17, 6, 5, 19, 20,
 #if WX_PAGER
@@ -9767,10 +9924,14 @@ static const uint8_t order0[] = {
 #endif
     12, 9, 11, 15, 22, 23, 24
 };
+#endif
 /* 8.3: the grid holds only the apps the build keeps (no copy in memory: there is no room left there). */
 static uint32_t vis(uint32_t i)                    /* app at visible place i (i = array size: the count) */
 {
     uint32_t h = wxcfg()->hide, n = 0;
+#if WX_HACKED
+    h &= ~((1u << 7) | (1u << 8));                 /* GPS and Settings are always there */
+#endif
     if ((h & 0x1FFDE6Eu) == 0x1FFDE6Eu)             /* every grid app hidden: TOOLS stays */
         h &= ~(1u << 24);
     for (uint32_t k = 0; k < sizeof order0; k++)
@@ -9782,6 +9943,76 @@ static uint32_t vis(uint32_t i)                    /* app at visible place i (i 
     return n;
 }
 #define NG vis(sizeof order0)
+#if WX_HACKED
+static const char al_name[26][11] = { "Radio", "Scope", "Hunt", "Scan", "", "Dual watch", "FM radio", "GPS", "Settings",
+    "Sweep", "Bands", "Waypoints", "CW", "Text", "", "DTMF", "SOS", "Satellites", "APRS", "Compass", "S-meter",
+    "Repeaters", "Counter", "Timer", "Tools", "Pager" };
+static const char al_sub[26][21] = { "", "Live band spectrum", "Find a transmitter", "Search the channels", "",
+    "Listen to A and B", "Broadcast stations", "Fix, sats, position", "All radio options", "Sweep a whole band",
+    "Ham, air, marine...", "Saved places", "Morse practice", "Messages on the air", "", "Tone dialer",
+    "Emergency beacon", "Passes and Doppler", "Position reports", "Heading from GPS", "Signal strength",
+    "Repeaters near you", "Find a frequency", "Stopwatch, countdown", "Log, antenna, more", "POCSAG messages" };
+static const char al_grp[4][12] = { "RADIO", "SKY & MAP", "SIGNALS", "TOOLS" };
+static uint32_t app_page(uint32_t i)
+{
+    uint32_t r;
+    return udiv(i, APG, &r);
+}
+static uint32_t app_of(uint32_t i)
+{
+    return vis(i);
+}
+static void draw_icon36(uint32_t i, uint32_t x, uint32_t y, uint32_t fg)
+{
+#if WX_PAGER
+    if (i == 25u) {
+        lcd_rect(x + 3u, y + 7u, 30, 22, fg);
+        lcd_rect(x + 6u, y + 10u, 24, 11, fg == C_BG ? C_PURP : C_BG);
+        lcd_rect(x + 20u, y + 24u, 8, 2, fg == C_BG ? C_PURP : C_BG);
+        return;
+    }
+#endif
+    for (uint32_t row = 0; row < 36; row++) {
+        uint32_t start = 0, on = 0;
+        for (uint32_t c = 0; c <= 36; c++) {
+            uint32_t bit = c < 36u && ((app_icons36[i][row * 5u + (c >> 3)] >> (7u - (c & 7u))) & 1u);
+            if (bit && !on) { start = c; on = 1; }
+            if (!bit && on) { lcd_rect(x + start, y + row, c - start, 1, fg); on = 0; }
+        }
+    }
+}
+static void apps_tile(uint32_t i)                  /* row i of the list (on its page) */
+{
+    uint32_t a = app_of(i), r, y, sel = i == app_i, bg = sel ? C_SELR : C_BG, col = apps[a].color;
+    udiv(i, APG, &r);
+    y = 46u + r * 44u;
+    rcard(4, y, 232, 42, bg);
+    if (sel)
+        lcd_rect(4, y + 9u, 3, 24, C_ACCENT);
+    rcard(10, y + 1u, 40, 40, sel ? col : C_TILE);
+    draw_icon36(a, 12, y + 3u, sel ? C_BG : col);
+    text(&F_MED, 60, y, al_name[a], C_TEXT, bg);
+    text(&F_S8, 60, y + 23u, al_sub[a], sel ? C_TEXT : C_DIM, bg);
+    ln[0] = (char)('1' + r);
+    ln[1] = 0;
+    text(&F_S8, 220, y + 12u, ln, C_DIM, bg);
+}
+static void apps_draw(void)
+{
+    uint32_t r, pages = udiv(NG + APG - 1u, APG, &r), page = app_page(app_i);
+    lcd_clear();
+    status_top(mode == M_FM ? 0 : s_level());
+    in_menu = SCR_APPS;
+    text(&F_S8, 10, 25, al_grp[page & 3u], C_ACCENT, C_BG);
+    ln[0] = (char)('1' + page);
+    ln[1] = '/';
+    ln[2] = (char)('0' + pages);
+    ln[3] = 0;
+    text(&F_S8, 202, 25, ln, C_DIM, C_BG);
+    for (uint32_t i = page * APG; i < page * APG + APG && i < NG; i++)
+        apps_tile(i);
+}
+#else
 static const uint8_t dock[4] = { 0, 13, 7, 8 };
 static uint32_t app_pg;
 static uint32_t app_page(uint32_t i)
@@ -9863,6 +10094,7 @@ static void apps_draw(void)
     for (uint32_t k = 0; k < 4u; k++)
         apps_tile(NG + k);
 }
+#endif
 
 static void apps_open(void)
 {
@@ -9944,6 +10176,39 @@ static void apps_launch(uint32_t i)
     }
 }
 
+#if WX_HACKED
+static void apps_pick(uint32_t i)
+{
+    uint32_t old = app_i;
+    app_i = i;
+    if (app_page(old) == app_page(i)) {
+        apps_tile(old);
+        apps_tile(i);
+    } else
+        apps_draw();
+}
+static void apps_key(uint32_t k)
+{
+    uint32_t r, page = app_page(app_i), pages = udiv(NG + APG - 1u, APG, &r), d = k < 20u ? digit_of[k] : 0xFFu;
+    if (d == 0u || k == K_P2)                      /* 0 / P2: the next group, P1 the one before */
+        apps_pick(page + 1u < pages ? (page + 1u) * APG : 0);
+    else if (k == K_P1)
+        apps_pick((page ? page - 1u : pages - 1u) * APG);
+    else if (d <= 6u) {
+        if (page * APG + d - 1u < NG) {
+            apps_pick(page * APG + d - 1u);
+            apps_launch(app_of(app_i));
+        }
+    } else if (k == K_OK)
+        apps_launch(app_of(app_i));
+    else if (k == K_BACK)
+        home_draw();
+    else if (k == K_DOWN || k == K_KNOB_R)
+        apps_pick(app_i + 1u < NG ? app_i + 1u : 0);
+    else if (k == K_UP || k == K_KNOB_L)
+        apps_pick(app_i ? app_i - 1u : NG - 1u);
+}
+#else
 static void apps_pick(uint32_t i)
 {
     uint32_t old = app_i, same = app_page(old) == app_page(i);
@@ -10027,6 +10292,8 @@ static void apps_key(uint32_t k)
             apps_pick(app_i - 3u);
     }
 }
+
+#endif
 
 static void tn_step(uint32_t *p, uint32_t more, uint32_t dcs)
 {
@@ -13003,7 +13270,7 @@ void main_c(void)
         if ((tick & 2047u) == 0 && !txing) {      /* battery about every four seconds */
             uint32_t was = batt_bar();
             batt_read();
-            if (batt_bar() != was)
+            if (batt_bar() != was || WX_HACKED)
                 draw_status();
         }
         if ((tick & 127u) == 0 && in_menu == SCR_FC)
