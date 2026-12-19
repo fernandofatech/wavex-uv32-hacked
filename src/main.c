@@ -9914,6 +9914,7 @@ static const uint8_t order0[] = {
     10, 22, 23, 24, 16                             /* Tools */
 };
 #else
+#define APG 9u                                     /* 3 x 3 icons a page */
 static const uint8_t order0[] = {
     1, 2, 3, 21, 18, 17, 6, 5, 19, 20,
 #if WX_PAGER

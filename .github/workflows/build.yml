@@ -1,3 +1,6 @@
+# CI: compila o firmware nas três variantes e roda os testes de PC em todo push e pull request.
+# hacked = a Hacked Edition publicada (WX_HACKED=1 WX_PAGER=1); stock e pager = o WaveX sem a edição.
+# Nada aqui publica versão: o site é do pages.yml, as versões são feitas à mão.
 name: Build
 
 on:
@@ -5,29 +8,57 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   firmware:
     runs-on: ubuntu-24.04   # clang 18, the compiler the release binary is built with
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: hacked
+            hacked: 1
+            pager: 1
+          - name: stock
+            hacked: 0
+            pager: 0
+          - name: pager
+            hacked: 0
+            pager: 1
+    name: firmware (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v4
       - name: Install clang and lld
         run: sudo apt-get update && sudo apt-get install -y clang lld llvm
       - name: Build
+        env:
+          WX_HACKED: ${{ matrix.hacked }}
+          WX_PAGER: ${{ matrix.pager }}
         run: sh src/build.sh
       - name: Check it matches the release binary
+        if: matrix.name == 'stock'
         run: |
           if cmp src/wavex-uv32.bin firmware/wavex-uv32-9.0.bin; then echo "identical to the release binary"; else echo "::warning::differs from firmware/ (expected if src/ changed)"; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: wavex-uv32-firmware
+          name: wavex-uv32-${{ matrix.name }}
           path: src/wavex-uv32.bin
-      - name: Test POCSAG decoder
+
+  host-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: POCSAG decoder
         run: cc -Wall -Wextra -Werror tests/test_pocsag_rx.c -o /tmp/test-pocsag && /tmp/test-pocsag
-      - name: Build pager variant
-        env:
-          WX_PAGER: 1
-        run: sh src/build.sh
-      - uses: actions/upload-artifact@v4
+      - name: Audio (AU CB channels)
+        run: cc -Wall -Wextra -Werror tests/test_au_cb.c -o /tmp/test-au-cb && /tmp/test-au-cb
+      - uses: actions/setup-node@v4
         with:
-          name: wavex-uv32-pager
-          path: src/wavex-uv32.bin
+          node-version: '22'
+      - name: Site (protocolo do assistente igual ao tools/wx.py)
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 site/tests/gen_fixtures.py --check
+          node --test site/tests/wx-proto.test.mjs
