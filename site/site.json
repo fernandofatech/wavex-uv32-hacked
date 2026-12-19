@@ -98,5 +98,51 @@
     "mini": "Rádio portátil em 3D, de perto, com a tela da Hacked Edition acesa.",
     "uv32": "Rádio portátil em 3D com a tela da Hacked Edition acesa.",
     "duo": "Os dois rádios da Hacked Edition lado a lado, em 3D."
+  },
+  "i18n": {
+    "en": {
+      "home_label": "UV-32 Hacked Edition home page",
+      "description": "WaveX for the Baofeng UV-32, Brazilian edition, that transmits only on the Brazilian amateur bands (144-148 and 430-440 MHz). Manual, browser installer, releases and videos.",
+      "credit": "Hacked Edition by Fernando Moretes, PU2TQF, based on <a href=\"https://github.com/uv32-wavex/wavex-uv32\" rel=\"noopener\" target=\"_blank\">WaveX</a> (GPL-3.0). Not affiliated with Baofeng.",
+      "footer_note": "Site built on the same system as the UV-5R Mini Hacked Edition; its organization was inspired by Ferrite (ferritefw.dev), without using anything from it. Use at your own risk: on the UV-32 there is no way back to the factory firmware.",
+      "nav_labels": {
+        "inicio": "Home",
+        "instalar": "Install",
+        "manual": "Manual",
+        "versoes": "Releases",
+        "videos": "Videos",
+        "creditos": "Credits"
+      },
+      "banner_alt": {
+        "mini": "Handheld radio in 3D, close up, with the Hacked Edition screen lit.",
+        "uv32": "Handheld radio in 3D with the Hacked Edition screen lit.",
+        "duo": "The two Hacked Edition radios side by side, in 3D."
+      },
+      "hub": {
+        "name": "All firmwares"
+      }
+    },
+    "es": {
+      "home_label": "Página de inicio del UV-32 Hacked Edition",
+      "description": "WaveX para el Baofeng UV-32, edición brasileña, que transmite solo en las bandas de radioaficionado de Brasil (144-148 y 430-440 MHz). Manual, instalación desde el navegador, versiones y videos.",
+      "credit": "Hacked Edition por Fernando Moretes, PU2TQF, sobre <a href=\"https://github.com/uv32-wavex/wavex-uv32\" rel=\"noopener\" target=\"_blank\">WaveX</a> (GPL-3.0). Sin relación con Baofeng.",
+      "footer_note": "Sitio hecho con el mismo sistema del UV-5R Mini Hacked Edition; la organización se inspiró en Ferrite (ferritefw.dev), sin usar nada de él. Úselo bajo su propio riesgo: en el UV-32 no hay vuelta al firmware de fábrica.",
+      "nav_labels": {
+        "inicio": "Inicio",
+        "instalar": "Instalar",
+        "manual": "Manual",
+        "versoes": "Versiones",
+        "videos": "Videos",
+        "creditos": "Créditos"
+      },
+      "banner_alt": {
+        "mini": "Radio portátil en 3D, de cerca, con la pantalla de la Hacked Edition encendida.",
+        "uv32": "Radio portátil en 3D con la pantalla de la Hacked Edition encendida.",
+        "duo": "Los dos radios de la Hacked Edition lado a lado, en 3D."
+      },
+      "hub": {
+        "name": "Todos los firmwares"
+      }
+    }
   }
 }

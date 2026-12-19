@@ -1,0 +1,61 @@
+---
+title: Releases
+description: History of the UV-32 Hacked Edition on WaveX 9.0, with what changed at each stage and what was tested on a radio.
+nav: versoes
+banner: duo
+kicker: History
+layout: timeline
+---
+# Releases
+
+The files are on the [GitHub releases page](https://github.com/fernandofatech/wavex-uv32-hacked/releases). The code is on the [`hacked`](https://github.com/fernandofatech/wavex-uv32-hacked/tree/hacked) branch; the `main` branch is the original WaveX 9.0.
+
+| Release | Date | Base | Tested on a radio? |
+| --- | --- | --- | --- |
+| [hx1 (hx-9.0.1)](#hx1) | 2026-12-19 | WaveX 9.0 | <span class="selo ok">yes, over the cable with wx.py</span>; browser installation <span class="selo beta">beta</span> |
+
+## hx1: first public release {#hx1}
+
+Everything the Hacked Edition brings together, from December 16 to 19, 2026:
+
+### Bands and transmission
+
+- Transmission only on the Brazilian amateur bands the radio covers: **144-148** and **430-440 MHz**. Airband, marine, services, PMR, FRS and GMRS are receive only. Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.
+- **Bands** app (replacing Flappy): 2 m, 70 cm, satellite segments, airband, military airband, marine, PMR446, FRS, radiosondes, weather satellites, VHF and UHF services, with mode and step.
+- **Sweep** scans the same Brazilian table; Settings › Scan picks All, Ham, Air, Marine, Walkie, Service or Other.
+
+### Look
+
+- Dark theme with a blue accent, title bars with a thin line.
+- **App list** in four groups of six (Radio, Sky &amp; map, Signals, Tools), with icon, name and description. GPS and Settings cannot be hidden.
+- **Status bar**: 24 h clock, GPS with satellites, Bluetooth, VOX, signal in words with four bars and battery in percent (green, yellow below 35 %, red below 20 %).
+- **Home screen panel**: band with TX ok or RX only, the other side, UTC time and satellites, next pass and a 14-second signal history.
+- **Satellites** with a sky map (north up, horizon and 45 degrees).
+- Startup with Beethoven's Fifth (V in Morse), twice; roger beep in K.
+
+### New apps
+
+- **CW**: Morse training with a scoreboard; <kbd>P1</kbd> sends DE and the callsign, <kbd>P2</kbd> a CQ, in MCW, inside the bands.
+- **Pager**: POCSAG receiver.
+- **SOS**: emergency beacon over APRS every minute, armed only with <kbd>OK</kbd>.
+- **Hunt** with a fox hunting beep (only with the squelch open) and 3 times faster (32 ms per sweep instead of 104 ms).
+- Tetris, Pac-Man, Snake and Flappy were removed to make room.
+
+### Fixes
+
+- FM broadcast: after speech, a beep or a tone the music stayed muted; now it comes back.
+- FM search: the 100 kHz neighbor of a strong station no longer counts as a station.
+- Home screen chips A and B were shown in the chip's own color (invisible).
+
+### Neutral, with credit
+
+- The firmware carries nobody's callsign. `studio.json` comes without a callsign; the second line (`WaveX 9.0 HX`) takes its place at startup.
+- The end of Settings shows `WaveX 9.0 HX por PU2TQF`.
+- Portuguese voice prepared, but off by default and without the voice pack in the release.
+
+### Tools
+
+- `tools/wx.py`: flashes through the bootloader (ignoring the K-plug cable echo) and speaks the WaveX link protocol: info, chip backup, channels with zones, Studio, image, theme, satellites and repeaters.
+- Test channel over the cable (`!K`, `!H`, `!R`, `!L`) and scripts that open every app on the radio.
+
+**Radio tests:** this release was flashed and customized on a UV-32 with `wx.py`, and the test scripts opened every app and mode through the cable test channel. The browser installation page has not yet been used on a radio.

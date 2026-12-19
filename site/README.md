@@ -59,6 +59,52 @@ head: <script ...>     # opcional
 Markdown aceito: títulos com `{#id}`, listas, tabelas, blocos de código, avisos (`> [!AVISO]`, `PERIGO`, `DICA`,
 `NOTA`, `TESTE`) e linhas de HTML puro começando com `<`.
 
+## Idiomas (português, inglês, espanhol)
+
+O português fica na raiz, com os endereços de sempre; inglês em `/en/` e espanhol em `/es/`.
+
+| Caminho | O que é |
+| --- | --- |
+| `src/en/`, `src/es/` | as mesmas páginas de `src/`, com os mesmos nomes de arquivo (`src/en/manual/teclas.md`...) |
+| `strings.json` | textos da interface (menu, busca, botões, avisos, rodapé, mensagens do assistente). O mesmo arquivo nos dois sites |
+| `site.json` → `i18n` | descrição, crédito, nota do rodapé, nomes do menu e textos das imagens em `en` e `es` |
+
+Regras para traduzir uma página:
+
+- Links e caminhos iguais aos do português (`instalar.html`, `../img/telas/x.png`, `js/...`). O gerador põe o `../` a mais
+  nos arquivos do site (img, js, ferramenta, firmware, media) e deixa os links de página dentro do idioma.
+- Mesmos títulos (#, ##, ###), na mesma ordem e no mesmo nível: o gerador dá a cada título traduzido o id do título em
+  português na mesma posição, e assim `teclas.html#digitando-texto` funciona nos três idiomas. Se a contagem não bater,
+  ele avisa no terminal.
+- `order` e `nav` vêm sempre do português; traduza `title`, `description`, `group` e `kicker`.
+- Página sem tradução sai em português dentro de `/en/` ou `/es/`, com um aviso, e o gerador lista quais são.
+- Texto da tela do rádio fica como aparece no rádio, com a tradução entre parênteses quando ajuda.
+
+Cada página tem `hreflang` para as três versões, `og:locale`, `html lang`, um índice de busca por idioma
+(`busca.json`, `en/busca.json`, `es/busca.json`) e um sitemap por idioma (`sitemap-pt.xml`, `sitemap-en.xml`,
+`sitemap-es.xml`, reunidos em `sitemap.xml`). O seletor no topo leva para a mesma página (e a mesma seção) no outro
+idioma. Se o navegador pede outro idioma e a pessoa ainda não escolheu, aparece uma sugestão embaixo; nunca há
+redirecionamento automático. A 404 da raiz manda endereços de `/en/` e `/es/` para a 404 do idioma.
+
+Scripts: `window.HX_T` (gerado de `strings.json` em cada página) tem os textos do idioma. Os assistentes usam `T('chave')`
+e buscam `firmware/` e `ferramenta/` a partir da raiz do site (`import.meta.url`), então funcionam em qualquer idioma.
+No UV-32, as mensagens que `wx-proto.js` e `wx-serial.js` devolvem em português são traduzidas pela lista `erros` do
+`strings.json`, sem mexer no código de protocolo.
+
+### Vídeos em outros idiomas
+
+No `videos.json` (do site ou do ramo `site-media`), título, descrição e capítulos aceitam `{"pt": .., "en": .., "es": ..}`,
+`title_en`/`titulo_en` ou `"i18n": {"en": {"title": ..}}`. Legenda e áudio por idioma:
+
+```
+"subtitles": {"pt": "01-instalar.pt.vtt", "en": "01-instalar.en.vtt", "es": "01-instalar.es.vtt"},
+"audio": {"en": "01-instalar.en.mp4"}
+```
+
+Sem essas chaves, a página procura sozinha `01-instalar.<idioma>.vtt` e `01-instalar.<idioma>.mp4` ao lado do arquivo em
+português. Com áudio no idioma, ele toca esse; sem, toca o português com a legenda do idioma ligada. O que não existir
+cai no português.
+
 ## Publicação
 
 O workflow `.github/workflows/pages.yml` roda em todo push no ramo `hacked`, a cada versão publicada e à mão. Ele

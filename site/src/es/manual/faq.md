@@ -1,0 +1,39 @@
+---
+title: Preguntas frecuentes
+description: Dudas comunes sobre el UV-32 Hacked Edition: vuelta al original, transmisión, licencia, voz, diferencias con WaveX y cómo ayudar.
+group: Referencia
+order: 32
+---
+# Preguntas frecuentes
+
+## ¿Se puede volver al firmware de Baofeng?
+
+**No.** El UV-32 no entrega una copia del firmware original y no existe un archivo de fábrica para volver a grabar. Después de grabar, queda en WaveX (cualquier versión).
+
+## ¿Qué cambia con respecto a WaveX?
+
+Bloqueo de transmisión brasileño (solo 144-148 y 430-440 MHz), aspecto limpio y oscuro, lista de apps en cuatro grupos, panel de la pantalla de inicio con historial de la señal y próximo satélite, mapa del cielo en los satélites, apps Bands, CW, Pager y SOS, escaneo por tipo de banda, radio FM que vuelve después de un pitido, Hunt más rápido e inicio con Beethoven. Salieron los juegos. Vea [Versiones](../versoes.html).
+
+## ¿Se pueden habilitar otras bandas?
+
+No. El bloqueo es parte del firmware y ningún ajuste lo cambia. Quien necesite las bandas estadounidenses puede usar el WaveX original. ¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.
+
+## ¿Necesito licencia?
+
+Para escuchar, no. Para transmitir, el certificado de operador de radioaficionado y el indicativo de Anatel. La opción "solo recepción" de la instalación deja el radio sin transmitir nunca.
+
+## ¿Dónde pongo mi indicativo?
+
+En el paso 3 del [asistente](../instalar-navegador.html#passo-personalizar), o con `wx.py studio --call`. Queda solo en su radio.
+
+## ¿Y la voz en portugués?
+
+Sí, opcional. El paquete de voz en portugués (`voz-ptbr.bin`, GPL-3.0) está en la versión hx-9.0.1 y se envía al radio en el paso 3 del [asistente](../instalar-navegador.html#voz) o con `python3 tools/wx.py --port PORTA voice voz-ptbr.bin`. La voz viene desactivada: actívela en <kbd>OK</kbd> › Settings › Speak.
+
+## ¿Mis canales se conservan?
+
+De un WaveX 8.5+ a la Hacked Edition, sí: canales, zonas, repetidoras y Studio están en el chip de memoria y la grabación no los borra. Desde el firmware de fábrica, no.
+
+## ¿Funciona en el UV-5R, UV-5R Mini o UV-K5?
+
+No, solo en el UV-32. Para el UV-5R Mini existe la [UV-5R Mini Hacked Edition](https://mini.moretes.com/).

@@ -538,3 +538,25 @@ mark { background: color-mix(in srgb, var(--acento) 32%, transparent); color: in
 [data-tema="claro"] .palco-in picture img { -webkit-mask-image: none; mask-image: none; }
 [data-tema="claro"] .banner-img img { -webkit-mask-image: none; mask-image: none; background: #0b0d11; }
 [data-tema="claro"] .palco::before { opacity: .5; }
+
+/* ---------------------------------------------------------------- idioma: seletor no topo e sugestão */
+.idioma, .idioma[open] { position: relative; border: 0; background: none; padding: 0; margin: 0; border-radius: 0; }
+.idioma > summary::before { display: none; }
+.idioma > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px; background: var(--cartao); color: var(--fraco); border: 1px solid var(--linha); border-radius: var(--r1); font: 600 .8rem var(--mono); letter-spacing: .04em; cursor: pointer; transition: border-color .2s, color .2s; }
+.idioma summary::-webkit-details-marker { display: none; }
+.idioma summary:hover, .idioma[open] summary { color: var(--texto); border-color: var(--linha2); }
+.idioma summary .ic { width: 17px; height: 17px; }
+.idioma ul { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 170px; margin: 0; padding: 6px; list-style: none; background: var(--elevado); border: 1px solid var(--linha2); border-radius: var(--r2); box-shadow: var(--sombra); }
+.idioma li { margin: 0; }
+.idioma a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r1); color: var(--texto); text-decoration: none; font-size: .92rem; }
+.idioma a b { font: 700 .72rem var(--mono); color: var(--fraco2); min-width: 2.1em; }
+.idioma a:hover { background: var(--cartao2); text-decoration: none; }
+.idioma a[aria-current] { color: var(--acento); }
+.idioma a[aria-current] b { color: var(--acento); }
+@media (max-width: 520px) { .idioma summary { padding: 0 8px; } .idioma summary span { display: none; } }
+.sugere-idioma { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; width: min(560px, calc(100% - 28px)); padding: 14px 16px; background: var(--elevado); border: 1px solid var(--linha2); border-radius: var(--r3); box-shadow: var(--sombra); animation: sobe-idioma .4s var(--curva) both; }
+.sugere-idioma p { flex: 1 1 220px; margin: 0; font-size: .95rem; }
+.sugere-idioma .botao { padding: 8px 14px; font-size: .9rem; }
+@keyframes sobe-idioma { from { opacity: 0; transform: translate(-50%, 12px); } }
+@media (prefers-reduced-motion: reduce) { .sugere-idioma { animation: none; } }
+.video-nota { font-size: .85rem; color: var(--fraco2); margin-top: -4px; }

@@ -1,6 +1,8 @@
 // Tema, menu, busca local (busca.json), vídeos (videos.json), assistente em passos e os efeitos leves
 // (revelar ao rolar, inclinação do rádio, telas trocando, contadores). Sem bibliotecas. O mesmo arquivo nos dois sites.
 // Todos os endereços são relativos (data-raiz), então o site funciona na raiz de um domínio ou numa subpasta.
+// Idiomas: os textos vêm de window.HX_T (gerado pelo gen.py a partir de strings.json). data-raiz é a raiz do idioma
+// (páginas, busca.json); data-site é a raiz do site (videos.json, media/).
 (function () {
   'use strict';
   var doc = document.documentElement;
@@ -19,6 +21,46 @@
   };
   var bb = $('.busca-btn');
   var raiz = (bb && bb.dataset.raiz) || './';
+  var site = (bb && bb.dataset.site) || raiz;
+  var HX = window.HX_T || {};
+  var LANG = HX._lang || doc.dataset.lang || 'pt';
+  function T(k) {
+    var s = HX[k] != null ? HX[k] : k, a = arguments;
+    return String(s).replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; });
+  }
+
+  // ------------------------------------------------------------ idioma: seletor e sugestão (nunca redireciona)
+  var langs = HX._langs || {};
+  function guarda(k) { try { localStorage.setItem('idioma', k); } catch (e) { /* sem armazenamento */ } }
+  var sel_id = $('.idioma');
+  if (sel_id) {
+    $$('a[data-idioma]', sel_id).forEach(function (a) {
+      a.addEventListener('click', function () { guarda(a.dataset.idioma); if (location.hash) a.href = a.href.split('#')[0] + location.hash; });
+    });
+    document.addEventListener('click', function (e) { if (sel_id.open && !sel_id.contains(e.target)) sel_id.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sel_id.open) { sel_id.open = false; sel_id.querySelector('summary').focus(); } });
+  }
+  (function () {
+    var escolhido = null;
+    try { escolhido = localStorage.getItem('idioma'); } catch (e) { return; }
+    if (escolhido || !HX._sug || !sel_id) return;
+    var quer = null;
+    (navigator.languages || [navigator.language || '']).some(function (l) {
+      var k = String(l).slice(0, 2).toLowerCase();
+      if (langs[k]) { quer = k; return true; }
+      return false;
+    });
+    if (!quer || quer === LANG) return;
+    var alvo = sel_id.querySelector('a[data-idioma="' + quer + '"]'), t = HX._sug[quer];
+    if (!alvo || !t) return;
+    var b = document.createElement('div');
+    b.className = 'sugere-idioma'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', langs[quer].nome); b.lang = langs[quer].html;
+    b.innerHTML = '<p>' + esc(t.txt) + '</p><a class="botao principal pequeno-btn" href="' + esc(alvo.getAttribute('href')) + '">' + esc(t.ir) +
+      '</a><button type="button" class="botao pequeno-btn">' + esc(t.nao) + '</button>';
+    b.querySelector('a').addEventListener('click', function () { guarda(quer); });
+    b.querySelector('button').addEventListener('click', function () { guarda(LANG); b.remove(); });
+    document.body.appendChild(b);
+  })();
 
   // ------------------------------------------------------------ tema claro / escuro, com transição suave
   var tb = $('.tema-btn');
@@ -56,7 +98,7 @@
     if (!indice) fetch(raiz + 'busca.json').then(function (r) { return r.json(); }).then(function (j) {
       indice = j.map(function (p) { return { p: p, t: norm(p.t), h: norm(p.h.join(' ')), x: norm(p.x) }; });
       if (campo.value) busca();
-    }).catch(function () { lista.innerHTML = '<li class="vazio">Não deu para carregar o índice da busca.</li>'; });
+    }).catch(function () { lista.innerHTML = '<li class="vazio">' + esc(T('search_fail')) + '</li>'; });
   }
   function fecha() { caixa.hidden = true; document.body.style.overflow = ''; if (antes && antes.focus) antes.focus(); }
   function trecho(p, termos) {
@@ -94,7 +136,7 @@
       var p = r[1].p;
       return '<li><a href="' + raiz + p.u + '"' + (i ? '' : ' class="sel"') + '>' + marca(esc(p.t), termos) +
         (p.g ? '<span class="g">' + esc(p.g) + '</span>' : '') + '<small>' + marca(esc(trecho(p, termos)), termos) + '</small></a></li>';
-    }).join('') || '<li class="vazio">Nada encontrado. Tente outra palavra (por exemplo: varredura, VOX, backup).</li>';
+    }).join('') || '<li class="vazio">' + esc(T('search_none')) + '</li>';
   }
   if (caixa && bb) {
     bb.addEventListener('click', abre);
@@ -121,13 +163,13 @@
   if (navigator.clipboard) $$('.texto pre').forEach(function (pre) {
     if (pre.classList.contains('log')) return;
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'copiar'; b.innerHTML = I.copiar + '<span>Copiar</span>';
-    b.setAttribute('aria-label', 'Copiar o código');
+    b.type = 'button'; b.className = 'copiar'; b.innerHTML = I.copiar + '<span>' + T('copy') + '</span>';
+    b.setAttribute('aria-label', T('copy_aria'));
     b.addEventListener('click', function () {
       var c = pre.querySelector('code') || pre;
       navigator.clipboard.writeText(c.innerText).then(function () {
-        b.classList.add('ok'); b.innerHTML = I.ok + '<span>Copiado</span>';
-        setTimeout(function () { b.classList.remove('ok'); b.innerHTML = I.copiar + '<span>Copiar</span>'; }, 1800);
+        b.classList.add('ok'); b.innerHTML = I.ok + '<span>' + T('copied') + '</span>';
+        setTimeout(function () { b.classList.remove('ok'); b.innerHTML = I.copiar + '<span>' + T('copy') + '</span>'; }, 1800);
       });
     });
     pre.appendChild(b);
@@ -238,10 +280,10 @@
   if (passos) {
     var lis = $$('li.passo', passos).filter(function (li) { return li.parentNode === passos; });
     var nav = document.createElement('nav');
-    nav.className = 'stepper'; nav.setAttribute('aria-label', 'Passos da instalação');
+    nav.className = 'stepper'; nav.setAttribute('aria-label', T('steps'));
     nav.innerHTML = '<ol style="--n:' + lis.length + '">' + lis.map(function (li, i) {
       var h = li.querySelector('h2');
-      return '<li><a href="#' + li.id + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(h ? h.textContent : 'Passo ' + (i + 1)) + '</span></a></li>';
+      return '<li><a href="#' + li.id + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(h ? h.textContent : T('step', i + 1)) + '</span></a></li>';
     }).join('') + '</ol><div class="stepper-barra"><i></i></div>';
     passos.parentNode.insertBefore(nav, passos);
     var itens = $$('ol > li', nav), barra = $('.stepper-barra', nav);
@@ -278,11 +320,11 @@
   if (sup) {
     var movel = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
     if ('serial' in navigator && !movel) {
-      sup.innerHTML = I.ok + '<p><b>Navegador pronto.</b> Este navegador tem Web Serial: dá para fazer tudo por aqui, com o cabo.</p>';
+      sup.innerHTML = I.ok + '<p>' + T('browser_ok') + '</p>';
       sup.hidden = false;
     } else if (movel) {
       sup.className = 'suporte ruim';
-      sup.innerHTML = I.cadeado + '<p><b>Celular não grava rádio.</b> Abra esta página no Chrome ou no Edge de um computador. Aqui você pode ler o passo a passo.</p>';
+      sup.innerHTML = I.cadeado + '<p>' + T('browser_mobile') + '</p>';
       sup.hidden = false;
     }
   }
@@ -290,24 +332,65 @@
   // ------------------------------------------------------------ vídeos
   // Aceita o videos.json do site ({base, videos:[{id, titulo, mp4, ...}]}) e o do ramo site-media
   // ([{file, poster, subtitles, title, description, chapters:[{t,title}], duration}]).
+  // Idiomas: título, descrição e capítulos podem vir como {"pt": .., "en": .., "es": ..}, como title_en, ou em
+  // "i18n": {"en": {"title": ..}}. Legenda: "subtitles" (ou "vtt") como texto ou {"pt": "01-x.pt.vtt", "en": ..};
+  // áudio: "audio" (ou "files") {"en": "01-x.en.mp4"}. Sem nada disso, procura 01-x.<idioma>.vtt e
+  // 01-x.<idioma>.mp4 ao lado do arquivo em português; o que não existir cai no português.
   function hms(s) { s = Math.round(+s || 0); var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function loc(v, f) {
+    if (!v) return '';
+    var i = v.i18n && v.i18n[LANG];
+    if (i && i[f] != null) return i[f];
+    if (v[f + '_' + LANG] != null) return v[f + '_' + LANG];
+    var y = v[f];
+    if (y && typeof y === 'object' && !Array.isArray(y)) return y[LANG] || y.pt || '';
+    return y;
+  }
+  function porIdioma(x) {               // texto ou {pt, en, es} -> {pt: .., en: ..}
+    if (!x) return {};
+    return typeof x === 'object' ? x : { pt: x };
+  }
+  function outroIdioma(nome, ext) {     // 01-x.mp4 / 01-x.pt.vtt -> 01-x.<idioma>.<ext>
+    if (!nome) return null;
+    return nome.replace(new RegExp('(\\.(pt|pt-br))?\\.' + ext + '$', 'i'), '.' + LANG + '.' + ext);
+  }
   function normaliza(m, base) {
     if (Array.isArray(m)) return m.map(function (v, i) {
-      return { id: (v.id || v.file || 'v' + i).replace(/\.mp4$/, ''), titulo: v.title, descricao: v.description, mp4: v.file, poster: v.poster, vtt: v.subtitles,
+      var arq = porIdioma(v.file);
+      return { id: (v.id || arq.pt || 'v' + i).replace(/\.mp4$/, ''), titulo: loc(v, 'title'), descricao: loc(v, 'description'),
+        mp4: arq.pt, poster: v.poster, vtts: porIdioma(v.subtitles), audios: Object.assign({}, porIdioma(v.audio || v.files), arq),
         duracao: v.duration, vertical: v.vertical, base: base,
-        capitulos: (v.chapters || []).map(function (c) { return { t: c.t, tempo: hms(c.t), titulo: c.title }; }) };
+        capitulos: (loc(v, 'chapters') || []).map(function (c) { return { t: c.t, tempo: hms(c.t), titulo: loc(c, 'title') }; }) };
     });
-    return (m.videos || []).map(function (v) { v.base = raiz + (m.base || 'media/videos/'); return v; });
+    return (m.videos || []).map(function (v) {
+      var arq = porIdioma(v.mp4);
+      return { id: v.id, titulo: loc(v, 'titulo'), descricao: loc(v, 'descricao'), mp4: arq.pt, poster: v.poster,
+        vtts: porIdioma(v.vtt), audios: Object.assign({}, porIdioma(v.audio), arq), duracao: v.duracao, vertical: v.vertical,
+        base: site + (m.base || 'media/videos/'),
+        capitulos: (loc(v, 'capitulos') || []).map(function (c) { return { t: c.t, tempo: c.tempo || hms(c.t), titulo: loc(c, 'titulo') }; }) };
+    });
+  }
+  function existe(url) {
+    return fetch(url, { method: 'HEAD' }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function versaoDoIdioma(v) {          // acha o áudio e a legenda do idioma da página, se existirem
+    if (LANG === 'pt') { v.vttL = v.vtts.pt; return Promise.resolve(v); }
+    var a = v.audios[LANG] || outroIdioma(v.mp4, 'mp4'), l = v.vtts[LANG] || outroIdioma(v.vtts.pt || v.mp4, 'vtt');
+    return Promise.all([a ? existe(v.base + a) : false, l ? existe(v.base + l) : false]).then(function (ok) {
+      if (ok[0]) v.mp4L = a;
+      if (ok[1]) v.vttL = l;
+      return v;
+    });
   }
   function carregaVideos(alvo, max) {
-    var dir = alvo.dataset.dir, mv = raiz + 'media/videos/';
+    var dir = alvo.dataset.dir, mv = site + 'media/videos/';
     var primeiro = dir ? fetch(mv + dir + '/videos.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (j) { return normaliza(j, mv + dir + '/'); }) : Promise.reject(0);
     return primeiro.catch(function () {
-      return fetch(raiz + 'videos.json').then(function (r) { return r.json(); }).then(function (j) { return normaliza(j, mv); });
+      return fetch(site + 'videos.json').then(function (r) { return r.json(); }).then(function (j) { return normaliza(j, mv); });
     }).then(function (vs) {
       return Promise.all(vs.map(function (v) {
-        return fetch(v.base + v.mp4, { method: 'HEAD' }).then(function (r) { return r.ok ? v : null; }).catch(function () { return null; });
+        return existe(v.base + v.mp4).then(function (ok) { return ok ? versaoDoIdioma(v) : null; });
       }));
     }).then(function (vs) { vs = vs.filter(Boolean); return max ? vs.slice(0, max) : vs; });
   }
@@ -317,11 +400,16 @@
     }).join('');
     var dur = v.duracao ? '<span class="duracao">' + hms(v.duracao) + '</span>' : '';
     var capa = (v.poster ? '<img src="' + esc(v.base + v.poster) + '" alt="" loading="lazy" decoding="async">' : '') + '<span class="play">' + I.play + '</span>' + dur;
+    var nota = LANG !== 'pt' && !v.mp4L && v.vttL && T('sub_note') ? '<p class="video-nota">' + esc(T('sub_note')) + '</p>' : '';
     return '<article class="video" id="' + esc(v.id) + '"' + (link ? ' data-revelar' : '') + '>' +
-      (link ? '<a class="video-capa" href="' + link + '#' + esc(v.id) + '" aria-label="Assistir: ' + esc(v.titulo) + '">' + capa + '</a>'
-        : '<button type="button" class="video-capa" data-v="' + i + '" aria-label="Assistir: ' + esc(v.titulo) + '">' + capa + '</button>') +
-      '<div class="video-corpo"><h3>' + esc(v.titulo) + '</h3><p>' + esc(v.descricao || '') + '</p>' +
-      (caps && !link ? '<details><summary>Capítulos</summary><ol class="caps">' + caps + '</ol></details>' : '') + '</div></article>';
+      (link ? '<a class="video-capa" href="' + link + '#' + esc(v.id) + '" aria-label="' + esc(T('watch', v.titulo)) + '">' + capa + '</a>'
+        : '<button type="button" class="video-capa" data-v="' + i + '" aria-label="' + esc(T('watch', v.titulo)) + '">' + capa + '</button>') +
+      '<div class="video-corpo"><h3>' + esc(v.titulo) + '</h3><p>' + esc(v.descricao || '') + '</p>' + nota +
+      (caps && !link ? '<details><summary>' + esc(T('chapters')) + '</summary><ol class="caps">' + caps + '</ol></details>' : '') + '</div></article>';
+  }
+  function trilha(arq, k, padrao) {
+    var l = langs[k] || { html: k, nome: k };
+    return '<track kind="subtitles" srclang="' + esc(l.html) + '" label="' + esc(l.nome) + '" src="' + esc(arq) + '"' + (padrao ? ' default' : '') + '>';
   }
   function toca(v, card, t) {
     var el = card.querySelector('video');
@@ -330,8 +418,11 @@
       el.controls = true; el.preload = 'metadata'; el.playsInline = true;
       if (v.vertical) el.className = 'vertical';
       if (v.poster) el.poster = v.base + v.poster;
-      el.innerHTML = '<source src="' + esc(v.base + v.mp4) + '" type="video/mp4">' +
-        (v.vtt ? '<track kind="subtitles" srclang="pt-BR" label="Português" src="' + esc(v.base + v.vtt) + '" default>' : '');
+      // legenda do idioma ligada quando o áudio é o português; com áudio no idioma, as legendas ficam disponíveis, desligadas
+      var tr = '';
+      if (v.vttL && LANG !== 'pt') tr += trilha(v.base + v.vttL, LANG, !v.mp4L);
+      if (v.vtts.pt) tr += trilha(v.base + v.vtts.pt, 'pt', LANG === 'pt');
+      el.innerHTML = '<source src="' + esc(v.base + (v.mp4L || v.mp4)) + '" type="video/mp4">' + tr;
       card.querySelector('.video-capa').replaceWith(el);
     }
     if (t != null) { var go = function () { el.currentTime = t; }; if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true }); }

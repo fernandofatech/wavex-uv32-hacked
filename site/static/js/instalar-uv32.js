@@ -4,10 +4,17 @@ import { FLASH_SIZE, BASE, PIC_W, PIC_H, checkImage, patchCfg, studioImage, pict
 import { flash, WaveX } from './wx-serial.js';
 
 const $ = id => document.getElementById(id);
+// Textos no idioma da página (window.HX_T, de strings.json). Mensagens que o protocolo devolve em português passam
+// por traduz(), sem mexer em wx-proto.js/wx-serial.js. Endereços a partir da raiz do site (este arquivo fica em js/).
+const HX = window.HX_T || {};
+const T = (k, ...a) => String(HX[k] != null ? HX[k] : k).replace(/\{(\d)\}/g, (_, i) => a[+i]);
+const ERROS = (HX._erros || []).map(([re, por]) => [new RegExp(re, 'g'), por]);
+const traduz = t => ERROS.reduce((s, [re, por]) => s.replace(re, por), String(t));
+const SITE = new URL('../', import.meta.url).href;
 const st = { backupOk: false, manifesto: null, parar: false, ocupado: false, studio: null, imgPadrao: null };
 
-function msg(id, texto, tipo = '') { const e = $(id); e.textContent = texto; e.className = 'msg' + (tipo ? ' ' + tipo : ''); }
-function log(t) { const e = $('log'); e.textContent += new Date().toISOString().slice(11, 19) + '  ' + t + '\n'; e.scrollTop = e.scrollHeight; }
+function msg(id, texto, tipo = '') { const e = $(id); e.textContent = traduz(texto); e.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+function log(t) { const e = $('log'); e.textContent += new Date().toISOString().slice(11, 19) + '  ' + traduz(t) + '\n'; e.scrollTop = e.scrollHeight; }
 function prog(id, feito, total) { const p = $(id); p.hidden = false; p.max = total || 1; p.value = feito; }
 
 async function sha256(buf) {
@@ -23,7 +30,7 @@ function baixa(nome, dados, tipo = 'application/octet-stream') {
 const lerArquivo = f => f.arrayBuffer().then(b => new Uint8Array(b));
 
 async function porta() {
-  if (!('serial' in navigator)) throw new Error('este navegador não tem Web Serial: use Chrome ou Edge num computador');
+  if (!('serial' in navigator)) throw new Error(T('uv32.no_serial'));
   return navigator.serial.requestPort();
 }
 
@@ -39,7 +46,7 @@ function libera() {
   const voz = arquivoDaVersao('voz');
   $('b-voz').disabled = st.ocupado || !voz;
   $('a-voz').hidden = !voz;
-  if (voz) $('a-voz').href = `firmware/${encodeURIComponent(voz.v.tag)}/${encodeURIComponent(voz.f.name)}`;
+  if (voz) $('a-voz').href = `${SITE}firmware/${encodeURIComponent(voz.v.tag)}/${encodeURIComponent(voz.f.name)}`;
 }
 
 /* ------------------------------------------------------------------ 1. backup */
@@ -50,23 +57,23 @@ $('b-backup').addEventListener('click', async () => {
   let wx = null;
   try {
     const p = await porta();
-    msg('m-backup', 'Falando com o rádio...');
+    msg('m-backup', T('inst.talking'));
     wx = await new WaveX(p, log).open(() => st.parar);
-    log(`rádio: WaveX ${wx.ver}, chip ${wx.chip.toString(16)}`);
-    msg('m-backup', `WaveX ${wx.ver} respondeu. Copiando 2 MB...`);
+    log(T('uv32.log_radio', wx.ver, wx.chip.toString(16)));
+    msg('m-backup', T('uv32.answered', wx.ver));
     const t0 = performance.now();
     const dados = await wx.read(0, FLASH_SIZE, (a, n) => {
       prog('p-backup', a, n);
-      if ((a & 0xFFFF) === 0) msg('m-backup', `${a >> 10} de ${n >> 10} KB, ${(a / 1024 / ((performance.now() - t0) / 1000)).toFixed(1)} KB/s`);
+      if ((a & 0xFFFF) === 0) msg('m-backup', T('uv32.progress', a >> 10, n >> 10, (a / 1024 / ((performance.now() - t0) / 1000)).toFixed(1)));
     }, () => st.parar);
     const erro = checkBackup(dados);
-    if (erro) throw new Error('o backup lido não parece certo: ' + erro);
+    if (erro) throw new Error(T('uv32.bad_read', erro));
     ultimoBackup = await sha256(dados);
     const nome = `uv32-backup-${new Date().toISOString().slice(0, 10)}.bin`;
     baixa(nome, dados);
-    msg('m-backup', `Backup baixado como ${nome}. Agora escolha esse arquivo abaixo para conferir.`, 'bom');
+    msg('m-backup', T('uv32.saved', nome), 'bom');
   } catch (e) {
-    msg('m-backup', 'Não deu: ' + (e.message || e), 'ruim'); log('backup: ' + (e.message || e));
+    msg('m-backup', T('inst.failed', traduz(e.message || e)), 'ruim'); log('backup: ' + (e.message || e));
   } finally {
     if (wx) await wx.close();
     st.ocupado = false; $('b-backup-parar').hidden = true; libera();
@@ -79,11 +86,11 @@ $('f-confere').addEventListener('change', async ev => {
   if (!f) return;
   const dados = await lerArquivo(f);
   const erro = checkBackup(dados);
-  if (erro) { st.backupOk = false; msg('m-confere', 'Este arquivo não é um backup completo: ' + erro, 'ruim'); libera(); return; }
+  if (erro) { st.backupOk = false; msg('m-confere', T('uv32.not_full', erro), 'ruim'); libera(); return; }
   const s = await sha256(dados);
-  if (ultimoBackup && s !== ultimoBackup) { st.backupOk = false; msg('m-confere', 'O arquivo é diferente do que acabou de ser lido do rádio.', 'ruim'); libera(); return; }
+  if (ultimoBackup && s !== ultimoBackup) { st.backupOk = false; msg('m-confere', T('uv32.differs'), 'ruim'); libera(); return; }
   st.backupOk = true;
-  msg('m-confere', `Backup conferido (${(dados.length / 1048576).toFixed(0)} MB, SHA-256 ${s.slice(0, 12)}...). Guarde esse arquivo.`, 'bom');
+  msg('m-confere', T('uv32.backup_ok', (dados.length / 1048576).toFixed(0), s.slice(0, 12)), 'bom');
   libera();
 });
 $('c-fabrica').addEventListener('change', libera);
@@ -92,16 +99,16 @@ $('c-fabrica').addEventListener('change', libera);
 async function carregaVersoes() {
   const s = $('s-versao');
   try {
-    const r = await fetch('firmware/index.json', { cache: 'no-cache' });
+    const r = await fetch(SITE + 'firmware/index.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error(r.status);
     st.manifesto = await r.json();
     const rel = (st.manifesto.releases || []).filter(v => v.files.some(f => f.kind === 'bin'));
     st.manifesto.releases = rel;
     if (!rel.length) throw new Error('vazio');
-    s.innerHTML = rel.map((v, i) => `<option value="${i}">${v.name}${v.prerelease ? ' (em teste)' : ''}${i === 0 ? ' · a mais nova' : ''}</option>`).join('');
+    s.innerHTML = rel.map((v, i) => `<option value="${i}">${v.name}${v.prerelease ? T('inst.testing') : ''}${i === 0 ? T('inst.newest') : ''}</option>`).join('');
     await carregaStudio();
   } catch {
-    s.innerHTML = '<option value="">Ainda não há versão publicada para gravar pelo navegador</option>';
+    s.innerHTML = `<option value="">${T('inst.no_release')}</option>`;
   }
   libera();
 }
@@ -110,10 +117,10 @@ function arquivoDaVersao(kind = 'bin') { const v = versao(); const f = v && v.fi
 async function baixaDaVersao(kind) {
   const a = arquivoDaVersao(kind);
   if (!a) return null;
-  const r = await fetch(`firmware/${encodeURIComponent(a.v.tag)}/${encodeURIComponent(a.f.name)}`);
-  if (!r.ok) throw new Error(`não deu para baixar ${a.f.name} (${r.status})`);
+  const r = await fetch(`${SITE}firmware/${encodeURIComponent(a.v.tag)}/${encodeURIComponent(a.f.name)}`);
+  if (!r.ok) throw new Error(T('uv32.dl_fail', a.f.name, r.status));
   const dados = new Uint8Array(await r.arrayBuffer());
-  if (await sha256(dados) !== a.f.sha256) throw new Error(`${a.f.name} chegou diferente do publicado (SHA-256)`);
+  if (await sha256(dados) !== a.f.sha256) throw new Error(T('uv32.sha_diff', a.f.name));
   return dados;
 }
 $('s-versao').addEventListener('change', async () => { await carregaStudio(); libera(); });
@@ -123,23 +130,23 @@ $('b-gravar').addEventListener('click', async () => {
   st.parar = false; st.ocupado = true; libera();
   $('b-gravar-parar').hidden = false;
   try {
-    msg('m-gravar', 'Baixando o firmware...');
+    msg('m-gravar', T('uv32.dl_fw'));
     let img = await baixaDaVersao('bin');
     const erro = checkImage(img);
     if (erro) throw new Error(erro);
     img = patchCfg(img, { listenOnly: $('c-escuta').checked });
-    log(`firmware ${img.length} bytes${$('c-escuta').checked ? ', só recepção' : ''}`);
+    log(T('uv32.log_fw', img.length) + ($('c-escuta').checked ? T('uv32.log_rx_only') : ''));
     const p = await porta();
     const r = await flash(p, img, {
       say: t => msg('m-gravar', t), ask: t => msg('m-gravar', t), log,
       progress: (a, n) => prog('p-gravar', a, n), cancelled: () => st.parar,
     });
     msg('m-gravar', r.running
-      ? 'Gravado e rodando. Tire o cabo para ouvir o rádio. Depois, se quiser, siga para o passo 3.'
-      : 'Gravado. O rádio não mandou a linha de pronto: confira a tela. Se travou, desligue, ligue e grave de novo.', r.running ? 'bom' : '');
+      ? T('uv32.running')
+      : T('uv32.no_ready'), r.running ? 'bom' : '');
     if (r.running) $('passo-instalar').dataset.estado = 'feito';
   } catch (e) {
-    msg('m-gravar', 'Não deu: ' + (e.message || e) + '. O carregador do rádio nunca é apagado: dá para tentar de novo.', 'ruim');
+    msg('m-gravar', T('uv32.flash_fail', traduz(e.message || e)), 'ruim');
     log('gravar: ' + (e.message || e));
   } finally {
     st.ocupado = false; $('b-gravar-parar').hidden = true; libera();
@@ -173,7 +180,7 @@ $('f-imagem').addEventListener('change', async ev => {
 $('t-call').addEventListener('input', ev => { const v = cleanText(ev.target.value, 11); if (v !== ev.target.value) ev.target.value = v; });
 
 $('b-personalizar').addEventListener('click', async () => {
-  if (!st.studio) { msg('m-personalizar', 'O studio.json da versão não carregou. Recarregue a página.', 'ruim'); return; }
+  if (!st.studio) { msg('m-personalizar', T('uv32.no_studio'), 'ruim'); return; }
   const call = cleanText($('t-call').value, 11), linha2 = cleanText($('t-linha2').value, 23);
   const comImagem = $('c-imagem').checked;
   // sem imagem nova, o Studio não pede imagem (a área pode estar vazia num rádio que nunca recebeu uma)
@@ -183,26 +190,26 @@ $('b-personalizar').addEventListener('click', async () => {
   let wx = null;
   try {
     const p = await porta();
-    msg('m-personalizar', 'Falando com o rádio...');
+    msg('m-personalizar', T('inst.talking'));
     wx = await new WaveX(p, log).open();
-    msg('m-personalizar', 'Gravando o Studio...');
+    msg('m-personalizar', T('uv32.w_studio'));
     await wx.writeBlock(BASE.STU, bloco, (a, n) => prog('p-personalizar', a, n));
     const volta = await wx.read(BASE.STU, bloco.length);
-    if (volta.some((b, i) => b !== bloco[i])) throw new Error('o Studio lido de volta é diferente do gravado');
-    log('Studio conferido' + (call ? ` (${call})` : ' (sem indicativo)'));
+    if (volta.some((b, i) => b !== bloco[i])) throw new Error(T('uv32.studio_diff'));
+    log(T('uv32.log_studio') + (call ? ` (${call})` : T('uv32.no_call')));
     if (comImagem) {
-      msg('m-personalizar', 'Gravando a imagem de abertura...');
+      msg('m-personalizar', T('uv32.w_pic'));
       const px = $('cv-imagem').getContext('2d').getImageData(0, 0, PIC_W, PIC_H).data;
       const dados = pictureBytes(px);
       await wx.writeRaw(BASE.PIC, dados, (a, n) => prog('p-personalizar', a, n));
       const ini = await wx.read(BASE.PIC, 4096);
-      if (ini.some((b, i) => b !== dados[i])) throw new Error('o começo da imagem lido de volta é diferente');
-      log('imagem conferida');
+      if (ini.some((b, i) => b !== dados[i])) throw new Error(T('uv32.pic_diff'));
+      log(T('uv32.log_pic'));
     }
     await wx.theme(5);
-    msg('m-personalizar', 'Pronto. Desligue e ligue o rádio para ver a abertura nova.', 'bom');
+    msg('m-personalizar', T('uv32.studio_done'), 'bom');
   } catch (e) {
-    msg('m-personalizar', 'Não deu: ' + (e.message || e), 'ruim'); log('personalizar: ' + (e.message || e));
+    msg('m-personalizar', T('inst.failed', traduz(e.message || e)), 'ruim'); log('personalizar: ' + (e.message || e));
   } finally {
     if (wx) await wx.close();
     st.ocupado = false; libera();
@@ -216,21 +223,21 @@ $('b-voz').addEventListener('click', async () => {
   let wx = null;
   try {
     const img = await baixaDaVersao('voz');
-    if (!img) throw new Error('esta versão não tem pacote de voz');
-    if (String.fromCharCode(...img.subarray(0, 4)) !== 'UVV1' || VOZ_BASE + img.length > VOZ_FIM) throw new Error('o arquivo não é um pacote de voz para este rádio');
+    if (!img) throw new Error(T('uv32.no_voice'));
+    if (String.fromCharCode(...img.subarray(0, 4)) !== 'UVV1' || VOZ_BASE + img.length > VOZ_FIM) throw new Error(T('uv32.not_voice'));
     const palavras = new DataView(img.buffer, img.byteOffset).getUint32(4, true);
-    log(`voz: ${palavras} palavras, ${img.length} bytes`);
+    log(T('uv32.log_voice', palavras, img.length));
     const p = await porta();
-    msg('m-voz', 'Falando com o rádio...');
+    msg('m-voz', T('inst.talking'));
     wx = await new WaveX(p, log).open();
-    msg('m-voz', 'Gravando a voz...');
+    msg('m-voz', T('uv32.w_voice'));
     await wx.writeBlock(VOZ_BASE, img, (a, n) => prog('p-voz', a, n));
     const volta = await wx.read(VOZ_BASE, img.length);
-    if (volta.some((b, i) => b !== img[i])) throw new Error('a voz lida de volta é diferente da gravada');
-    log('voz conferida');
-    msg('m-voz', 'Pronto. Ligue a voz em OK › Settings › Speak.', 'bom');
+    if (volta.some((b, i) => b !== img[i])) throw new Error(T('uv32.voice_diff'));
+    log(T('uv32.log_voice_ok'));
+    msg('m-voz', T('uv32.voice_done'), 'bom');
   } catch (e) {
-    msg('m-voz', 'Não deu: ' + (e.message || e), 'ruim'); log('voz: ' + (e.message || e));
+    msg('m-voz', T('inst.failed', traduz(e.message || e)), 'ruim'); log('voz: ' + (e.message || e));
   } finally {
     if (wx) await wx.close();
     st.ocupado = false; libera();

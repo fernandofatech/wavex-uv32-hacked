@@ -9,7 +9,17 @@
       "poster": "uv32/tutorial.jpg",
       "vtt": "uv32/tutorial.vtt",
       "vertical": true,
-      "capitulos": []
+      "capitulos": [],
+      "i18n": {
+        "en": {
+          "titulo": "UV-32 Hacked Edition: the complete tutorial",
+          "descricao": "Keys, home screen, VFO and channels, shortcuts, scan, apps, FM, GPS, satellites, settings and SOS."
+        },
+        "es": {
+          "titulo": "UV-32 Hacked Edition: el tutorial completo",
+          "descricao": "Teclas, pantalla de inicio, VFO y canales, atajos, escaneo, apps, FM, GPS, satélites, ajustes y SOS."
+        }
+      }
     },
     {
       "id": "instalar",
@@ -18,7 +28,17 @@
       "mp4": "uv32/instalar.mp4",
       "poster": "uv32/instalar.jpg",
       "vtt": "uv32/instalar.vtt",
-      "capitulos": []
+      "capitulos": [],
+      "i18n": {
+        "en": {
+          "titulo": "Installing from the browser",
+          "descricao": "Backup, flashing and your callsign on the boot screen, with nothing to install."
+        },
+        "es": {
+          "titulo": "Instalando desde el navegador",
+          "descricao": "Respaldo, grabación y su indicativo en la pantalla de inicio, sin instalar nada."
+        }
+      }
     }
   ]
 }
