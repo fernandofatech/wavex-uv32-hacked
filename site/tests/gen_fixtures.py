@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera fixtures.json com as saídas do tools/wx.py, para o teste do wx-proto.js (node --test site/tests).
+"""Gera fixtures.json com as saídas do tools/wx.py, para o teste do wx-proto.js (node --test site/tests/wx-proto.test.mjs).
 
     python3 site/tests/gen_fixtures.py          # reescreve fixtures.json
     python3 site/tests/gen_fixtures.py --check  # só confere que o arquivo está em dia

@@ -1,4 +1,4 @@
-// node --test site/tests: o wx-proto.js tem de dar os mesmos bytes que o tools/wx.py (fixtures.json).
+// node --test site/tests/wx-proto.test.mjs: o wx-proto.js tem de dar os mesmos bytes que o tools/wx.py (fixtures.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

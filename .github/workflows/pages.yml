@@ -36,7 +36,7 @@ jobs:
         run: |
           python3 -m pip install --quiet pillow
           python3 site/tests/gen_fixtures.py --check
-          node --test site/tests/
+          node --test site/tests/wx-proto.test.mjs
 
       - name: Site
         run: |

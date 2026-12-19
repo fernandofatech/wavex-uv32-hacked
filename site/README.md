@@ -17,14 +17,14 @@ script em Python sem dependências (`gen.py`). Nada de framework, CDN ou build d
 | `tools/check_links.py` | confere os links, numa pasta ou no site publicado |
 | `static/js/wx-proto.js`, `wx-serial.js` | o protocolo do cabo em JavaScript (GPL-3.0), tradução do `tools/wx.py` |
 | `static/js/instalar-uv32.js` | o assistente do navegador |
-| `tests/` | `gen_fixtures.py` grava as saídas do `wx.py` em `fixtures.json`; `node --test site/tests/` confere o JavaScript contra elas |
+| `tests/` | `gen_fixtures.py` grava as saídas do `wx.py` em `fixtures.json`; `node --test site/tests/wx-proto.test.mjs` confere o JavaScript contra elas |
 
 ## Gerar e conferir
 
 ```
 python3 site/gen.py                       # gera em site/_site
 python3 site/tools/check_links.py site/_site --ignora ferramenta/ --ignora media/ --ignora firmware/
-python3 site/tests/gen_fixtures.py --check && node --test site/tests/
+python3 site/tests/gen_fixtures.py --check && node --test site/tests/wx-proto.test.mjs
 python3 -m http.server -d site/_site 8000
 ```
 
