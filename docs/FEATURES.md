@@ -22,6 +22,12 @@ Everything WaveX adds to the Baofeng UV-32, as of firmware 9.0. Website: [wavexr
 - **Weather alert** (Settings → WX alert, experimental): checks the strongest NOAA weather channel for the alert tone every few quiet seconds.
 - **Activity log.** The last places a signal was heard are kept.
 
+## Hacked Edition hx2 (hx-9.1.0)
+- **Portuguese, English and Spanish:** Settings > Language (page 9): PT-BR, EN, ES. The program keeps its English text; Portuguese and Spanish come from a language pack in the memory chip at `0x1F9000` (`idiomas-hx.lng`: `tools/hxlang.py pack`, then `tools/wx.py --port PORT lang idiomas-hx.lng`). Without the pack the radio stays in English. A translation is never longer than its English text, so every screen keeps its layout (`tests/test_hx_lang.py`).
+- **Meter:** 20 segments (S9 at the 12th), falling one segment at a time, peak of the last 2 s in yellow; on the air, the time left of the 3 minutes in red.
+- **Transmit screen:** ON AIR, time on the air, TX frequency after the offset, power, tone. **TX refused:** CAN'T TRANSMIT and the reason in words (Channel busy, Alert ended, 3 min limit, FM radio mode, Listen-only chan., Outside the bands) with the bands allowed. The 144-148 / 430-440 MHz lock is unchanged.
+- **Hints line** at the bottom of the lower panel; **Settings pages by digit** (1 = rows 1-5 ... 0 = 46 on). Keys: [teclas-hx.md](teclas-hx.md). Screens: [preview-hx2](preview-hx2/), drawn by `tools/hxemu.py` from the real firmware.
+
 ## New in 8.5e
 - **Mic Auto** (Settings → Mic: 1-5, then Auto): the radio chip's voice compressor while transmitting. The mic starts at 4.
 - **Brightness** page (Settings → Brightness, 5-100% with the knob), and the light comes on with a received signal.
