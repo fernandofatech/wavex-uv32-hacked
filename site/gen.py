@@ -221,7 +221,7 @@ def markdown(text):
                     parts.append('<li>%s</li>' % inline(it))
             out.append('<%s>%s</%s>' % (tag, ''.join(parts), tag))
             continue
-        if s.startswith('<'):
+        if s.startswith('<') and not re.match(r'<(kbd|code|b|strong|em|i|small|mark)\b', s):   # tag de linha vira parágrafo
             para(buf); buf = []
             block = []
             while i < len(lines) and lines[i].strip():
