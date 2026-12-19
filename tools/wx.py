@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """wx.py: talks to a Baofeng UV-32 over the programming cable, no browser needed.
 
-Hacked Edition tool (PU2TQF). Same protocol as the WaveX web pages (docs/HARDWARE.md):
+Hacked Edition tool (by PU2TQF). Same protocol as the WaveX web pages (docs/HARDWARE.md):
   flash   the update loader (AA 42 ... EF frames, 1024-byte blocks, KDHT/RBGI scrambling)
   link    the WaveX 8.5+ link (5A A5 frames): hello, version, read, erase, write, theme, finish
 
@@ -9,7 +9,7 @@ Hacked Edition tool (PU2TQF). Same protocol as the WaveX web pages (docs/HARDWAR
   python3 tools/wx.py --port P info
   python3 tools/wx.py --port P backup out.bin [--start 0 --size 0x200000]
   python3 tools/wx.py --port P channels list.csv [--zones "A,B,..."] [--no-extra]
-  python3 tools/wx.py --port P studio studio.json
+  python3 tools/wx.py --port P studio hacked/studio.json [--call YOURCALL]
   python3 tools/wx.py --port P picture boot.png
   python3 tools/wx.py --port P theme 5
 
@@ -497,6 +497,10 @@ def studio_image(s):
 
 def cmd_studio(a):
     s = json.load(open(a.json))
+    if a.call is not None:                         # your own call sign, without editing the file (hacked/studio.json has none)
+        s['call'] = a.call.strip().upper()
+    if a.line2 is not None:
+        s['line2'] = a.line2
     img = studio_image(s)
     lk = Link(a.port)
     lk.write_block(BASE['STU'], img)
@@ -749,6 +753,8 @@ def main():
     s = sub.add_parser('studio')
     s.add_argument('json')
     s.add_argument('--theme', type=int, default=5)
+    s.add_argument('--call', help='your call sign (start-up screen, CW ID, voice greeting); up to 11 characters')
+    s.add_argument('--line2', help="second line under the call sign; up to 23 characters")
     s.set_defaults(fn=cmd_studio)
     s = sub.add_parser('picture')
     s.add_argument('png')
