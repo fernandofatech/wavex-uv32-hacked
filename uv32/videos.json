@@ -2,135 +2,413 @@
  {
   "file": "01-visao-geral.mp4",
   "poster": "01-visao-geral.jpg",
-  "subtitles": "01-visao-geral.vtt",
-  "title": "Visão geral",
-  "description": "O que é o UV-32 Hacked Edition: o WaveX 9.0 com o plano de faixas do Brasil, voz em português, visual limpo e transmissão só nas faixas de radioamador.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Abertura"
-   },
-   {
-    "t": 33.1,
-    "title": "O que tem na tela"
-   },
-   {
-    "t": 60.8,
-    "title": "A trava de TX"
-   },
-   {
-    "t": 101.4,
-    "title": "A série"
-   }
-  ],
-  "duration": 120.0
+  "subtitles": {
+   "pt": "01-visao-geral.vtt",
+   "en": "01-visao-geral.en.vtt",
+   "es": "01-visao-geral.es.vtt"
+  },
+  "title": {
+   "pt": "Visão geral",
+   "en": "Overview",
+   "es": "Visión general"
+  },
+  "description": {
+   "pt": "O que é o UV-32 Hacked Edition: o WaveX 9.0 com o plano de faixas do Brasil, voz em português, visual limpo e transmissão só nas faixas de radioamador.",
+   "en": "What the UV-32 Hacked Edition is: WaveX 9.0 with the Brazilian band plan, Portuguese voice, a clean look and transmit only on the amateur bands.",
+   "es": "Qué es el UV-32 Hacked Edition: el WaveX 9.0 con el plan de bandas de Brasil, voz en portugués, aspecto limpio y transmisión solo en las bandas de radioaficionado."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Abertura"
+    },
+    {
+     "t": 33.1,
+     "title": "O que tem na tela"
+    },
+    {
+     "t": 60.8,
+     "title": "A trava de TX"
+    },
+    {
+     "t": 101.4,
+     "title": "A série"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Intro"
+    },
+    {
+     "t": 34.4,
+     "title": "What is on the screen"
+    },
+    {
+     "t": 63.3,
+     "title": "The TX lock"
+    },
+    {
+     "t": 110.6,
+     "title": "The series"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Apertura"
+    },
+    {
+     "t": 33.3,
+     "title": "Qué hay en la pantalla"
+    },
+    {
+     "t": 63.8,
+     "title": "El bloqueo de TX"
+    },
+    {
+     "t": 113.3,
+     "title": "La serie"
+    }
+   ]
+  },
+  "duration": 120.0,
+  "audio": {
+   "en": "01-visao-geral.en.mp4",
+   "es": "01-visao-geral.es.mp4"
+  }
  },
  {
   "file": "02-instalacao.mp4",
   "poster": "02-instalacao.jpg",
-  "subtitles": "02-instalacao.vtt",
-  "title": "Instalação",
-  "description": "Aviso: no UV-32 não há volta para o firmware de fábrica. Cabo, backup dos canais, gravação pelo cabo (navegador ou wx.py), pacote de voz, canais e satélites, e atualizações.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Antes de tudo"
-   },
-   {
-    "t": 52.7,
-    "title": "Gravando"
-   },
-   {
-    "t": 86.7,
-    "title": "Depois de gravar"
-   }
-  ],
-  "duration": 139.6
+  "subtitles": {
+   "pt": "02-instalacao.vtt",
+   "en": "02-instalacao.en.vtt",
+   "es": "02-instalacao.es.vtt"
+  },
+  "title": {
+   "pt": "Instalação",
+   "en": "Installing",
+   "es": "Instalación"
+  },
+  "description": {
+   "pt": "Aviso: no UV-32 não há volta para o firmware de fábrica. Cabo, backup dos canais, gravação pelo cabo (navegador ou wx.py), pacote de voz, canais e satélites, e atualizações.",
+   "en": "Warning: on the UV-32 there is no way back to the factory firmware. Cable, channel backup, flashing over the cable (browser or wx.py), voice pack, channels and satellites, and updates.",
+   "es": "Aviso: en el UV-32 no hay vuelta al firmware de fábrica. Cable, respaldo de canales, grabación por el cable (navegador o wx.py), paquete de voz, canales y satélites, y actualizaciones."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Antes de tudo"
+    },
+    {
+     "t": 52.7,
+     "title": "Gravando"
+    },
+    {
+     "t": 86.7,
+     "title": "Depois de gravar"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "First of all"
+    },
+    {
+     "t": 48.9,
+     "title": "Flashing"
+    },
+    {
+     "t": 82.3,
+     "title": "After flashing"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Antes que nada"
+    },
+    {
+     "t": 52.3,
+     "title": "Grabando"
+    },
+    {
+     "t": 88.1,
+     "title": "Después de grabar"
+    }
+   ]
+  },
+  "duration": 139.6,
+  "audio": {
+   "en": "02-instalacao.en.mp4",
+   "es": "02-instalacao.es.mp4"
+  }
  },
  {
   "file": "03-dia-a-dia.mp4",
   "poster": "03-dia-a-dia.jpg",
-  "subtitles": "03-dia-a-dia.vtt",
-  "title": "Uso do dia a dia",
-  "description": "Os botões, a tela inicial, VFO e canais, squelch, potência e atalhos segurando a tecla, varredura e rádio FM.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Os botões"
-   },
-   {
-    "t": 40.7,
-    "title": "A tela inicial"
-   },
-   {
-    "t": 65.4,
-    "title": "VFO e canais"
-   },
-   {
-    "t": 106.6,
-    "title": "Squelch, potência e atalhos"
-   },
-   {
-    "t": 142.6,
-    "title": "Varredura"
-   },
-   {
-    "t": 172.5,
-    "title": "Rádio FM"
-   }
-  ],
-  "duration": 200.6
+  "subtitles": {
+   "pt": "03-dia-a-dia.vtt",
+   "en": "03-dia-a-dia.en.vtt",
+   "es": "03-dia-a-dia.es.vtt"
+  },
+  "title": {
+   "pt": "Uso do dia a dia",
+   "en": "Everyday use",
+   "es": "Uso diario"
+  },
+  "description": {
+   "pt": "Os botões, a tela inicial, VFO e canais, squelch, potência e atalhos segurando a tecla, varredura e rádio FM.",
+   "en": "The buttons, the home screen, VFO and channels, squelch, power and hold shortcuts, scanning and FM radio.",
+   "es": "Los botones, la pantalla inicial, VFO y canales, squelch, potencia y atajos manteniendo la tecla, barrido y radio FM."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Os botões"
+    },
+    {
+     "t": 40.7,
+     "title": "A tela inicial"
+    },
+    {
+     "t": 65.4,
+     "title": "VFO e canais"
+    },
+    {
+     "t": 106.6,
+     "title": "Squelch, potência e atalhos"
+    },
+    {
+     "t": 142.6,
+     "title": "Varredura"
+    },
+    {
+     "t": 172.5,
+     "title": "Rádio FM"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "The buttons"
+    },
+    {
+     "t": 37.9,
+     "title": "The home screen"
+    },
+    {
+     "t": 61.9,
+     "title": "VFO and channels"
+    },
+    {
+     "t": 101.3,
+     "title": "Squelch, power and shortcuts"
+    },
+    {
+     "t": 133.3,
+     "title": "Scanning"
+    },
+    {
+     "t": 160.5,
+     "title": "FM radio"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Los botones"
+    },
+    {
+     "t": 41.4,
+     "title": "La pantalla inicial"
+    },
+    {
+     "t": 68.1,
+     "title": "VFO y canales"
+    },
+    {
+     "t": 108.0,
+     "title": "Squelch, potencia y atajos"
+    },
+    {
+     "t": 145.1,
+     "title": "Barrido"
+    },
+    {
+     "t": 172.9,
+     "title": "Radio FM"
+    }
+   ]
+  },
+  "duration": 200.6,
+  "audio": {
+   "en": "03-dia-a-dia.en.mp4",
+   "es": "03-dia-a-dia.es.mp4"
+  }
  },
  {
   "file": "04-avancados.mp4",
   "poster": "04-avancados.jpg",
-  "subtitles": "04-avancados.vtt",
-  "title": "Recursos avançados",
-  "description": "Faixas, espectro, GPS e bússola, satélites com mapa do céu, repetidoras próximas, tom automático, mensagens entre rádios, APRS, Morse, pager, Bluetooth, Studio e a voz em português.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Aplicativos"
-   },
-   {
-    "t": 15.9,
-    "title": "Faixas e espectro"
-   },
-   {
-    "t": 42.0,
-    "title": "Repetidoras"
-   },
-   {
-    "t": 62.6,
-    "title": "GPS e satélites"
-   },
-   {
-    "t": 124.1,
-    "title": "Mensagens, APRS e Morse"
-   },
-   {
-    "t": 144.5,
-    "title": "Bluetooth e Studio"
-   },
-   {
-    "t": 165.2,
-    "title": "Ajustes e voz"
-   }
-  ],
-  "duration": 186.3
+  "subtitles": {
+   "pt": "04-avancados.vtt",
+   "en": "04-avancados.en.vtt",
+   "es": "04-avancados.es.vtt"
+  },
+  "title": {
+   "pt": "Recursos avançados",
+   "en": "Advanced features",
+   "es": "Funciones avanzadas"
+  },
+  "description": {
+   "pt": "Faixas, espectro, GPS e bússola, satélites com mapa do céu, repetidoras próximas, tom automático, mensagens entre rádios, APRS, Morse, pager, Bluetooth, Studio e a voz em português.",
+   "en": "Bands, spectrum, GPS and compass, satellites with a sky map, nearby repeaters, auto tone, radio to radio messages, APRS, Morse, pager, Bluetooth, Studio and the Portuguese voice.",
+   "es": "Bandas, espectro, GPS y brújula, satélites con mapa del cielo, repetidoras cercanas, tono automático, mensajes entre radios, APRS, Morse, pager, Bluetooth, Studio y la voz en portugués."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Aplicativos"
+    },
+    {
+     "t": 15.9,
+     "title": "Faixas e espectro"
+    },
+    {
+     "t": 42.0,
+     "title": "Repetidoras"
+    },
+    {
+     "t": 62.6,
+     "title": "GPS e satélites"
+    },
+    {
+     "t": 124.1,
+     "title": "Mensagens, APRS e Morse"
+    },
+    {
+     "t": 144.5,
+     "title": "Bluetooth e Studio"
+    },
+    {
+     "t": 165.2,
+     "title": "Ajustes e voz"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Apps"
+    },
+    {
+     "t": 15.6,
+     "title": "Bands and spectrum"
+    },
+    {
+     "t": 41.4,
+     "title": "Repeaters"
+    },
+    {
+     "t": 61.1,
+     "title": "GPS and satellites"
+    },
+    {
+     "t": 119.1,
+     "title": "Messages, APRS and Morse"
+    },
+    {
+     "t": 137.7,
+     "title": "Bluetooth and Studio"
+    },
+    {
+     "t": 158.6,
+     "title": "Settings and voice"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Aplicaciones"
+    },
+    {
+     "t": 16.8,
+     "title": "Bandas y espectro"
+    },
+    {
+     "t": 42.1,
+     "title": "Repetidoras"
+    },
+    {
+     "t": 62.8,
+     "title": "GPS y satélites"
+    },
+    {
+     "t": 126.8,
+     "title": "Mensajes, APRS y Morse"
+    },
+    {
+     "t": 147.9,
+     "title": "Bluetooth y Studio"
+    },
+    {
+     "t": 169.3,
+     "title": "Ajustes y voz"
+    }
+   ]
+  },
+  "duration": 186.3,
+  "audio": {
+   "en": "04-avancados.en.mp4",
+   "es": "04-avancados.es.mp4"
+  }
  },
  {
   "file": "05-versoes.mp4",
   "poster": "05-versoes.jpg",
-  "subtitles": "05-versoes.vtt",
-  "title": "Versões",
-  "description": "Do WaveX 9.0 ao 9.0 HX: a primeira edição com as faixas do Brasil, a voz em português, o visual limpo e a interface 2 com apps em lista e mapa do céu.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "As versões"
-   }
-  ],
-  "duration": 78.3
+  "subtitles": {
+   "pt": "05-versoes.vtt",
+   "en": "05-versoes.en.vtt",
+   "es": "05-versoes.es.vtt"
+  },
+  "title": {
+   "pt": "Versões",
+   "en": "Versions",
+   "es": "Versiones"
+  },
+  "description": {
+   "pt": "Do WaveX 9.0 ao 9.0 HX: a primeira edição com as faixas do Brasil, a voz em português, o visual limpo e a interface 2 com apps em lista e mapa do céu.",
+   "en": "From WaveX 9.0 to 9.0 HX: the first edition with the Brazilian bands, the Portuguese voice, the clean look and interface 2 with list apps and a sky map.",
+   "es": "Del WaveX 9.0 al 9.0 HX: la primera edición con las bandas de Brasil, la voz en portugués, el aspecto limpio y la interfaz 2 con apps en lista y mapa del cielo."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "As versões"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "The versions"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Las versiones"
+    }
+   ]
+  },
+  "duration": 78.3,
+  "audio": {
+   "en": "05-versoes.en.mp4",
+   "es": "05-versoes.es.mp4"
+  }
  }
 ]

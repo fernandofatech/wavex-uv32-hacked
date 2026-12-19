@@ -1,0 +1,122 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:05.751
+In this video, installing the Hacked
+Edition on the UV-32, step by step.
+
+00:00:07.221 --> 00:00:09.088
+First, a serious warning:
+
+00:00:09.108 --> 00:00:13.465
+on the UV-32 there is no way
+back to the Baofeng firmware.
+
+00:00:13.485 --> 00:00:16.484
+There is no factory file to flash again.
+
+00:00:16.504 --> 00:00:20.484
+If you might want the original
+one day, do not flash.
+
+00:00:21.404 --> 00:00:25.022
+WaveX never touches the
+radio's update bootloader.
+
+00:00:25.042 --> 00:00:29.023
+So an interrupted flash can
+be repeated over the cable.
+
+00:00:29.943 --> 00:00:34.881
+You will need the two pin programming
+cable with the CH340 chip,
+
+00:00:34.901 --> 00:00:37.283
+a computer and a charged radio.
+
+00:00:38.203 --> 00:00:41.629
+If the radio is still on
+the original firmware,
+
+00:00:41.649 --> 00:00:45.368
+save your channels in CHIRP
+and export them as CSV.
+
+00:00:45.388 --> 00:00:48.374
+That file goes back into the radio later.
+
+00:00:49.294 --> 00:00:54.503
+From the computer, the wx.py tool
+flashes the firmware over the cable.
+
+00:00:54.523 --> 00:00:59.135
+It puts the radio into update
+mode by itself, no keys to hold.
+
+00:01:00.055 --> 00:01:04.318
+You can also flash from the
+browser, in Chrome or Edge,
+
+00:01:04.338 --> 00:01:06.966
+which can talk to the serial port.
+
+00:01:06.986 --> 00:01:10.938
+Pick the CH340 port and
+wait about fifteen seconds.
+
+00:01:11.858 --> 00:01:16.711
+When it shows the welcome screen
+and then a frequency, it is done.
+
+00:01:16.731 --> 00:01:17.966
+Unplug the cable:
+
+00:01:17.986 --> 00:01:21.731
+with the cable plugged in,
+the speaker stays muted.
+
+00:01:22.652 --> 00:01:26.124
+The Portuguese voice lives
+in the radio's memory.
+
+00:01:26.144 --> 00:01:31.255
+Write the voice pack over the cable,
+then turn it on in Settings, Speak.
+
+00:01:32.174 --> 00:01:35.839
+Your channels come back from
+a CHIRP CSV, with zones,
+
+00:01:35.859 --> 00:01:38.342
+without flashing the firmware again.
+
+00:01:39.262 --> 00:01:45.097
+Satellite passes are worked out on the
+computer and go to the radio over the same
+
+00:01:45.117 --> 00:01:45.531
+cable.
+
+00:01:46.451 --> 00:01:52.238
+And for a copy of the memory, with channels,
+repeaters and settings, use backup.
+
+00:01:53.158 --> 00:01:56.483
+To update, flash the new version the same way.
+
+00:01:56.503 --> 00:01:59.464
+The channels and settings in memory stay.
+
+00:01:59.484 --> 00:02:05.209
+Once on WaveX, you can even update over
+Bluetooth, with the Link app in Chrome.
+
+00:02:06.129 --> 00:02:06.825
+To sum up:
+
+00:02:06.845 --> 00:02:12.125
+understand there is no way back, save
+your channels, flash over the cable,
+
+00:02:12.145 --> 00:02:15.706
+add the voice and the
+channels, and good contacts.
