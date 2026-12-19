@@ -94,6 +94,18 @@ Optional on the flasher page: your build (which apps, transmit choice) and your 
 | Top side button (first under the talk button) | channels ⇄ VFO · **hold** the channel menu (find, save, rename, zones) |
 | Lower side button | FM broadcast on/off |
 
+## Hacked Edition: Portuguese voice pack
+
+The Hacked Edition (branch `hacked`) can speak the home screen in Brazilian Portuguese: channel, zone, frequency, mode, scan and notes. The words live in the radio's serial flash, written separately from the firmware:
+
+```sh
+python3 tools/wx.py --port PORT voice hacked/voz-ptbr.bin
+```
+
+The voice is off by default; turn it on in OK > Settings > Speak.
+
+`hacked/voz-ptbr.bin` is the own voice of Fernando Moretes (PU2TQF), generated with OmniVoice voice cloning from his recording, and it is released under this repository's licence (GPL-3.0). `hacked/voz.py` rebuilds it, or makes a pack from any other backend: OmniVoice over ssh, your own WAV recordings, or the macOS `say` voices (personal use only: Apple's voices may not be redistributed, so never share a pack made with them).
+
 ## Build from source
 
 ```sh
