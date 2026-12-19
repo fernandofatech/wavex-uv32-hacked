@@ -3,3 +3,7 @@
 *.map
 src/wavex-uv32.bin
 __pycache__/
+
+# o site, gerado por site/gen.py
+site/_site/
+build/pages/

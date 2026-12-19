@@ -1,0 +1,85 @@
+{
+  "name": "UV-32 Hacked Edition",
+  "short": "UV-32 HX",
+  "home_label": "Página inicial do UV-32 Hacked Edition",
+  "description": "WaveX em português para o Baofeng UV-32, com transmissão só nas faixas de radioamador do Brasil (144-148 e 430-440 MHz). Manual, instalação pelo navegador, versões e vídeos.",
+  "url": "https://fernandofatech.github.io/wavex-uv32-hacked/",
+  "repo": "fernandofatech/wavex-uv32-hacked",
+  "accent": "#2dd4bf",
+  "theme_color": "#0b0e13",
+  "year": "2026",
+  "credit": "Hacked Edition por Fernando Moretes, PU2TQF, sobre o <a href=\"https://github.com/uv32-wavex/wavex-uv32\" rel=\"noopener\" target=\"_blank\">WaveX</a> (GPL-3.0). Sem relação com a Baofeng.",
+  "footer_note": "Visual do site no mesmo sistema do UV-5R Mini Hacked Edition, inspirado no Ferrite (ferritefw.dev). Use por sua conta e risco: no UV-32 não existe volta ao firmware de fábrica.",
+  "nav": [
+    {
+      "key": "inicio",
+      "label": "Início",
+      "href": "index.html"
+    },
+    {
+      "key": "instalar",
+      "label": "Instalar",
+      "href": "instalar.html"
+    },
+    {
+      "key": "manual",
+      "label": "Manual",
+      "href": "manual/index.html"
+    },
+    {
+      "key": "versoes",
+      "label": "Versões",
+      "href": "versoes.html"
+    },
+    {
+      "key": "videos",
+      "label": "Vídeos",
+      "href": "videos.html"
+    },
+    {
+      "key": "creditos",
+      "label": "Créditos",
+      "href": "creditos.html"
+    }
+  ],
+  "projects": [
+    {
+      "name": "UV-5R Mini Hacked Edition",
+      "url": "https://fernandofatech.github.io/uv5r-mini-hacked/"
+    },
+    {
+      "name": "ESP32 MMDVM Hotspot CE",
+      "url": "https://hotspot.moretes.com"
+    },
+    {
+      "name": "QRV Radio (DM-1701)",
+      "url": "https://qrv-radio.moretes.com/"
+    },
+    {
+      "name": "Escuta Aberta",
+      "url": "https://escuta.moretes.com"
+    },
+    {
+      "name": "Atalaia",
+      "url": "https://atalaia.moretes.com"
+    }
+  ],
+  "social": [
+    {
+      "name": "fernando.moretes.com",
+      "url": "https://fernando.moretes.com"
+    },
+    {
+      "name": "QRZ: PU2TQF",
+      "url": "https://www.qrz.com/db/PU2TQF"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/fernandofatech"
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/in/fernando-francisco-azevedo/"
+    }
+  ]
+}

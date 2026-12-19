@@ -1,0 +1,39 @@
+---
+title: Perguntas frequentes
+description: Dúvidas comuns sobre o UV-32 Hacked Edition: volta ao original, transmissão, licença, voz, diferenças para o WaveX e como ajudar.
+group: Referência
+order: 32
+---
+# Perguntas frequentes
+
+## Dá para voltar ao firmware da Baofeng?
+
+**Não.** O UV-32 não entrega uma cópia do firmware original e não existe arquivo de fábrica para regravar. Depois de gravar, ele fica no WaveX (qualquer versão).
+
+## O que muda em relação ao WaveX?
+
+Trava de transmissão brasileira (só 144-148 e 430-440 MHz), visual limpo e escuro, lista de apps em quatro grupos, painel da tela inicial com histórico do sinal e próximo satélite, mapa do céu nos satélites, apps Bands, CW, Pager e SOS, varredura por tipo de faixa, rádio FM que volta depois de um bipe, Hunt mais rápido e abertura com Beethoven. Saíram os jogos. Veja [Versões](../versoes.html).
+
+## Dá para liberar outras faixas?
+
+Não. A trava faz parte do firmware e nenhum ajuste muda. Quem precisa das faixas americanas pode usar o WaveX original.
+
+## Preciso de licença?
+
+Para ouvir, não. Para transmitir, o certificado de operador de radioamador e o indicativo da Anatel. A opção "só recepção" da instalação deixa o rádio sem transmitir nunca.
+
+## Onde ponho o meu indicativo?
+
+No passo 3 do [assistente](../instalar-navegador.html#passo-personalizar), ou com `wx.py studio --call`. Ele fica só no seu rádio.
+
+## E a voz em português?
+
+O firmware sabe falar, mas o pacote de voz não é distribuído (a voz usada não permite redistribuição). Ela vem desligada.
+
+## Meus canais passam?
+
+De um WaveX 8.5+ para a Hacked Edition, sim: canais, zonas, repetidoras e Studio ficam no chip de memória e não são apagados pela gravação. Do firmware de fábrica, não.
+
+## Funciona no UV-5R, UV-5R Mini ou UV-K5?
+
+Não, só no UV-32. Para o UV-5R Mini existe a [UV-5R Mini Hacked Edition](https://fernandofatech.github.io/uv5r-mini-hacked/).

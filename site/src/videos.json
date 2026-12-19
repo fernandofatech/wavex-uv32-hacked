@@ -1,0 +1,24 @@
+{
+  "base": "media/videos/",
+  "videos": [
+    {
+      "id": "tutorial",
+      "titulo": "UV-32 Hacked Edition: o tutorial completo",
+      "descricao": "Teclas, tela inicial, VFO e canais, atalhos, varredura, apps, FM, GPS, satélites, ajustes e SOS.",
+      "mp4": "uv32/tutorial.mp4",
+      "poster": "uv32/tutorial.jpg",
+      "vtt": "uv32/tutorial.vtt",
+      "vertical": true,
+      "capitulos": []
+    },
+    {
+      "id": "instalar",
+      "titulo": "Instalando pelo navegador",
+      "descricao": "Backup, gravação e o seu indicativo na abertura, sem instalar nada.",
+      "mp4": "uv32/instalar.mp4",
+      "poster": "uv32/instalar.jpg",
+      "vtt": "uv32/instalar.vtt",
+      "capitulos": []
+    }
+  ]
+}

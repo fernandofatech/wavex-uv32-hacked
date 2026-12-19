@@ -1,0 +1,58 @@
+---
+title: Versões
+description: Histórico do UV-32 Hacked Edition sobre o WaveX 9.0, com o que mudou em cada etapa e o que foi testado num rádio.
+nav: versoes
+---
+# Versões
+
+Os arquivos ficam na [página de versões do GitHub](https://github.com/fernandofatech/wavex-uv32-hacked/releases). O código está no ramo [`hacked`](https://github.com/fernandofatech/wavex-uv32-hacked/tree/hacked); o ramo `main` é o WaveX 9.0 original.
+
+| Versão | Data | Base | Testada num rádio? |
+| --- | --- | --- | --- |
+| [hx1 (hx-9.0.1)](#hx1) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">sim, pelo cabo com o wx.py</span>; instalação pelo navegador <span class="selo beta">beta</span> |
+
+## hx1: primeira versão pública {#hx1}
+
+Tudo o que a Hacked Edition junta, de 16 a 19 de dezembro de 2026:
+
+### Faixas e transmissão
+
+- Transmissão só nas faixas de radioamador do Brasil que o rádio cobre: **144-148** e **430-440 MHz**. Aviação, marítimo, serviços, PMR, FRS e GMRS são só recepção.
+- App **Bands** (no lugar do Flappy): 2 m, 70 cm, segmentos de satélite, aviação, aviação militar, marítimo, PMR446, FRS, radiossondas, satélites meteorológicos, serviços VHF e UHF, com modo e passo.
+- **Sweep** varre a mesma tabela brasileira; Settings › Scan escolhe All, Ham, Air, Marine, Walkie, Service ou Other.
+
+### Visual
+
+- Tema escuro com um acento azul, barras de título com um traço fino.
+- **Lista de apps** em quatro grupos de seis (Radio, Sky &amp; map, Signals, Tools), com ícone, nome e descrição. GPS e Settings não podem ser escondidos.
+- **Barra de status**: relógio 24 h, GPS com satélites, Bluetooth, VOX, sinal em palavras com quatro barras e bateria em porcentagem (verde, amarela abaixo de 35 %, vermelha abaixo de 20 %).
+- **Painel da tela inicial**: faixa com TX ok ou RX only, o outro lado, hora UTC e satélites, próxima passagem e histórico do sinal de 14 segundos.
+- **Satélites** com mapa do céu (norte para cima, horizonte e 45 graus).
+- Abertura com a Quinta de Beethoven (V em Morse), duas vezes; roger em K.
+
+### Apps novos
+
+- **CW**: treino de Morse com placar; <kbd>P1</kbd> manda DE e o indicativo, <kbd>P2</kbd> um CQ, em MCW, dentro das faixas.
+- **Pager**: receptor POCSAG.
+- **SOS**: farol de emergência por APRS a cada minuto, só armado com <kbd>OK</kbd>.
+- **Hunt** com bipe de caça à raposa (só com o silenciador aberto) e 3 vezes mais rápido (32 ms por volta em vez de 104 ms).
+- Saíram Tetris, Pac-Man, Snake e Flappy, para caber.
+
+### Correções
+
+- Rádio FM: depois de uma fala, um bipe ou um tom a música ficava muda; agora volta.
+- Busca de FM: a vizinha de 100 kHz de uma estação forte não conta mais como estação.
+- Chips A e B da tela inicial apareciam na cor do próprio chip (invisíveis).
+
+### Neutro e com crédito
+
+- O firmware não traz indicativo de ninguém. O `studio.json` vem sem indicativo; a segunda linha (`WaveX 9.0 HX`) toma o lugar na abertura.
+- O fim de Settings mostra `WaveX 9.0 HX por PU2TQF`.
+- Voz em português preparada, mas desligada por padrão e sem o pacote de voz na versão.
+
+### Ferramentas
+
+- `tools/wx.py`: grava pelo carregador (ignorando o eco do cabo K-plug) e fala o link do WaveX: info, backup do chip, canais com zonas, Studio, imagem, tema, satélites e repetidoras.
+- Canal de teste pelo cabo (`!K`, `!H`, `!R`, `!L`) e scripts que abrem todos os apps no rádio.
+
+**Testes no rádio:** a versão foi gravada e personalizada num UV-32 pelo `wx.py`, e os scripts de teste abriram todos os apps e modos pelo canal de teste do cabo. A página de instalação pelo navegador ainda não foi usada num rádio.

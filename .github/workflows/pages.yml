@@ -1,0 +1,79 @@
+# O site da Hacked Edition (site/, gerado por site/gen.py) no GitHub Pages: a cada push no ramo hacked,
+# a cada versão publicada, ou à mão (Actions -> Pages -> Run workflow).
+# Na raiz: o site. Em /ferramenta/: o gravador web do WaveX original (index.html e link.html, GPL-3.0, sem
+# mudanças). Em /firmware/<tag>/: o .bin, o studio.json e o boot.png das versões, com firmware/index.json,
+# para o assistente do navegador baixar sem problema de CORS. Vídeos: ramo órfão site-media (site/README.md).
+name: Pages
+
+on:
+  push:
+    branches: [hacked]
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Protocolo do assistente igual ao tools/wx.py
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 site/tests/gen_fixtures.py --check
+          node --test site/tests/
+
+      - name: Site
+        run: |
+          python3 site/gen.py --out build/pages
+          mkdir -p build/pages/ferramenta
+          cp index.html link.html LICENSE build/pages/ferramenta/
+
+      - name: Arquivos das versões para o assistente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 site/tools/firmware_index.py --repo "$GITHUB_REPOSITORY" --out build/pages/firmware --match '\.(bin|json|png)$'
+
+      - name: Vídeos do ramo site-media
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: site-media
+          path: media-src
+      - name: Copiar vídeos
+        run: |
+          mkdir -p build/pages/media/videos
+          if [ -d media-src/uv32 ]; then cp -r media-src/uv32 build/pages/media/videos/; fi
+          rm -rf media-src
+
+      - name: Links
+        run: python3 site/tools/check_links.py build/pages --ignora media/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
