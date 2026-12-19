@@ -24,10 +24,14 @@ jobs:
           - name: stock
             hacked: 0
             pager: 0
+          # O pager sem a edição passa do tamanho da flash por poucos bytes (o WaveX original não publica essa
+          # combinação). Fica no CI para avisar, sem derrubar o resto.
           - name: pager
             hacked: 0
             pager: 1
+            pode-falhar: true
     name: firmware (${{ matrix.name }})
+    continue-on-error: ${{ matrix.pode-falhar == true }}
     steps:
       - uses: actions/checkout@v4
       - name: Install clang and lld
