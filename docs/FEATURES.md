@@ -24,7 +24,7 @@ Everything WaveX adds to the Baofeng UV-32, as of firmware 9.0. Website: [wavexr
 
 ## Hacked Edition hx2 (hx-9.1.0)
 - **Portuguese, English and Spanish:** Settings > Language (page 9): PT-BR, EN, ES. The program keeps its English text; Portuguese and Spanish come from a language pack in the memory chip at `0x1F9000` (`idiomas-hx.lng`: `tools/hxlang.py pack`, then `tools/wx.py --port PORT lang idiomas-hx.lng`). Without the pack the radio stays in English. A translation is never longer than its English text, so every screen keeps its layout (`tests/test_hx_lang.py`).
-- **Meter:** 20 segments (S9 at the 12th), falling one segment at a time, peak of the last 2 s in yellow; on the air, the time left of the 3 minutes in red.
+- **Meter:** 20 segments (S9 at the 12th), falling one segment at a time, peak of the last 2 s in yellow; on the air, all red (the time left is on the card).
 - **Transmit screen:** ON AIR, TX frequency after the offset, the 3-minute limit (power and time left stay on the card). **TX refused:** CAN'T TRANSMIT and the reason in words (Channel busy, Alert ended, 3 min limit, FM radio mode, Listen-only chan., Outside the bands) with the bands allowed. The 144-148 / 430-440 MHz lock is unchanged.
 - **Hints line** at the bottom of the lower panel; **Settings pages by digit** (1 = rows 1-5 ... 0 = 46 on). Keys: [teclas-hx.md](teclas-hx.md). Screens: [preview-hx2](preview-hx2/), drawn by `tools/hxemu.py` from the real firmware.
 
