@@ -12,7 +12,20 @@ Os arquivos ficam na [página de versões do GitHub](https://github.com/fernando
 
 | Versão | Data | Base | Testada num rádio? |
 | --- | --- | --- | --- |
+| [hx2 (hx-9.1.0)](#hx2) | 19/12/2026 | WaveX 9.0 | <span class="selo teste">no computador e no emulador, ainda não num rádio</span> |
 | [hx1 (hx-9.0.1)](#hx1) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">sim, pelo cabo com o wx.py</span>; instalação pelo navegador <span class="selo beta">beta</span> |
+
+## hx2: três idiomas e tela de transmissão {#hx2}
+
+Testada no computador e num emulador que roda o próprio firmware, **ainda não num rádio**.
+
+- **Português, inglês e espanhol** em <kbd>OK</kbd> › Settings, página 9, Idioma. As palavras ficam no pacote `idiomas-hx.lng` (13 KB, em 0x1F9000); sem ele o rádio mostra inglês. O assistente manda o pacote logo depois de gravar.
+- **Medidor de 20 blocos** com o pico dos últimos 2 s em amarelo.
+- **Tela de transmissão** (NO AR, frequência de TX com o desvio, limite de 3:00) e **TX recusado com o motivo**.
+- **Barra de dicas** e **Settings por número** (cada dígito é uma página).
+- Nenhuma tecla mudou de função. Trava de TX, voz desligada e firmware sem indicativo continuam iguais.
+
+Tudo em [Novidades da hx2](manual/novidades-hx2.html). Arquivos: `wavex-uv32-9.0-hacked-edition-hx2.bin` e `idiomas-hx.lng`, na [versão hx-9.1.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0).
 
 ## hx1: primeira versão pública {#hx1}
 

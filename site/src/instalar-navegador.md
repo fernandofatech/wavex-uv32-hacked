@@ -8,7 +8,7 @@ kicker: Assistente pelo navegador
 ---
 # Instalar pelo navegador <span class="selo beta">beta</span>
 
-Um assistente em quatro passos, tudo no seu navegador: os arquivos baixados e o backup ficam no seu computador, nada é enviado para lugar nenhum. Precisa do **Chrome ou Edge num computador** (Web Serial) e do cabo de programação de dois pinos (CH340).
+Um assistente em cinco passos, tudo no seu navegador: os arquivos baixados e o backup ficam no seu computador, nada é enviado para lugar nenhum. Precisa do **Chrome ou Edge num computador** (Web Serial) e do cabo de programação de dois pinos (CH340).
 
 > [!PERIGO]
 > **No UV-32 não existe volta ao firmware de fábrica da Baofeng.** O rádio não entrega uma cópia do firmware original e não há arquivo de fábrica para regravar. Depois de gravar, o rádio fica no WaveX (dá para gravar qualquer versão do WaveX de novo). Se você pode querer o original de volta, **não grave**.
@@ -67,6 +67,16 @@ Um assistente em quatro passos, tudo no seu navegador: os arquivos baixados e o 
 <p id="m-gravar" class="msg" aria-live="polite"></p>
 </fieldset>
 <details><summary>Registro</summary><pre id="log" class="log"></pre></details>
+</li>
+
+<li class="passo" id="passo-idioma" data-estado="aberto">
+<h2 id="idioma">Idioma das telas</h2>
+<p>A partir da hx2, as palavras em português e espanhol ficam num pacote à parte (<code>idiomas-hx.lng</code>, 13 KB) na memória do rádio, em 0x1F9000. <strong>Sem ele o rádio mostra inglês.</strong> Rádio ligado na tela inicial, cabo encaixado. Depois escolha em <kbd>OK</kbd> › Settings, página 9 (tecla <kbd>9</kbd>), linha Idioma.</p>
+<label class="marca-check"><input type="checkbox" id="c-idioma" checked> <span>Mandar o idioma logo depois de gravar (recomendado).</span></label>
+<p><button class="botao principal" id="b-idioma" type="button">Mandar o idioma para o rádio</button> <a id="a-idioma" class="pequeno" href="instalar.html#downloads" download hidden>Baixar o pacote de idiomas</a></p>
+<progress id="p-idioma" max="1" value="0" hidden></progress>
+<p id="m-idioma" class="msg" aria-live="polite"></p>
+<p class="pequeno">Pelo terminal: <code>python3 tools/wx.py --port PORTA lang idiomas-hx.lng</code></p>
 </li>
 
 <li class="passo" id="passo-personalizar" data-estado="aberto">

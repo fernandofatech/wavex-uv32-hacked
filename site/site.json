@@ -31,6 +31,11 @@
       "href": "manual/index.html"
     },
     {
+      "key": "ferramentas",
+      "label": "Ferramentas",
+      "href": "ferramentas.html"
+    },
+    {
       "key": "versoes",
       "label": "Versões",
       "href": "versoes.html"
@@ -111,7 +116,13 @@
         "manual": "Manual",
         "versoes": "Releases",
         "videos": "Videos",
-        "creditos": "Credits"
+        "creditos": "Credits",
+        "ferramentas": "Tools",
+        "simulador": "Simulator",
+        "canais": "Channel editor",
+        "repetidoras": "Brazilian repeaters",
+        "meu-radio": "Which radio do I have?",
+        "status": "Test status"
       },
       "banner_alt": {
         "mini": "Handheld radio in 3D, close up, with the Hacked Edition screen lit.",
@@ -133,7 +144,13 @@
         "manual": "Manual",
         "versoes": "Versiones",
         "videos": "Videos",
-        "creditos": "Créditos"
+        "creditos": "Créditos",
+        "ferramentas": "Herramientas",
+        "simulador": "Simulador",
+        "canais": "Editor de canales",
+        "repetidoras": "Repetidoras de Brasil",
+        "meu-radio": "¿Cuál es mi radio?",
+        "status": "Estado de las pruebas"
       },
       "banner_alt": {
         "mini": "Radio portátil en 3D, de cerca, con la pantalla de la Hacked Edition encendida.",
@@ -144,5 +161,27 @@
         "name": "Todos los firmwares"
       }
     }
-  }
+  },
+  "nav_extra": [
+    {
+      "key": "canais",
+      "label": "Editor de canais",
+      "href": "canais.html"
+    },
+    {
+      "key": "repetidoras",
+      "label": "Repetidoras do Brasil",
+      "href": "repetidoras.html"
+    },
+    {
+      "key": "meu-radio",
+      "label": "Qual é o meu rádio?",
+      "href": "meu-radio.html"
+    },
+    {
+      "key": "status",
+      "label": "Status dos testes",
+      "href": "status.html"
+    }
+  ]
 }

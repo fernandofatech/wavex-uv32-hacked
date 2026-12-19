@@ -5,7 +5,7 @@ Uso (no workflow de Pages):
     python3 site/tools/firmware_index.py --repo dono/repo --out build/pages/firmware
 
 Só entram arquivos que batem com --match (padrão: .bin). Nunca entra um .ufw nem nada com
-"stock" no nome. O pacote de voz (voz-ptbr.bin, GPL-3.0) entra como kind "voz". Sem releases, escreve um índice vazio e sai com 0.
+"stock" no nome. O pacote de voz (voz-ptbr.bin, GPL-3.0) entra como kind "voz"; o de idiomas (idiomas-hx.lng) como "lang". Sem releases, escreve um índice vazio e sai com 0.
 Só usa a biblioteca padrão do Python. O token vem de GH_TOKEN (opcional, evita limite da API).
 """
 import argparse
@@ -33,6 +33,8 @@ def tipo(nome):
         return 'studio'
     if n.endswith('.png'):
         return 'picture'
+    if n.endswith('.lng'):
+        return 'lang'
     if 'voz' in n or 'voice' in n:
         return 'voz'
     if 'nrfb' in n:

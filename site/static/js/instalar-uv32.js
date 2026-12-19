@@ -1,6 +1,6 @@
 // Assistente de instalação do UV-32 Hacked Edition (beta). Tudo no navegador: nada é enviado a servidor.
 // Protocolo em wx-proto.js / wx-serial.js (GPL-3.0, a partir do tools/wx.py e do gravador do WaveX).
-import { FLASH_SIZE, BASE, PIC_W, PIC_H, checkImage, patchCfg, studioImage, pictureBytes, checkBackup, cleanText } from './wx-proto.js';
+import { FLASH_SIZE, BASE, PIC_W, PIC_H, checkImage, patchCfg, studioImage, pictureBytes, checkBackup, cleanText, checkLang, LANG_BASE } from './wx-proto.js';
 import { flash, WaveX } from './wx-serial.js';
 
 const $ = id => document.getElementById(id);
@@ -47,6 +47,10 @@ function libera() {
   $('b-voz').disabled = st.ocupado || !voz;
   $('a-voz').hidden = !voz;
   if (voz) $('a-voz').href = `${SITE}firmware/${encodeURIComponent(voz.v.tag)}/${encodeURIComponent(voz.f.name)}`;
+  const lng = arquivoDaVersao('lang');
+  $('b-idioma').disabled = st.ocupado || !lng;
+  $('a-idioma').hidden = !lng;
+  if (lng) $('a-idioma').href = `${SITE}firmware/${encodeURIComponent(lng.v.tag)}/${encodeURIComponent(lng.f.name)}`;
 }
 
 /* ------------------------------------------------------------------ 1. backup */
@@ -145,11 +149,18 @@ $('b-gravar').addEventListener('click', async () => {
       ? T('uv32.running')
       : T('uv32.no_ready'), r.running ? 'bom' : '');
     if (r.running) $('passo-instalar').dataset.estado = 'feito';
+    // o idioma vai junto (marcado de fábrica): o rádio acabou de ligar, dá um tempo para ele chegar à tela inicial
+    if (r.running && $('c-idioma').checked && arquivoDaVersao('lang')) { st.idiomaDepois = true; }
   } catch (e) {
     msg('m-gravar', T('uv32.flash_fail', traduz(e.message || e)), 'ruim');
     log('gravar: ' + (e.message || e));
   } finally {
     st.ocupado = false; $('b-gravar-parar').hidden = true; libera();
+    if (st.idiomaDepois) {
+      st.idiomaDepois = false;
+      msg('m-idioma', T('uv32.lang_soon'));
+      setTimeout(() => mandaIdioma(), 4000);
+    }
   }
 });
 $('b-gravar-parar').addEventListener('click', () => { st.parar = true; });
@@ -243,6 +254,36 @@ $('b-voz').addEventListener('click', async () => {
     st.ocupado = false; libera();
   }
 });
+
+/* ------------------------------------------------------------------ 2b. idioma das telas (hx2 em diante) */
+// O mesmo do wx.py lang: o pacote confere (checkLang), vai para 0x1F9000 e é lido de volta.
+async function mandaIdioma() {
+  if (st.ocupado) return;
+  st.ocupado = true; libera();
+  let wx = null;
+  try {
+    const img = await baixaDaVersao('lang');
+    if (!img) throw new Error(T('uv32.no_lang'));
+    if (checkLang(img)) throw new Error(T('uv32.not_lang'));
+    log(T('uv32.log_lang', new DataView(img.buffer, img.byteOffset).getUint16(4, true), img.length));
+    const p = await porta();
+    msg('m-idioma', T('inst.talking'));
+    wx = await new WaveX(p, log).open();
+    msg('m-idioma', T('uv32.w_lang'));
+    await wx.writeBlock(LANG_BASE, img, (a, n) => prog('p-idioma', a, n));
+    const volta = await wx.read(LANG_BASE, img.length);
+    if (volta.some((b, i) => b !== img[i])) throw new Error(T('uv32.lang_diff'));
+    log(T('uv32.log_lang_ok'));
+    msg('m-idioma', T('uv32.lang_done'), 'bom');
+    $('passo-idioma').dataset.estado = 'feito';
+  } catch (e) {
+    msg('m-idioma', T('inst.failed', traduz(e.message || e)), 'ruim'); log('idioma: ' + (e.message || e));
+  } finally {
+    if (wx) await wx.close();
+    st.ocupado = false; libera();
+  }
+}
+$('b-idioma').addEventListener('click', mandaIdioma);
 
 if (!('serial' in navigator)) $('sem-serial').hidden = false;
 carregaVersoes();

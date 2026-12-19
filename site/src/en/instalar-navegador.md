@@ -8,7 +8,7 @@ kicker: Browser assistant
 ---
 # Install from the browser <span class="selo beta">beta</span>
 
-A four-step assistant, all in your browser: the downloaded files and the backup stay on your computer, nothing is sent anywhere. You need **Chrome or Edge on a computer** (Web Serial) and the two-pin programming cable (CH340).
+A five-step assistant, all in your browser: the downloaded files and the backup stay on your computer, nothing is sent anywhere. You need **Chrome or Edge on a computer** (Web Serial) and the two-pin programming cable (CH340).
 
 > [!PERIGO]
 > **On the UV-32 there is no way back to the Baofeng factory firmware.** The radio does not hand over a copy of the original firmware and there is no factory file to flash back. Once flashed, the radio stays on WaveX (you can flash any WaveX version again). If you might want the original back, **do not flash**.
@@ -67,6 +67,16 @@ A four-step assistant, all in your browser: the downloaded files and the backup 
 <p id="m-gravar" class="msg" aria-live="polite"></p>
 </fieldset>
 <details><summary>Log</summary><pre id="log" class="log"></pre></details>
+</li>
+
+<li class="passo" id="passo-idioma" data-estado="aberto">
+<h2 id="idioma">Screen language</h2>
+<p>From hx2 on, the Portuguese and Spanish words live in a separate pack (<code>idiomas-hx.lng</code>, 13 KB) in the radio memory, at 0x1F9000. <strong>Without it the radio shows English.</strong> Radio on, on the home screen, cable plugged in. Then pick it in <kbd>OK</kbd> › Settings, page 9 (key <kbd>9</kbd>), Language row.</p>
+<label class="marca-check"><input type="checkbox" id="c-idioma" checked> <span>Send the language right after flashing (recommended).</span></label>
+<p><button class="botao principal" id="b-idioma" type="button">Send the language to the radio</button> <a id="a-idioma" class="pequeno" href="instalar.html#downloads" download hidden>Download the language pack</a></p>
+<progress id="p-idioma" max="1" value="0" hidden></progress>
+<p id="m-idioma" class="msg" aria-live="polite"></p>
+<p class="pequeno">From the terminal: <code>python3 tools/wx.py --port PORTA lang idiomas-hx.lng</code></p>
 </li>
 
 <li class="passo" id="passo-personalizar" data-estado="aberto">

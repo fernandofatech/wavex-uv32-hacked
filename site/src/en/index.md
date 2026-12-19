@@ -9,12 +9,12 @@ wide: yes
 <div class="grade-fundo" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-txt">
-<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>hx1</b> on WaveX 9.0 · tested on the radio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>hx2</b> tested in the emulator, not on a radio yet · hx1 tested on a radio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>The UV-32 with WaveX, <span class="grad">Brazilian edition</span></h1>
 <p class="lead">Clean look, apps in four groups, satellites with a sky map and a lock that only allows transmitting on the amateur bands. You flash and customize it from the browser, with nothing to install.</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Install from the browser</a>
-<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.0.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
+<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Free and open (GPL-3.0)</li>
@@ -90,6 +90,7 @@ wide: yes
 <h3>Where we are</h3>
 <p>Each release says what was tested on a real radio.</p>
 <ul class="mini-versoes">
+<li><b>hx2</b><span>Portuguese, English and Spanish; transmit screen</span><span class="selo teste">emulator only</span></li>
 <li><b>hx1</b><span>First public release, on WaveX 9.0</span><span class="selo ok">on the radio</span></li>
 <li><b>web</b><span>Installation and customization from the browser</span><span class="selo beta">beta</span></li>
 </ul>
@@ -99,7 +100,7 @@ wide: yes
 <p class="kicker">Questions</p>
 <h3>The most common ones</h3>
 <details><summary>Can I go back to the Baofeng firmware?</summary><p>No. The UV-32 does not hand over a copy of the original firmware. Once flashed, it stays on WaveX, and you can flash any version again.</p></details>
-<details><summary>Where do I put my callsign?</summary><p>In step 3 of the assistant. It goes over the cable and stays only on your radio; the published firmware carries nobody's callsign.</p></details>
+<details><summary>Where do I put my callsign?</summary><p>In step 4 of the assistant. It goes over the cable and stays only on your radio; the published firmware carries nobody's callsign.</p></details>
 <details><summary>Can other bands be unlocked?</summary><p>No. The lock is part of the firmware and no setting turns it off. Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.</p></details>
 <a class="link-seta" href="manual/faq.html">All questions <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>

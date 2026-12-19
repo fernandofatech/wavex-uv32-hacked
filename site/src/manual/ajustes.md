@@ -54,6 +54,6 @@ order: 22
 
 ## Voz em português
 
-A Hacked Edition fala o canal, a frequência e os avisos em português com um pacote de voz opcional (`voz-ptbr.bin`, GPL-3.0, na versão hx-9.0.1). Mande o pacote pelo passo 3 do [assistente](../instalar-navegador.html#voz) ou com `python3 tools/wx.py --port PORTA voice voz-ptbr.bin`. Sem ele, Speak não tem o que falar. A voz vem desligada: ligue em <kbd>OK</kbd> › Settings › Speak.
+A Hacked Edition fala o canal, a frequência e os avisos em português com um pacote de voz opcional (`voz-ptbr.bin`, GPL-3.0, na versão hx-9.0.1). Mande o pacote pelo passo 4 do [assistente](../instalar-navegador.html#voz) ou com `python3 tools/wx.py --port PORTA voice voz-ptbr.bin`. Sem ele, Speak não tem o que falar. A voz vem desligada: ligue em <kbd>OK</kbd> › Settings › Speak.
 
 No fim da lista aparece o crédito da edição: `WaveX 9.0 HX por PU2TQF`.

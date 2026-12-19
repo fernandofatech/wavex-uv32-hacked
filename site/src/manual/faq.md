@@ -24,11 +24,11 @@ Para ouvir, não. Para transmitir, o certificado de operador de radioamador e o 
 
 ## Onde ponho o meu indicativo?
 
-No passo 3 do [assistente](../instalar-navegador.html#passo-personalizar), ou com `wx.py studio --call`. Ele fica só no seu rádio.
+No passo 4 do [assistente](../instalar-navegador.html#passo-personalizar), ou com `wx.py studio --call`. Ele fica só no seu rádio.
 
 ## E a voz em português?
 
-Sim, opcional. O pacote de voz em português (`voz-ptbr.bin`, GPL-3.0) está na versão hx-9.0.1 e vai para o rádio no passo 3 do [assistente](../instalar-navegador.html#voz) ou com `python3 tools/wx.py --port PORTA voice voz-ptbr.bin`. A voz vem desligada: ligue em <kbd>OK</kbd> › Settings › Speak.
+Sim, opcional. O pacote de voz em português (`voz-ptbr.bin`, GPL-3.0) está na versão hx-9.0.1 e vai para o rádio no passo 4 do [assistente](../instalar-navegador.html#voz) ou com `python3 tools/wx.py --port PORTA voice voz-ptbr.bin`. A voz vem desligada: ligue em <kbd>OK</kbd> › Settings › Speak.
 
 ## Meus canais passam?
 
@@ -37,3 +37,11 @@ De um WaveX 8.5+ para a Hacked Edition, sim: canais, zonas, repetidoras e Studio
 ## Funciona no UV-5R, UV-5R Mini ou UV-K5?
 
 Não, só no UV-32. Para o UV-5R Mini existe a [UV-5R Mini Hacked Edition](https://mini.moretes.com/).
+
+## A hx2 já foi testada num rádio? {#hx2-segura}
+
+Ainda não. A hx2 passou nos testes de computador e num emulador que roda o próprio firmware. A versão testada num UV-32 é a hx1; veja o [status dos testes](../status.html).
+
+## Por que o rádio continua em inglês depois da hx2? {#idioma-ingles}
+
+Falta o pacote de idiomas (`idiomas-hx.lng`). Mande pelo [assistente](../instalar-navegador.html#idioma) ou com `python3 tools/wx.py --port PORTA lang idiomas-hx.lng`, e escolha em <kbd>OK</kbd> › Settings, página 9, Idioma.

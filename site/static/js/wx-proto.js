@@ -178,3 +178,13 @@ export function checkBackup(buf) {
   if (ff === buf.length / 4096) return 'o arquivo está todo vazio (FF)';
   return null;
 }
+
+// Hacked Edition hx2: o pacote de idiomas (tools/hxlang.py pack) vai para 0x1F9000. Mesmas regras do wx.py lang:
+// começa com "WXLG", formato 1 no byte 6 e cabe em 0x7000 bytes. Devolve '' se confere, ou o motivo.
+export const LANG_BASE = 0x1F9000, LANG_MAX = 0x7000;
+export function checkLang(img) {
+  if (!img || img.length < 8) return 'o pacote de idiomas está vazio';
+  if (String.fromCharCode(img[0], img[1], img[2], img[3]) !== 'WXLG' || img[6] !== 1) return 'não é um pacote de idiomas (WXLG)';
+  if (img.length > LANG_MAX) return 'o pacote de idiomas passa de 0x7000 bytes';
+  return '';
+}

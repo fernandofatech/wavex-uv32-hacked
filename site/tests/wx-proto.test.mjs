@@ -109,3 +109,13 @@ test('checkBackup', () => {
   assert.match(wx.checkBackup(new Uint8Array(wx.FLASH_SIZE).fill(0xFF)), /vazio/);
   const b = new Uint8Array(wx.FLASH_SIZE); assert.equal(wx.checkBackup(b), null);
 });
+
+test('pacote de idiomas: as regras do wx.py lang', () => {
+  const ok = new Uint8Array(64); ok.set([0x57, 0x58, 0x4C, 0x47, 3, 0, 1]);
+  assert.equal(wx.checkLang(ok), '');
+  assert.equal(wx.LANG_BASE, 0x1F9000);
+  const fmt = ok.slice(); fmt[6] = 2; assert.match(wx.checkLang(fmt), /WXLG/);
+  const nome = ok.slice(); nome[0] = 0x55; assert.match(wx.checkLang(nome), /WXLG/);
+  const grande = new Uint8Array(0x7001); grande.set(ok.subarray(0, 8)); assert.match(wx.checkLang(grande), /0x7000/);
+  assert.match(wx.checkLang(new Uint8Array(0)), /vazio/);
+});

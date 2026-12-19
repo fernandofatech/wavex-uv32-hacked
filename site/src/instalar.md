@@ -51,7 +51,7 @@ python3 tools/wx.py --port PORTA voice voz-ptbr.bin             # opcional: voz 
 ## Depois de gravar
 
 1. O rádio toca o começo da Quinta de Beethoven: três notas curtas e uma longa, V em Morse.
-2. Mande o seu indicativo (passo 3 do assistente, ou `wx.py studio --call`).
+2. Mande o seu indicativo (passo 4 do assistente, ou `wx.py studio --call`).
 3. Leia as [teclas](manual/teclas.html) e a [tela inicial](manual/tela-inicial.html).
 
 ## Atualizar depois
@@ -64,14 +64,14 @@ Para o firmware da Baofeng: **não dá**. Para o WaveX original, use o [gravador
 
 ## Arquivos da versão {#downloads}
 
-A versão atual é a **[hx-9.0.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.0.1)**; as outras ficam na [página de versões](https://github.com/fernandofatech/wavex-uv32-hacked/releases).
+A versão mais nova é a **[hx-9.1.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0)** (hx2, testada no emulador, ainda não num rádio), com o pacote de idiomas `idiomas-hx.lng` (`wx.py lang` ou o assistente). A testada num rádio é a **[hx-9.0.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.0.1)**; as outras ficam na [página de versões](https://github.com/fernandofatech/wavex-uv32-hacked/releases).
 
 | Arquivo | O que é |
 | --- | --- |
 | `wavex-uv32-9.0-hacked-edition-hx1.bin` | o firmware (`wx.py flash` ou o assistente) |
 | `studio.json` | cores, sons e a segunda linha da abertura, **sem indicativo** (`wx.py studio --call`) |
 | `boot.png` | a imagem de abertura (`wx.py picture`) |
-| `voz-ptbr.bin` | opcional: a voz em português (`wx.py voice` ou o passo 3 do assistente); ligue em <kbd>OK</kbd> › Settings › Speak |
+| `voz-ptbr.bin` | opcional: a voz em português (`wx.py voice` ou o passo 4 do assistente); ligue em <kbd>OK</kbd> › Settings › Speak |
 | `LICENSE` | GPL-3.0 |
 | `SHA256SUMS` | somas SHA-256 (`shasum -a 256 -c SHA256SUMS`) |
 

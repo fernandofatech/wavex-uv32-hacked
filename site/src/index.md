@@ -9,12 +9,12 @@ wide: yes
 <div class="grade-fundo" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-txt">
-<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>hx1</b> sobre o WaveX 9.0 · testada no rádio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>hx2</b> testada no emulador, ainda não num rádio · hx1 testada no rádio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>O UV-32 com WaveX, <span class="grad">em português</span> e com faixas do Brasil</h1>
 <p class="lead">Visual limpo, apps em quatro grupos, satélites com mapa do céu e uma trava que só deixa transmitir nas faixas de radioamador. Você grava e personaliza pelo navegador, sem instalar nada.</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Instalar pelo navegador</a>
-<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.0.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
+<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis e aberto (GPL-3.0)</li>
@@ -89,6 +89,7 @@ wide: yes
 <h3>Onde estamos</h3>
 <p>Cada versão diz o que foi testado num rádio de verdade.</p>
 <ul class="mini-versoes">
+<li><b>hx2</b><span>Português, inglês e espanhol; tela de transmissão</span><span class="selo teste">só no emulador</span></li>
 <li><b>hx1</b><span>Primeira versão pública, sobre o WaveX 9.0</span><span class="selo ok">no rádio</span></li>
 <li><b>web</b><span>Instalação e personalização pelo navegador</span><span class="selo beta">beta</span></li>
 </ul>
@@ -98,7 +99,7 @@ wide: yes
 <p class="kicker">Perguntas</p>
 <h3>As que mais aparecem</h3>
 <details><summary>Dá para voltar ao firmware da Baofeng?</summary><p>Não. O UV-32 não entrega uma cópia do firmware original. Depois de gravar, ele fica no WaveX, e dá para gravar de novo qualquer versão.</p></details>
-<details><summary>Onde ponho o meu indicativo?</summary><p>No passo 3 do assistente. Ele vai pelo cabo e fica só no seu rádio; o firmware publicado não traz indicativo de ninguém.</p></details>
+<details><summary>Onde ponho o meu indicativo?</summary><p>No passo 4 do assistente. Ele vai pelo cabo e fica só no seu rádio; o firmware publicado não traz indicativo de ninguém.</p></details>
 <details><summary>Dá para liberar outras faixas?</summary><p>Não. A trava faz parte do firmware e nenhum ajuste a desliga.</p></details>
 <a class="link-seta" href="manual/faq.html">Todas as perguntas <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>

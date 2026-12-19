@@ -347,7 +347,7 @@ def social_icon(url):
 
 
 
-ASSET_DIRS = ('img', 'js', 'css', 'fonts', 'ferramenta', 'firmware', 'media')
+ASSET_DIRS = ('img', 'js', 'css', 'fonts', 'ferramenta', 'firmware', 'media', 'sim', 'dados')
 
 
 def para_raiz(h, ptpath):
@@ -392,17 +392,24 @@ def prefixo(lang):
     return '' if lang == LANGS[0] else lang + '/'
 
 
+# prefixo das chaves de strings.json "js" -> palavra que tem de estar no "head" da página para elas irem junto
+PAGINA_JS = {'sim': 'simulador', 'ed': 'editor-canais', 'rep': 'repetidoras'}
+
+
 def textos_js(lang, instalador):
     """window.HX_T: textos dos scripts no idioma da página (com o português no lugar do que faltar)."""
     t = {}
     for k, e in STR['js'].items():
-        if k.split('.')[0] in ('mini', 'uv32', 'inst') and not instalador:
+        pre = k.split('.')[0]
+        if pre in ('mini', 'uv32', 'inst') and 'instalar' not in instalador:
+            continue
+        if pre in PAGINA_JS and PAGINA_JS[pre] not in instalador:     # textos de uma página só vão para ela
             continue
         t[k] = e.get(lang) if e.get(lang) is not None else e[LANGS[0]]
     t['_lang'] = lang
     t['_langs'] = {k: {'nome': v['nome'], 'html': v['html'], 'num': v['num'], 'pre': prefixo(k)} for k, v in STR['langs'].items()}
     t['_sug'] = STR['sugestao']
-    if instalador and lang != LANGS[0]:
+    if ('instalar' in instalador or 'editor-canais' in instalador) and lang != LANGS[0]:
         t['_erros'] = [[re_, tr[lang]] for re_, tr in STR['erros'] if lang in tr]
     return json.dumps(t, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
@@ -428,7 +435,8 @@ def page_html(cfg, meta, body, path, lang, sidebar='', toc='', crumbs='', notice
                          for p in cfg['projects'])
     social = ''.join('<li><a href="%s" rel="noopener me" target="_blank">%s<span>%s</span></a></li>' % (
         p['url'], social_icon(p['url']), p['name']) for p in cfg['social'])
-    site_links = ''.join('<li><a href="%s%s">%s</a></li>' % (L, i['href'], i['label']) for i in cfg['nav'][1:])
+    site_links = ''.join('<li><a href="%s%s">%s</a></li>' % (L, i['href'], i['label'])
+                         for i in cfg['nav'][1:] + cfg.get('nav_extra', []))
     layout = 'com-lateral' if sidebar else 'simples'
     if meta.get('layout') == 'timeline':
         body = timeline(body)
@@ -474,7 +482,7 @@ def page_html(cfg, meta, body, path, lang, sidebar='', toc='', crumbs='', notice
         ' aria-current="true"' if k == lang else '', k.upper(), STR['langs'][k]['nome']) for k in LANGS)
     idioma = ('<details class="idioma"><summary aria-label="%s" title="%s">%s<span>%s</span></summary>'
               '<ul>%s</ul></details>') % (S('lang_aria'), S('lang'), ICON['web'], lang.upper(), opcoes)
-    instalador = 'instalar' in head_extra
+    instalador = head_extra
     return TEMPLATE.format(
         lang=info['html'], code=lang, full=html.escape(full), desc=html.escape(desc), url=url, R=R, L=L, name=cfg['name'],
         short=cfg['short'], og=base + 'img/' + og, style=style, nav=''.join(nav),
@@ -588,7 +596,7 @@ def cfg_idioma(cfg, i18n, lang):
     c = json.loads(json.dumps(cfg))
     for k, v in (i18n.get(lang) or {}).items():
         if k == 'nav_labels':
-            for item in c['nav']:
+            for item in c['nav'] + c.get('nav_extra', []):
                 item['label'] = v.get(item['key'], item['label'])
         elif isinstance(v, dict):
             if isinstance(c.get(k), dict):

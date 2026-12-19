@@ -1,5 +1,5 @@
 # O site da Hacked Edition (site/, gerado por site/gen.py) no GitHub Pages: a cada push no ramo hacked,
-# a cada versão publicada, ou à mão (Actions -> Pages -> Run workflow).
+# a cada versão publicada (pela rodada no ramo hacked que ela pede), ou à mão (Actions -> Pages -> Run workflow).
 # Na raiz: o site. Em /ferramenta/: o gravador web do WaveX original (index.html e link.html, GPL-3.0, sem
 # mudanças). Em /firmware/<tag>/: o .bin, o studio.json e o boot.png das versões, com firmware/index.json,
 # para o assistente do navegador baixar sem problema de CORS. Vídeos: ramo órfão site-media (site/README.md).
@@ -22,7 +22,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # O ambiente github-pages só aceita os ramos hacked e main, e uma release roda no ref da tag: aqui ela só pede
+  # uma rodada nova no ramo hacked (workflow_dispatch pelo GITHUB_TOKEN inicia outra rodada), que publica tudo.
+  release:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref hacked
+
   build:
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,7 +49,7 @@ jobs:
         run: |
           python3 -m pip install --quiet pillow
           python3 site/tests/gen_fixtures.py --check
-          node --test site/tests/wx-proto.test.mjs
+          node --test site/tests/*.test.mjs
 
       - name: Site
         run: |
@@ -47,7 +60,7 @@ jobs:
       - name: Arquivos das versões para o assistente
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 site/tools/firmware_index.py --repo "$GITHUB_REPOSITORY" --out build/pages/firmware --match '\.(bin|json|png)$'
+        run: python3 site/tools/firmware_index.py --repo "$GITHUB_REPOSITORY" --out build/pages/firmware --match '\.(bin|json|png|lng)$'
 
       - name: Vídeos do ramo site-media
         uses: actions/checkout@v4
@@ -69,6 +82,7 @@ jobs:
           path: build/pages
 
   deploy:
+    if: github.event_name != 'release'
     needs: build
     runs-on: ubuntu-latest
     environment:

@@ -141,3 +141,10 @@ cd ../site-media && git add uv32 && git commit -m "video: instalar" && git push 
 ```
 
 Depois rode o workflow Pages (ou faça qualquer push em `hacked`).
+
+## Ferramentas no navegador
+
+- **Editor de canais** (`canais.html`): `static/js/canais-core.js` e `canais-ui.js` são iguais nos dois sites; `canais-uv32.js` lê e monta a lista de canais em 0x1F0000 do jeito do `tools/wx.py channels` (`tests/canais-uv32.test.mjs` compara byte a byte com `tests/canais-fixtures.json`, de `python3 site/tests/gen_canais.py`), e `editor-canais-uv32.js` grava pelo `WaveX` de `wx-serial.js`.
+- **Repetidoras** (`repetidoras.html`): `static/dados/repetidoras-br.{json,csv}`, gerados por `python3 site/tools/repetidoras.py Estacoes_Radioamador.csv` a partir dos dados abertos da Anatel.
+- **Idiomas da hx2**: o passo "Idioma das telas" do assistente baixa `idiomas-hx.lng` de `firmware/<tag>/` (kind `lang` no `firmware/index.json`), confere com `checkLang` (as regras do `wx.py lang`), grava em 0x1F9000 e lê de volta.
+- **Testes**: `node --test site/tests/*.test.mjs`.
