@@ -860,7 +860,7 @@ static inline const WxCfg *wxcfg(void)
 #error "WX_HACKED needs WX_PAGER=1"
 #endif
 #if WX_HACKED
-#define FW_TAG " HX"                               /* Hacked Edition (PU2TQF) */
+#define FW_TAG " HX"                               /* Hacked Edition (credit: PU2TQF) */
 #else
 #define FW_TAG ""                                  /* test build letter ("" for a release) */
 #endif
@@ -4037,7 +4037,11 @@ static void tn_page_draw(void)
    and texts are only received inside the TEXT app. */
 static void menu_foot(void)                        /* the line is painted around its text, not under it (no flicker) */
 {
+#if WX_HACKED
+    const char *s = menu_i == MI_CID && cid ? "Disables Background Texts" : "WaveX " FW_VER FW_TAG "  por PU2TQF";   /* the edition's credit */
+#else
     const char *s = menu_i == MI_CID && cid ? "Disables Background Texts" : "WaveX " FW_VER FW_TAG "  wavexradio.com";
+#endif
     uint32_t w = slen(s) * F_S8.w, x = (WIDTH - w) >> 1;
     lcd_rect(0, 298, WIDTH, 2, C_BG);
     lcd_rect(0, 300, x, F_S8.h, C_BG);
@@ -12653,6 +12657,12 @@ static void boot_show(void)
         uint32_t two;
         t[36] = t[11] = 0;
         two = t[12] != 0;
+#if WX_HACKED
+        if (!t[0]) {                               /* no call sign in Studio: its second line takes the call's place */
+            t += 12;
+            two = 0;
+        }
+#endif
         if (y0 == 276u) {                          /* 8.5: over a picture: one even band along the bottom edge,
                                                       not a box around each line */
             uint32_t top = two ? 320u - 22u - 17u - 3u : 320u - 22u - 3u;
