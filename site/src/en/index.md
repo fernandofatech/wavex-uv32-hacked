@@ -14,7 +14,7 @@ wide: yes
 <p class="lead">Clean look, apps in four groups, satellites with a sky map and a lock that only allows transmitting on the amateur bands. You flash and customize it from the browser, with nothing to install.</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Install from the browser</a>
-<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
+<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Free and open (GPL-3.0)</li>

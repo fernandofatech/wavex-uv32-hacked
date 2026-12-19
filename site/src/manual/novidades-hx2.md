@@ -1,6 +1,6 @@
 ---
 title: Novidades da hx2
-description: O que a hx2 (hx-9.1.0) do UV-32 Hacked Edition acrescenta: português, inglês e espanhol, medidor de 20 blocos com pico, tela de transmissão, TX recusado com o motivo, barra de dicas e Settings por número.
+description: O que a hx2 (hx-9.1.1) do UV-32 Hacked Edition acrescenta: português, inglês e espanhol, medidor de 20 blocos com pico, tela de transmissão, TX recusado com o motivo, barra de dicas e Settings por número.
 group: Uso diário
 order: 16
 ---
@@ -62,4 +62,4 @@ Em Settings, **cada dígito é uma página** de cinco linhas: <kbd>1</kbd> = lin
 - Medidor estável com sinal real; o pico amarelo some depois de 2 s.
 - Dígitos em Settings pulam de página; na linha MDC ID ainda digitam o ID.
 
-Arquivos na [versão hx-9.1.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0); lista completa das teclas em [docs/teclas-hx.md](https://github.com/fernandofatech/wavex-uv32-hacked/blob/hacked/docs/teclas-hx.md).
+Arquivos na [versão hx-9.1.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1); lista completa das teclas em [docs/teclas-hx.md](https://github.com/fernandofatech/wavex-uv32-hacked/blob/hacked/docs/teclas-hx.md).

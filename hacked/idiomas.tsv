@@ -16,7 +16,7 @@ Scanning FM	Varrendo FM	Escaneo FM
 Seeking up	Busca sobe	Busca arr.
 Seeking down	Busca desce	Busca abajo
 Station	Estacao	Emisora
-No station found	Sem estacao	Sin emisoras
+No station found	Nenhuma emissora	Sin emisoras
 VOX		
 FM RADIO	RADIO FM	RADIO FM
 CH		
@@ -25,14 +25,14 @@ MON
 SQ 		
 LOCK	TRAV	BLOQ
 SCAN	VARR	
-REV	INV	
+REV	INV	INV
 DUAL		
 WEATHER ALERT	ALERTA TEMPO	ALERTA CLIMA
 TX		
 Alert ended	Fim alerta	Fin alerta
 3 min limit	Limite 3min	Limite 3min
 No TX here	TX vedado	No TX aqui
-low	bxa	
+low	bxa	baj
 mid	med	med
 high	alta	alta
 SAY ID 		IDENT. 
@@ -46,7 +46,7 @@ AM
 NFM		
 USB		
 FM		
-skip	pula	
+skip	pula	omit
 listen only	so escuta	solo oir
 VHF		
 UHF		
@@ -61,12 +61,12 @@ TX power Low	Potencia bxa	Pot. TX baja
 TX power Mid	Potencia med	Pot. TX med.
 TX power High	Potencia alta	Pot. TX alta
 dBm		
-SIGNAL HUNTER	CACA SINAL	CAZA SENALES
+SIGNAL HUNTER	BUSCA SINAL	CAZA SENALES
 up/down tune  OK reset peak	up/down sint  OK zera pico	up/down sint. OK borra pico
 P1: fox beep on/off	P1: bip lig/desl	P1: pitido on/off
 Peak	Pico	Pico
-Near	Prox	
-BALLOON FINDER	ACHA BALAO	BUSCA GLOBOS
+Near	Prox	Prox
+BALLOON FINDER	ACHA SONDA	BUSCA GLOBOS
 SPECTRUM	ESPECTRO	ESPECTRO
 per bar	/barra	x barra
 up/down: move  P1 P2: width	up/down: anda  P1 P2: larg.	up/down: mueve P1 P2: ancho
@@ -86,7 +86,7 @@ Bluetooth
 Mode	Modo	Modo
 Offset	Desvio	
 Squelch		
-Step		Paso
+Step	Pas.	Paso
 Modulation	Modulacao	Modulacion
 FM watch	Vigia FM	Vigia FM
 Monitor		
@@ -115,8 +115,8 @@ Wide RX	RX larg	RX amp.
 Audio		
 Chip		
 Mic		
-Sound	Som	
-Top knob	Botao	Perilla
+Sound	Som	Audio
+Top knob	Seletor	Perilla
 Beep	Bip	Bip
 DCS TX		
 Brightness	Brilho	Brillo
@@ -129,7 +129,7 @@ White	Branc	Blan.
 Blue	Azul	Azul
 Studio		
 AU Light		Luz AU
-Channels	Canais	Canales
+Channels	Canal	Canales
 Auto		
 Wide FM	FM larg	FM amp.
 Narrow FM	FM estr.	FM estr.
@@ -137,15 +137,15 @@ On		Si
 Off		No
 Large	Maior	Gran
 Normal		
-Low	Bxa	
+Low	Bxa	Baj
 Mid	Med	Med
 High	Alta	Alta
-Always	Sempre	
+Always	Sempre	Fijo
 App only	So app	Solo app
 AK		
 All		
 Ham		
-Air	Aer	
+Air	Aer	Aer
 Marine	Marit.	Marina
 Walkie		
 Service	Servico	Serv.
@@ -158,9 +158,9 @@ MDC
 Keys	Tec.	Tecl
 Talk	Fala	PTT
 Both	Os 2	Todo
-Invert	Inver.	
+Invert	Inver.	Inver.
 Locked	Trav.	Bloq.
-Wide	Larg	
+Wide	Larg	Amp.
 Auto 4829		
 As in 8.4	Como 8.4	Como 8.4
 Auto 4819		
@@ -170,8 +170,8 @@ WaveX
 Clear	Limpo	Claro
 OK: start	OK: vai	OK: inic.
 Loaded	Lido	Listo
-Status		Estado
-Name	Nome	
+Status	Estado	Estado
+Name	Nome	Nom.
 Chip check	Teste chip	Ver chip
 Paired	Pareou	Enlaz.
 Searching	Buscando	Buscando
@@ -194,7 +194,7 @@ WaveX
   wavexradio.com		
 Settings	Ajustes	Ajustes
 BRIGHTNESS	BRILHO	BRILLO
-Knob or Up/Down: change	Botao ou Up/Down: muda	Perilla/Up/Down: cambia
+Knob or Up/Down: change	Seletor/Up/Down: muda	Perilla/Up/Down: cambia
 P1 / P2: dimmer / brighter	P1 / P2: menos / mais	P1 / P2: menos / mas
 OK or back: done	OK ou back: fim	OK o back: listo
   no TX	  s/ TX	
@@ -218,8 +218,8 @@ Chip answer:        	Resposta chip:      	Resp. del chip:
 Name was:	Nome era:	Antes:
 Name now:	Agora:	Ahora:
 Shows as UV-32 now.	Aparece como UV-32.	Ahora es UV-32.
-The chip did not answer.	O chip nao respondeu.	El chip no respondio.
-Could not rename it.	Nao foi renomeado.	No pude renombrar.
+The chip did not answer.	Chip sem resposta.	El chip no respondio.
+Could not rename it.	Falhou ao renomear.	No pude renombrar.
 Take a photo of this.	Tire uma foto disto.	Tome una foto.
 Press a key.	Aperte tecla	Pulse tecla.
 BT CHECK	TESTE BT	TEST BT
@@ -240,8 +240,8 @@ SE
 SW	SO	
 NW	NO	
 mph		
-no fix	s/ fix	
-no data	s/ dado	
+no fix	s/ fix	s/ GPS
+no data	s/ dado	s/ dato
 Heading	Rumo	Rumbo
 Move to get a heading	Ande para ter o rumo	Muevase para el rumbo
 Waiting for a fix	Esperando fix	Esperando GPS
@@ -269,13 +269,13 @@ COMPASS	BUSSOLA	BRUJULA
 70 cm		
 Sat 2m		
 Sat 70		
-MilAir	AerMil	
+MilAir	AerMil	AerMil
 PMR446		
 FRS		
 Sondes	Sondas	Sondas
 WxSat		
-VHF svc	VHF srv	
-UHF svc	UHF srv	
+VHF svc	VHF srv	VHF srv
+UHF svc	UHF srv	UHF srv
 VFO+-1		
 MURS		
 RANGE SCAN	VARR FAIXA	ESC. RANGO
@@ -286,7 +286,7 @@ Bands
 Up/Down  OK: tune  back	Up/Down  OK: vai   back	Up/Down OK: sint.  back
 all		
 No list loaded	Sem lista	Sin lista
-GPS fix	Fix GPS	
+GPS fix	Fix GPS	Pos.GPS
 Last position	Ultima posic.	Ultima posic.
 Waiting for GPS	Esperando GPS	Esperando GPS
 no tone	sem tom	s/ tono
@@ -297,7 +297,7 @@ P2: band   back: exit	P2: faixa  back: sai	P2: banda  back: sale
 You have a GPS fix	Voce tem fix GPS	Tiene posicion GPS
 No GPS fix yet	Sem fix GPS	Aun sin GPS
 empty	vazio	vacio
-saved	salvo	
+saved	salvo	grab.
 far away	longe	lejos
 WAYPOINTS	PONTOS	PUNTOS
 up/down: choose	up/down: item	up/down: elige
@@ -333,7 +333,7 @@ zero
 LA		
 WAVEX LINK		
 Linked with wavexradio.com.	Ligado a wavexradio.com.	Enlazado a wavexradio.com.
-Do not switch off.	Nao desligue.	No apague.
+Do not switch off.	Mantenha ligado.	No apague.
 Open wavexradio.com/radio	Abra wavexradio.com/radio	Abra wavexradio.com/radio
 and click Connect.	e clique Connect.	y pulse Connect.
 Keep the cable plugged in.	Deixe o cabo ligado.	Deje el cable conectado.
@@ -345,7 +345,7 @@ MNO6
 PQRS7		
 TUV8		
 WXYZ9		
-! Not Delivered	! Nao entregue	! No entregado
+! Not Delivered	! Sem entrega	! No entregado
 Delivered	Entregue	Entregado
 Sending...	Enviando..	Enviando
 Text, or OK = position	Texto, ou OK = posicao	Texto, u OK = posicion
@@ -360,11 +360,11 @@ Wait: still sending	Espere: enviando	Espere: enviando
 TX failed: no done flag	TX falhou: sem flag fim	Fallo TX: sin confirm.
 0123456789ABCD*#		
 New message	Nova msg.	Nuevo msj.
-Not confirmed	Nao confirm.	Sin confirmar
+Not confirmed	Sem confirm.	Sin confirmar
 .ota		
 Updating	Atualiz.	Cargando
 over Bluetooth	por Bluetooth	por Bluetooth
-Don't turn the radio off	Nao desligue o radio	No apague la radio
+Don't turn the radio off	Mantenha ligado	No apague la radio
 It restarts by itself	Ele reinicia sozinho	Se reinicia sola
 UV32 fw 		
 RR		
@@ -385,7 +385,7 @@ All past: get new ones	Passaram: baixe novas	Todos pasaron: renueve
 Uplink		Subida
 Rises in	Nasce em	Sale en
 Up now,	No ar,	Arriba,
-left	rest	
+left	rest	rest
 Pass is over	Ja passou	Pase acabo
 Az 		
 El 		
@@ -398,7 +398,7 @@ Shift	Desv.	Desv.
 kHz		
 SATELLITES	SATELITES	SATELITES
 OK: follow that pass	OK: segue a passagem	OK: sigue ese pase
-Talk button: the uplink.	Botao PTT: o uplink.	Boton PTT: la subida.
+Talk button: the uplink.	Tecla PTT: o uplink.	Tecla PTT: la subida.
 Listen only. Tunes itself.	So escuta. Auto-sintonia.	Solo escucha. Sintoniza.
 back: pass list	back: lista	back: pases
 APZUV3		
@@ -441,14 +441,14 @@ sos
 sosoff		
 RADIO		
 SCOPE	ESPEC	ESPEC
-HUNT	CACA	CAZA
+HUNT	ACHA	CAZA
 SONDE	SONDA	SONDA
 SETUP	AJUST	AJUST
 RANGE	FAIXA	RANGO
 BAND		
 WAYPT	PONTO	PUNTO
 CW		
-TEXT	MSG	
+TEXT	MSG	MSJ
 SOS		
 PACMAN		
 SAT		
@@ -460,11 +460,11 @@ TOOLS	FERR.	UTIL.
 PAGER		
 Radio		
 Scope	Espec	Espec
-Hunt	Caca	Caza
+Hunt	Acha	Caza
 Dual watch	Escuta A+B	Vigia dual
 Sweep	Varre	Barr.
 Waypoints	Pontos	Puntos
-Text	Msg	
+Text	Msg	Msj
 Satellites	Satelites	Satelites
 Compass	Bussola	Brujula
 S-meter		
@@ -477,9 +477,9 @@ Live band spectrum	Espectro ao vivo	Espectro en vivo
 Find a transmitter	Ache transmissor	Buscar transmisor
 Search the channels	Varre os canais	Escanear canales
 Listen to A and B	Escuta A e B	Escuchar A y B
-Broadcast stations	Estacoes de radio	Emisoras de radio
+Broadcast stations	Emissoras de FM	Emisoras de radio
 Fix, sats, position	Fix, sats, posicao	Fix, sats, posicion
-All radio options	Todas as opcoes	Opciones de radio
+All radio options	Todos os ajustes	Opciones de radio
 Sweep a whole band	Varre uma faixa	Barrer una banda
 Ham, air, marine...	Radioam, aer, mar.	Ham, aire, mar...
 Saved places	Seus pontos	Mis lugares
@@ -490,13 +490,13 @@ Emergency beacon	Sinal emergencia	Baliza de SOS
 Passes and Doppler	Passagem e Doppler	Pases y Doppler
 Position reports	Envio posicao	Reportes posic.
 Heading from GPS	Rumo pelo GPS	Rumbo por GPS
-Signal strength	Forca do sinal	Nivel de senal
+Signal strength	Sinal recebido	Nivel recibido
 Repeaters near you	Repetidoras perto	Repetidores cerca
 Find a frequency	Descobre a freq.	Detectar frec.
 Stopwatch, countdown	Cronometro, timer	Crono, cuenta reg.
 Log, antenna, more	Log, antena, mais	Log, antena, mas
 POCSAG messages	Msgs POCSAG	Mensajes POCSAG
-SKY & MAP	CEU/MAPA	
+SKY & MAP	SAT/MAPA	SAT/MAPA
 SIGNALS	SINAIS	SENALES
 Dual watch on	A+B ligado	Vigia dual on
 Dual watch off	A+B desligado	Vigia dual off
@@ -533,7 +533,7 @@ DE
 1: copied   0: missed	1: copiou   0: errou	1: copiado  0: fallo
 COPY...	COPIE..	COPIA..
 OK: show the group	OK: mostra o grupo	OK: muestra grupo
-listen...	ouca...	escuche..
+listen...	escute..	escuche..
 Set a callsign in APRS first	Defina o indicativo no APRS	Defina indicativo en APRS
 Registers	Registros	Registros
 Up/Down: page  OK: read  back	Up/Down: pag.  OK: ler   back	Up/Down: pag.  OK: lee   back
@@ -554,8 +554,8 @@ Rename	Nomear	Nombre
 Its zone	Zona	Su zona
 Delete	Apagar	Borrar
 Show zone	Ver zona	Ver zona
-FIND	ACHA	
-NAME	NOME	
+FIND	ACHA	BUSC
+NAME	NOME	NOMB
 CHANNELS	CANAIS	CANALES
 Save as channel	Salvar canal	Guardar canal
 Sure? OK again	Certeza? OK	Confirme: OK
@@ -599,7 +599,7 @@ todas
 memoria canal		
 canal		
 vfo		
-Signal	Sinal	Senal
+Signal	Sinal	Nivel
 TX ok		
 RX only	So RX	Solo RX
 GPS searching	Buscando GPS	GPS buscando
@@ -610,7 +610,7 @@ Passes over	Passaram	Fin pases
 km/h		
 alt		
 SOS on		
-UV-32 RADIO	RADIO UV-32	
+UV-32 RADIO	RADIO UV-32	RADIO UV-32
  POCSAG preview	 POCSAG previa	 Vista POCSAG
 TX locked: this build	TX bloq.: esta versao	TX bloq: esta version
 TX off: Settings > TX	TX off: Ajustes > TX	TX no: Ajustes > TX
@@ -621,9 +621,9 @@ FM radio mode	Modo radio FM	Modo radio FM
 Listen-only chan.	Canal so escuta	Canal solo oir
 Outside the bands	Fora das faixas	Fuera de bandas
 ON AIR	NO AR	EMITE
-CAN'T TRANSMIT	NAO TRANSMITE	NO TRANSMITE
+CAN'T TRANSMIT	TX BLOQUEADO	NO TRANSMITE
 Limit 3:00 a press	Max 3:00 por PTT	Max 3:00 por PTT
-TX only on:	TX so em:	TX solo en:
+TX only on:	TX apenas:	TX solo en:
 144-148 430-440MHz		
 Let go of PTT	Solte o PTT	Suelte el PTT
 Scan  Back: skip	Varr  Back: pula	Scan  Back: omit

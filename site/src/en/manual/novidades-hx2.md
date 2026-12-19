@@ -1,6 +1,6 @@
 ---
 title: What is new in hx2
-description: What hx2 (hx-9.1.0) of the UV-32 Hacked Edition adds: Portuguese, English and Spanish, a 20-block meter with peak, a transmit screen, TX refused with the reason, a hints line and Settings by number.
+description: What hx2 (hx-9.1.1) of the UV-32 Hacked Edition adds: Portuguese, English and Spanish, a 20-block meter with peak, a transmit screen, TX refused with the reason, a hints line and Settings by number.
 group: Everyday use
 order: 16
 ---
@@ -62,4 +62,4 @@ In Settings **each digit is a page** of five rows: <kbd>1</kbd> = rows 1 to 5, <
 - Steady meter with a real signal; the yellow peak goes away after 2 s.
 - Digits in Settings jump pages; on the MDC ID row they still type the ID.
 
-Files in [release hx-9.1.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0); the full key list is in [docs/teclas-hx.md](https://github.com/fernandofatech/wavex-uv32-hacked/blob/hacked/docs/teclas-hx.md) (Portuguese).
+Files in [release hx-9.1.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1); the full key list is in [docs/teclas-hx.md](https://github.com/fernandofatech/wavex-uv32-hacked/blob/hacked/docs/teclas-hx.md) (Portuguese).

@@ -12,7 +12,7 @@ The files are on the [GitHub releases page](https://github.com/fernandofatech/wa
 
 | Release | Date | Base | Tested on a radio? |
 | --- | --- | --- | --- |
-| [hx2 (hx-9.1.0)](#hx2) | 2026-12-19 | WaveX 9.0 | <span class="selo teste">computer and emulator, not on a radio yet</span> |
+| [hx2 (hx-9.1.1)](#hx2) | 2026-12-19 | WaveX 9.0 | <span class="selo teste">computer and emulator, not on a radio yet</span> |
 | [hx1 (hx-9.0.1)](#hx1) | 2026-12-19 | WaveX 9.0 | <span class="selo ok">yes, over the cable with wx.py</span>; browser installation <span class="selo beta">beta</span> |
 
 ## hx2: three languages and a transmit screen {#hx2}
@@ -25,7 +25,9 @@ Tested on the computer and in an emulator that runs the firmware itself, **not o
 - **Hints line** and **Settings by number** (each digit is a page).
 - No key changed its job. TX lock, voice off and no call sign in the firmware stay the same.
 
-All in [What is new in hx2](manual/novidades-hx2.html). Files: `wavex-uv32-9.0-hacked-edition-hx2.bin` and `idiomas-hx.lng`, in [release hx-9.1.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0).
+**hx-9.1.1** (2026-12-19) carries the same firmware as hx-9.1.0, byte for byte, with a revised language pack: words that came out cut or without their accent on screen (Canai, Botao) and English leftovers in Spanish (TX low). Emulator-tested only. If you already flashed hx-9.1.0, just send the new `idiomas-hx.lng`.
+
+All in [What is new in hx2](manual/novidades-hx2.html). Files: `wavex-uv32-9.0-hacked-edition-hx2.bin` and `idiomas-hx.lng`, in [release hx-9.1.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1).
 
 ## hx1: first public release {#hx1}
 

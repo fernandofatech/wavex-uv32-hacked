@@ -1,4 +1,4 @@
-# Teclas do UV-32 Hacked Edition (hx2, versão hx-9.1.0)
+# Teclas do UV-32 Hacked Edition (hx2, versão hx-9.1.1)
 
 A hx2 aproxima o UV-32 do Baofeng UV-5R Mini Hacked Edition sem copiar o teclado dele: o UV-32 tem OK, Back,
 P1, P2, ▲ ▼, `*`, `#`, os dígitos, o botão giratório e dois botões laterais, e não tem MENU, A/B, V/M nem F.

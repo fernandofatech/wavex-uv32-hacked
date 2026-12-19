@@ -12,7 +12,7 @@ Los archivos están en la [página de versiones de GitHub](https://github.com/fe
 
 | Versión | Fecha | Base | ¿Probada en un radio? |
 | --- | --- | --- | --- |
-| [hx2 (hx-9.1.0)](#hx2) | 19/12/2026 | WaveX 9.0 | <span class="selo teste">en el ordenador y el emulador, aún no en un radio</span> |
+| [hx2 (hx-9.1.1)](#hx2) | 19/12/2026 | WaveX 9.0 | <span class="selo teste">en el ordenador y el emulador, aún no en un radio</span> |
 | [hx1 (hx-9.0.1)](#hx1) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">sí, por el cable con wx.py</span>; instalación desde el navegador <span class="selo beta">beta</span> |
 
 ## hx2: tres idiomas y pantalla de transmisión {#hx2}
@@ -25,7 +25,9 @@ Probada en el ordenador y en un emulador que ejecuta el propio firmware, **aún 
 - **Barra de pistas** y **Settings por número** (cada dígito es una página).
 - Ninguna tecla cambió de función. El bloqueo de TX, la voz apagada y el firmware sin indicativo siguen iguales.
 
-Todo en [Novedades de la hx2](manual/novidades-hx2.html). Archivos: `wavex-uv32-9.0-hacked-edition-hx2.bin` e `idiomas-hx.lng`, en la [versión hx-9.1.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.0).
+La **hx-9.1.1** (19/12/2026) trae el mismo firmware de la hx-9.1.0, byte a byte, con el paquete de idiomas revisado: palabras que salían cortadas o sin acento en la pantalla (Canai, Botao) y restos en inglés en el español (TX low). Probada solo en el emulador. Si ya grabó la hx-9.1.0, basta con enviar el `idiomas-hx.lng` nuevo.
+
+Todo en [Novedades de la hx2](manual/novidades-hx2.html). Archivos: `wavex-uv32-9.0-hacked-edition-hx2.bin` e `idiomas-hx.lng`, en la [versión hx-9.1.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1).
 
 ## hx1: primera versión pública {#hx1}
 
