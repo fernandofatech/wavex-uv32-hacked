@@ -32,7 +32,10 @@ O gerador falha se achar o caractere travessão em qualquer página.
 
 Endereços: todos os links e buscas (busca.json, videos.json, firmware/) são relativos, então o site funciona na raiz
 do domínio próprio ou numa subpasta. `url` em `site.json` é o endereço público (canônico, Open Graph, sitemap);
-`base` é a raiz no servidor, usada só pela 404 (que o GitHub serve em qualquer caminho). Com domínio próprio, `"/"`.
+a raiz no servidor (usada pela 404, que o GitHub serve em qualquer caminho) sai do caminho de `url`. Enquanto o DNS de
+mini.moretes.com e uv32.moretes.com não existe, a chave `enderecos` troca esses domínios pelos endereços github.io em
+todo o site (canônico, sitemap, links entre os dois sites) e esconde o link do hub. Com o DNS no ar, apague
+`enderecos` do `site.json` e ponha o domínio nas configurações do Pages.
 
 Visual: `static/css/site.css` e `static/js/site.js` são os mesmos nos dois sites da Hacked Edition (UV-5R Mini e
 UV-32); só a cor (`accent`, `accent2`, `accent_light`) muda em `site.json`. Fontes Inter e JetBrains Mono em

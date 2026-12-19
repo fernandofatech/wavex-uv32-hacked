@@ -271,6 +271,12 @@ def picture(R, name, alt, cls='', eager=False, sizes=''):
         ' fetchpriority="high"' if eager else ' loading="lazy"', ' decoding="async"')
 
 
+def troca_urls(texto, troca):
+    for de, para in troca.items():
+        texto = texto.replace(de, para)
+    return texto
+
+
 def versao_arquivo(rel_path):
     """Oito letras do SHA-256 do arquivo: muda o endereço quando o arquivo muda (cache do navegador)."""
     import hashlib
@@ -469,6 +475,16 @@ TEMPLATE = '''<!DOCTYPE html>
 
 def build(out):
     cfg = json.load(open(os.path.join(HERE, 'site.json'), encoding='utf-8'))
+    # Enquanto o DNS dos domínios próprios não existe, "enderecos" troca cada domínio pelo endereço
+    # github.io (canônico, Open Graph, sitemap, links entre os sites) e esconde o link do hub.
+    # Com o DNS no ar, apague "enderecos" do site.json: tudo volta para os domínios, com base "/".
+    troca = cfg.pop('enderecos', None) or {}
+    if troca:
+        cfg = json.loads(troca_urls(json.dumps(cfg, ensure_ascii=False), troca))
+        cfg.pop('hub', None)
+    if 'base' not in cfg:   # raiz do site no servidor, tirada do endereço público
+        from urllib.parse import urlparse
+        cfg['base'] = urlparse(cfg['url']).path.rstrip('/') + '/'
     src = os.path.join(HERE, 'src')
     if os.path.exists(out):
         shutil.rmtree(out)
@@ -555,6 +571,7 @@ def build(out):
             base = cfg.get('base', '/')     # raiz do site no servidor ("/" no domínio próprio)
             h = h.replace('href="./', 'href="' + base).replace('src="./', 'src="' + base).replace(
                 'data-raiz="./"', 'data-raiz="%s"' % base)
+        h = troca_urls(h, troca)
         open(p, 'w', encoding='utf-8').write(h)
     if bad:
         sys.exit('travessão (em dash) encontrado em: ' + ', '.join(bad))

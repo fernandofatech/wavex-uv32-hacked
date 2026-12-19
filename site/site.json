@@ -1,4 +1,8 @@
 {
+  "enderecos": {
+    "https://mini.moretes.com": "https://fernandofatech.github.io/uv5r-mini-hacked",
+    "https://uv32.moretes.com": "https://fernandofatech.github.io/wavex-uv32-hacked"
+  },
   "name": "UV-32 Hacked Edition",
   "short": "UV-32 HX",
   "home_label": "Página inicial do UV-32 Hacked Edition",
@@ -82,7 +86,6 @@
       "url": "https://www.linkedin.com/in/fernando-francisco-azevedo/"
     }
   ],
-  "base": "/",
   "accent2": "#38bdf8",
   "accent_light": "#0f766e",
   "media_dir": "uv32",
