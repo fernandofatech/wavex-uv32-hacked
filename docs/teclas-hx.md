@@ -32,7 +32,7 @@ O Studio continua podendo dar outro trabalho aos botões laterais, como antes.
 | --- | --- | --- |
 | Settings, dígitos | não faziam nada (fora a linha MDC ID) | **novo:** cada dígito é uma página de cinco linhas: 1 = linhas 1 a 5, 2 = 6 a 10 ... 9 = 41 a 45, 0 = 46 em diante. Na linha MDC ID os dígitos continuam digitando o ID |
 | Settings, nova linha | | **novo:** Language (Idioma), primeira linha da página 9: PT-BR, EN, ES. OK ou P2 avança, P1 volta. Todas as palavras mudam na hora |
-| PTT segurado na tela inicial | o cartão mostrava "TX low 2:58" ou "No TX here" | igual no cartão, e **novo:** o painel de baixo vira a tela de transmissão (ON AIR, tempo no ar, frequência de TX, potência, tom) ou a tela de TX recusado, com o motivo por extenso e as faixas permitidas |
+| PTT segurado na tela inicial | o cartão mostrava "TX low 2:58" ou "No TX here" | igual no cartão, e **novo:** o painel de baixo vira a tela de transmissão (ON AIR, frequência de TX já com o desvio, limite de 3:00; potência e tempo que resta ficam no cartão) ou a tela de TX recusado, com o motivo por extenso e as faixas permitidas |
 | Medidor do cartão | 12 blocos | **novo:** 20 blocos como no Mini (S9 no 12º), cai um bloco por leitura (fica estável), pico dos últimos 2 s em amarelo; no ar, a barra vermelha é o tempo que resta dos 3 minutos |
 | Última linha do painel | "Ready", "On air", "Scanning" | **novo:** barra de dicas: "OK Apps  # Scan" parado, "Scan  Back: skip" varrendo; com sinal continua "Signal S9 T88.5" |
 
