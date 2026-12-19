@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Site e manual / Website and manual / Sitio y manual"
+    url: https://fernandofatech.github.io/wavex-uv32-hacked/
+    about: "Instalação pelo navegador, manual tela por tela e versões, em português, inglês e espanhol."
+  - name: "Perguntas frequentes / FAQ / Preguntas frecuentes"
+    url: https://fernandofatech.github.io/wavex-uv32-hacked/manual/faq.html
+    about: "As dúvidas que mais aparecem, com resposta."
+  - name: "Todos os projetos / All projects / Todos los proyectos"
+    url: https://fernandofatech.github.io/
+    about: "Os outros firmwares, hotspots e sites de rádio do mesmo autor."

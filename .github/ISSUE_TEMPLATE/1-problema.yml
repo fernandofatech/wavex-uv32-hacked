@@ -1,0 +1,77 @@
+name: "Problema / Bug report / Reporte de error"
+description: "Algo não funciona como deveria no rádio. Something does not work. Algo no funciona."
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por relatar. Escreva em português, inglês ou espanhol.
+        Thanks for the report: English is fine. Gracias: puede escribir en español.
+
+        Antes de abrir, veja as perguntas frequentes: https://fernandofatech.github.io/wavex-uv32-hacked/manual/faq.html
+        Pedidos para transmitir fora das faixas de radioamador não são aceitos (veja SECURITY.md).
+  - type: dropdown
+    id: modelo
+    attributes:
+      label: "Modelo do rádio / Radio model / Modelo del radio"
+      options:
+        - "Baofeng UV-32"
+        - "Outro / Other / Otro"
+    validations:
+      required: true
+  - type: input
+    id: fabrica
+    attributes:
+      label: "Firmware de fábrica que estava no rádio / Stock firmware / Firmware de fábrica"
+      description: "Ex.: firmware de fábrica da Baofeng, versão mostrada ao ligar, ou WaveX 9.0 original"
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: "Versão da Hacked Edition / Firmware version / Versión del firmware"
+      description: "Em OK › Settings, no rodapé da tela (bottom of the Settings screen). Ex.: hx1 sobre o WaveX 9.0"
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: "Passos para reproduzir / Steps to reproduce / Pasos para reproducir"
+      description: "Tecla por tecla, a partir da tela inicial. Key by key. Tecla por tecla."
+      placeholder: |
+        1. Na tela inicial, segure ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: "O que você esperava / Expected / Lo esperado"
+    validations:
+      required: true
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: "O que aconteceu / What happened / Lo que pasó"
+    validations:
+      required: true
+  - type: textarea
+    id: foto
+    attributes:
+      label: "Foto da tela / Photo of the screen / Foto de la pantalla"
+      description: "Arraste a imagem para cá. Drag the image here. Arrastre la imagen aquí."
+  - type: dropdown
+    id: backup
+    attributes:
+      label: "Você fez o backup do rádio antes de gravar? / Backup taken before flashing? / ¿Hizo la copia de seguridad antes de grabar?"
+      options:
+        - "Sim / Yes / Sí"
+        - "Não / No"
+    validations:
+      required: true
+  - type: textarea
+    id: mais
+    attributes:
+      label: "Algo mais / Anything else / Algo más"
+      description: "Sistema e navegador usados na gravação, cabo, o que já tentou. OS, browser, cable. Sistema, navegador, cable."

@@ -1,0 +1,32 @@
+name: "Dúvida / Question / Pregunta"
+description: "Uma dúvida de uso ou de instalação. A usage or install question. Una duda de uso o instalación."
+title: "[dúvida] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Quase toda dúvida já tem resposta no site:
+        - Perguntas frequentes / FAQ: https://fernandofatech.github.io/wavex-uv32-hacked/manual/faq.html
+        - Manual: https://fernandofatech.github.io/wavex-uv32-hacked/manual/index.html
+        - Instalação / Install / Instalación: https://fernandofatech.github.io/wavex-uv32-hacked/instalar.html
+
+        Não achou? Pergunte abaixo, em português, inglês ou espanhol.
+  - type: textarea
+    id: duvida
+    attributes:
+      label: "Sua dúvida / Your question / Su pregunta"
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: "Versão do firmware / Firmware version / Versión del firmware"
+      description: "Em OK › Settings, no rodapé da tela (bottom of the Settings screen)."
+  - type: checkboxes
+    id: faq
+    attributes:
+      label: "Antes de perguntar / Before asking / Antes de preguntar"
+      options:
+        - label: "Li as perguntas frequentes e o manual / I read the FAQ and the manual / Leí las preguntas frecuentes y el manual"
+          required: true
