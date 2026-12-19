@@ -5,7 +5,7 @@ Uso (no workflow de Pages):
     python3 site/tools/firmware_index.py --repo dono/repo --out build/pages/firmware
 
 Só entram arquivos que batem com --match (padrão: .bin). Nunca entra um .ufw nem nada com
-"stock" ou "voz" no nome. Sem releases, escreve um índice vazio e sai com 0.
+"stock" no nome. O pacote de voz (voz-ptbr.bin, GPL-3.0) entra como kind "voz". Sem releases, escreve um índice vazio e sai com 0.
 Só usa a biblioteca padrão do Python. O token vem de GH_TOKEN (opcional, evita limite da API).
 """
 import argparse
@@ -16,7 +16,7 @@ import re
 import sys
 import urllib.request
 
-PROIBIDO = re.compile(r'(\.ufw$|stock|voz)', re.I)
+PROIBIDO = re.compile(r'(\.ufw$|stock)', re.I)
 
 
 def pega(url, token, accept='application/vnd.github+json'):
@@ -33,6 +33,8 @@ def tipo(nome):
         return 'studio'
     if n.endswith('.png'):
         return 'picture'
+    if 'voz' in n or 'voice' in n:
+        return 'voz'
     if 'nrfb' in n:
         return 'nrfb'
     if 'nrf' in n:

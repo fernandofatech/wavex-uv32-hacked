@@ -1,59 +1,121 @@
 ---
 title: UV-32 Hacked Edition
-description: WaveX em português para o Baofeng UV-32. Visual limpo, apps em quatro grupos, satélites com mapa do céu, faixas brasileiras e transmissão só em 144-148 e 430-440 MHz.
+description: WaveX em português para o UV-32. Visual limpo, apps em quatro grupos, satélites com mapa do céu, faixas brasileiras, instalação pelo navegador e transmissão só em 144-148 e 430-440 MHz.
 nav: inicio
 wide: yes
 ---
-<section class="hero">
-  <div>
-    <p><span class="selo ok">Versão hx1 (WaveX 9.0)</span> <span class="selo beta">instalação pelo navegador em beta</span></p>
-    <h1>O UV-32 com WaveX, do jeito do radioamador brasileiro</h1>
-    <p class="lead">A Hacked Edition é o WaveX, firmware aberto para o Baofeng UV-32, com faixas brasileiras, visual limpo, novos apps e uma trava que só deixa transmitir em 144-148 e 430-440 MHz.</p>
-    <div class="acoes">
-      <a class="botao principal" href="instalar.html">Como instalar</a>
-      <a class="botao" href="manual/index.html">Ler o manual</a>
-      <a class="botao" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.0.1" rel="noopener" target="_blank">Baixar</a>
-    </div>
-    <p class="pequeno"><strong>Atenção:</strong> no UV-32 não existe volta ao firmware de fábrica da Baofeng. Leia <a href="instalar.html">Instalar</a> antes.</p>
-  </div>
-  <figure class="hero-img">
-    <img class="tela" src="img/telas/home_sinal.png" width="300" height="400" alt="Tela inicial: 2M CALL, 145.550 MHz, canal 1, silenciador 2, S-meter em S8, painel com faixa 2 m TX ok, lado B, satélites do GPS, próxima passagem da ISS e histórico do sinal.">
-    <figcaption>Tela inicial (ilustração com o layout e as cores do firmware).</figcaption>
-  </figure>
+<section class="hero-cine">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grade-fundo" aria-hidden="true"></div>
+<div class="hero-in">
+<div class="hero-txt">
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>hx1</b> sobre o WaveX 9.0 · testada no rádio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<h1>O UV-32 com WaveX, <span class="grad">em português</span> e com faixas do Brasil</h1>
+<p class="lead">Visual limpo, apps em quatro grupos, satélites com mapa do céu e uma trava que só deixa transmitir nas faixas de radioamador. Você grava e personaliza pelo navegador, sem instalar nada.</p>
+<div class="acoes">
+<a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Instalar pelo navegador</a>
+<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.0.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
+</div>
+<ul class="hero-nota">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis e aberto (GPL-3.0)</li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Backup do chip inteiro</li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Sem segurar tecla</li>
+</ul>
+</div>
+<div class="palco">
+<div class="palco-in">
+<picture><source type="image/avif" srcset="img/hero/hero-uv32-520.avif 520w, img/hero/hero-uv32-800.avif 800w" sizes="(max-width: 900px) 80vw, 440px"><source type="image/webp" srcset="img/hero/hero-uv32-520.webp 520w, img/hero/hero-uv32-800.webp 800w" sizes="(max-width: 900px) 80vw, 440px"><img src="img/hero/hero-uv32-800.jpg" width="800" height="1080" alt="O UV-32 em 3D, com a tela da Hacked Edition acesa." fetchpriority="high"></picture>
+<div class="tela-ciclo" style="--x:42.13%;--y:41.85%;--w:15.88%;--h:17.13%" aria-hidden="true">
+<img class="ativo" src="img/telas/home_sinal.png" alt="" width="360" height="480" data-leg="Tela inicial">
+<img data-src="img/telas/menu_radio.png" alt="" width="360" height="480" data-leg="Apps: grupo Radio">
+<img data-src="img/telas/satelite_passagem.png" alt="" width="360" height="480" data-leg="Passagem da ISS">
+<img data-src="img/telas/faixas.png" alt="" width="360" height="480" data-leg="Faixas brasileiras">
+<img data-src="img/telas/scope.png" alt="" width="360" height="480" data-leg="Espectro">
+<img data-src="img/telas/home_tx.png" alt="" width="360" height="480" data-leg="Transmitindo">
+</div>
+</div>
+<p class="palco-leg" aria-hidden="true">Tela do firmware: <b>Tela inicial</b></p>
+</div>
+</div>
+<div class="numeros" data-revelar-grupo>
+<div class="numero" data-revelar><b data-contar="24">24</b><span>apps em quatro grupos</span></div>
+<div class="numero" data-revelar><b data-contar="15">15</b><span>segundos para gravar</span></div>
+<div class="numero" data-revelar><b data-contar="2">2</b><span>MB de backup do chip inteiro</span></div>
+<div class="numero" data-revelar><b data-contar="2">2</b><span>faixas de TX: 2 m e 70 cm</span></div>
+</div>
 </section>
 
 <section class="faixa">
-  <h2>O que ele traz</h2>
-  <div class="destaques">
-    <div class="destaque"><img src="img/telas/home.png" alt="Tela inicial com o painel de baixo"><div><h3>Tela inicial com painel</h3><p>Cartão grande com frequência, chips e S-meter. Embaixo, a faixa com TX ok ou RX only, o outro lado, o GPS, a próxima passagem de satélite e o histórico do sinal dos últimos 14 segundos.</p></div></div>
-    <div class="destaque"><img src="img/telas/menu_radio.png" alt="Lista de apps, grupo Radio"><div><h3>Apps em quatro grupos</h3><p>Radio, Sky &amp; map, Signals e Tools, seis em cada, com ícone, nome e para que serve. Os números de 1 a 6 abrem direto.</p></div></div>
-    <div class="destaque"><img src="img/telas/satelite_passagem.png" alt="Passagem da ISS com mapa do céu"><div><h3>Satélites com mapa do céu</h3><p>A passagem desenhada no céu, azimute, elevação e Doppler corrigido sozinho. Nos satélites FM, o PTT transmite no uplink com o tom certo.</p></div></div>
-    <div class="destaque"><img src="img/telas/faixas.png" alt="App Bands com as faixas brasileiras"><div><h3>Faixas brasileiras</h3><p>O app Bands leva o VFO para 2 m, 70 cm, satélites, aviação, marítimo, PMR, FRS, radiossondas e serviços, já com o modo e o passo. A varredura pode ficar só num tipo de faixa.</p></div></div>
-    <div class="destaque"><img src="img/telas/menu_sinais.png" alt="Grupo Signals com S-meter, Hunt, CW, Text, Pager e DTMF"><div><h3>CW, Pager e caça à raposa</h3><p>Treino de Morse com placar e CQ em MCW, receptor de POCSAG, Hunt com bipe que sobe com o sinal, e um farol SOS por APRS para emergência.</p></div></div>
-    <div class="destaque"><img src="img/telas/abertura.png" alt="Imagem de abertura da Hacked Edition"><div><h3>O seu indicativo, só no seu rádio</h3><p>O firmware vem neutro. O indicativo, a segunda linha e a imagem de abertura você manda pelo navegador, e ficam só no seu rádio.</p></div></div>
-  </div>
+<div class="faixa-tit" data-revelar><p class="kicker">O que muda</p><h2>O WaveX, pensado para quem opera no Brasil</h2><p>Telas no layout e nas cores do firmware.</p></div>
+<div class="recursos" data-revelar-grupo>
+<article class="recurso" data-revelar style="--ar:3/4"><span class="moldura"><img src="img/telas/home.png" alt="Tela inicial com o painel de baixo" width="360" height="480" loading="lazy"></span><h3>Tela inicial com painel</h3><p>Frequência, chips e S-meter em cima. Embaixo, TX ok ou só recepção, o outro lado, o GPS, a próxima passagem de satélite e o histórico do sinal.</p></article>
+<article class="recurso" data-revelar style="--ar:3/4"><span class="moldura"><img src="img/telas/menu_radio.png" alt="Lista de apps, grupo Radio" width="360" height="480" loading="lazy"></span><h3>Apps em quatro grupos</h3><p>Radio, Sky &amp; map, Signals e Tools, seis em cada, com ícone e uma linha dizendo para que serve. Os números de 1 a 6 abrem direto.</p></article>
+<article class="recurso" data-revelar style="--ar:3/4"><span class="moldura"><img src="img/telas/satelite_passagem.png" alt="Passagem da ISS com mapa do céu" width="360" height="480" loading="lazy"></span><h3>Satélites com mapa do céu</h3><p>A passagem desenhada no céu, azimute, elevação e Doppler corrigido sozinho. Nos satélites FM, o PTT sai no uplink com o tom certo.</p></article>
+<article class="recurso" data-revelar style="--ar:3/4"><span class="moldura"><img src="img/telas/faixas.png" alt="App Bands com as faixas brasileiras" width="360" height="480" loading="lazy"></span><h3>Faixas brasileiras</h3><p>2 m, 70 cm, satélites, aviação, marítimo, PMR, radiossondas e serviços, já com o modo e o passo. A varredura pode ficar num tipo de faixa só.</p></article>
+<article class="recurso" data-revelar style="--ar:3/4"><span class="moldura"><img src="img/telas/menu_sinais.png" alt="Grupo Signals com S-meter, Hunt, CW, Text, Pager e DTMF" width="360" height="480" loading="lazy"></span><h3>CW, Pager e caça à raposa</h3><p>Treino de Morse com placar, receptor de POCSAG, Hunt com bipe que sobe com o sinal e um farol SOS por APRS para emergência.</p></article>
+<article class="recurso" data-revelar style="--ar:3/4"><span class="moldura"><img src="img/telas/abertura.png" alt="Imagem de abertura da Hacked Edition" width="360" height="480" loading="lazy"></span><h3>O seu indicativo, só no seu rádio</h3><p>O firmware vem neutro. Indicativo, segunda linha e imagem de abertura vão pelo navegador e ficam só no seu rádio.</p></article>
+</div>
 </section>
 
 <section class="faixa">
-  <div class="nao-faz">
-    <h2>O que ele NÃO faz, de propósito</h2>
-    <p><strong>Ele não transmite fora das faixas de radioamador do Brasil.</strong> O PTT só funciona em <strong>144 a 148 MHz</strong> e <strong>430 a 440 MHz</strong>. Aviação, marítimo, serviços, PMR, FRS, GMRS e todo o resto são só recepção.</p>
-    <ul>
-      <li>Nenhum ajuste libera outras faixas. A opção de "faixa de fábrica" do WaveX nunca é oferecida aqui.</li>
-      <li>A conferência é feita na frequência que sai de verdade, já com o desvio da repetidora, e vale para CW, DTMF, APRS e satélites.</li>
-      <li>Ele não volta ao firmware da Baofeng: isso não existe para o UV-32.</li>
-      <li>Ele não traz indicativo, posição ou lista de canais de ninguém.</li>
-    </ul>
-    <p>Transmitir em faixa de serviço (polícia, aviação, empresas) é crime e pode atrapalhar quem está salvando vidas. Para transmitir nas faixas de radioamador você precisa do certificado de operador e do indicativo emitidos pela Anatel.</p>
-  </div>
+<div class="faixa-tit" data-revelar><p class="kicker">Como funciona</p><h2>Três passos, sem instalar nada</h2><p>Chrome ou Edge num computador e o cabo de dois pinos. Os arquivos ficam no seu computador.</p></div>
+<ol class="como" data-revelar-grupo>
+<li data-revelar><h3>Backup</h3><p>Com WaveX 8.5 ou mais novo no rádio, o assistente copia o chip de memória inteiro: canais, zonas, repetidoras e abertura.</p><a class="link-seta" href="instalar-navegador.html#passo-backup">Fazer o backup <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+<li data-revelar><h3>Gravar</h3><p>Clique em Gravar e escolha a porta. A página põe o rádio no modo de atualização sozinha. Leva uns 15 segundos.</p><a class="link-seta" href="instalar-navegador.html#passo-instalar">Ver a gravação <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+<li data-revelar><h3>Personalizar</h3><p>Mande o seu indicativo e a imagem de abertura. Eles vão só para o seu rádio, pelo cabo.</p><a class="link-seta" href="instalar-navegador.html#passo-personalizar">Personalizar <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+</ol>
 </section>
 
 <section class="faixa">
-  <h2>Comece por aqui</h2>
-  <div class="grade">
-    <div class="cartao"><h3>1. Leia o aviso</h3><p>Não existe volta ao firmware de fábrica. Se você pode querer o original de volta, não grave.</p><a class="mais" href="instalar.html">Antes de gravar</a></div>
-    <div class="cartao"><h3>2. Backup</h3><p>Se o rádio já tem WaveX 8.5 ou mais novo, copie o chip de memória inteiro pelo navegador.</p><a class="mais" href="instalar-navegador.html">Assistente</a></div>
-    <div class="cartao"><h3>3. Grave</h3><p>Cabo de dois pinos, Chrome ou Edge, uns 15 segundos. Não precisa segurar tecla.</p><a class="mais" href="instalar-navegador.html#passo-instalar">Gravar</a></div>
-    <div class="cartao"><h3>4. Personalize</h3><p>O seu indicativo e a imagem de abertura, direto no seu rádio.</p><a class="mais" href="instalar-navegador.html#passo-personalizar">Personalizar</a></div>
-  </div>
+<div class="seguranca" data-revelar>
+<span class="selo-faixa" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+<div>
+<h2>Só transmite onde o radioamador pode</h2>
+<p><strong>O PTT só funciona nas faixas de radioamador do Brasil.</strong> Aviação, marítimo, serviços, PMR e todo o resto são só recepção.</p>
+<div class="faixas-tx"><span>144 a 148 MHz</span><span>430 a 440 MHz</span><span class="rx">o resto: só recepção</span></div>
+<ul>
+<li>Nenhum ajuste libera outras faixas. A opção de faixa de fábrica do WaveX nunca é oferecida.</li>
+<li>A conferência vale para a frequência que sai de verdade, com o desvio da repetidora, e também para CW, DTMF, APRS e satélites.</li>
+<li><strong>No UV-32 não existe volta ao firmware de fábrica.</strong> Leia a página de instalação antes de gravar.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="faixa">
+<div class="dois" data-revelar-grupo>
+<div class="painel" data-revelar>
+<p class="kicker">Versões</p>
+<h3>Onde estamos</h3>
+<p>Cada versão diz o que foi testado num rádio de verdade.</p>
+<ul class="mini-versoes">
+<li><b>hx1</b><span>Primeira versão pública, sobre o WaveX 9.0</span><span class="selo ok">no rádio</span></li>
+<li><b>web</b><span>Instalação e personalização pelo navegador</span><span class="selo beta">beta</span></li>
+</ul>
+<a class="link-seta" href="versoes.html">Histórico completo <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+<div class="painel faq-curta" data-revelar>
+<p class="kicker">Perguntas</p>
+<h3>As que mais aparecem</h3>
+<details><summary>Dá para voltar ao firmware da Baofeng?</summary><p>Não. O UV-32 não entrega uma cópia do firmware original. Depois de gravar, ele fica no WaveX, e dá para gravar de novo qualquer versão.</p></details>
+<details><summary>Onde ponho o meu indicativo?</summary><p>No passo 3 do assistente. Ele vai pelo cabo e fica só no seu rádio; o firmware publicado não traz indicativo de ninguém.</p></details>
+<details><summary>Dá para liberar outras faixas?</summary><p>Não. A trava faz parte do firmware e nenhum ajuste a desliga.</p></details>
+<a class="link-seta" href="manual/faq.html">Todas as perguntas <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+</div>
+</section>
+
+<section class="faixa" data-se-tiver hidden>
+<div class="faixa-tit"><p class="kicker">Vídeos</p><h2>Veja o passo a passo</h2><p>Tutoriais com legendas e capítulos.</p></div>
+<div id="videos-teaser" class="videos-teaser" data-dir="uv32" data-max="3"></div>
+<a class="link-seta" href="videos.html">Todos os vídeos <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</section>
+
+<section class="faixa">
+<div class="chamada" data-revelar>
+<div class="aurora" aria-hidden="true"><i></i><i></i></div>
+<h2>Pronto para começar?</h2>
+<p>Leia o aviso sobre o firmware de fábrica e abra o assistente no Chrome ou no Edge de um computador.</p>
+<div class="acoes"><a class="botao principal grande" href="instalar-navegador.html">Instalar pelo navegador</a><a class="botao grande" href="instalar.html">Antes de gravar</a></div>
+</div>
 </section>

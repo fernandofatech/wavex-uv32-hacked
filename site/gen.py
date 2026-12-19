@@ -71,7 +71,37 @@ def link(text, href):
     return '<a href="%s"%s>%s</a>' % (href, ' rel="noopener" target="_blank"' if ext else '', text)
 
 
-CALLOUT = {'AVISO': ('aviso', 'Atenção'), 'PERIGO': ('perigo', 'Cuidado'), 'DICA': ('dica', 'Dica'),
+def svg(path, cls='ic'):
+    return ('<svg class="%s" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" '
+            'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">%s</svg>') % (cls, path)
+
+
+ICON = {
+    'aviso': svg('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),
+    'perigo': svg('<path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"/><path d="M12 8v4M12 16h.01"/>'),
+    'dica': svg('<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>'),
+    'nota': svg('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'),
+    'teste': svg('<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>'),
+    'busca': svg('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
+    'sol': svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 'ic sol'),
+    'lua': svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', 'ic lua'),
+    'menu': svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+    'fechar': svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+    'seta': svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    'volta': svg('<path d="M19 12H5M11 18l-6-6 6-6"/>'),
+    'baixar': svg('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'),
+    'usb': svg('<path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/>'),
+    'github': '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>',
+    'linkedin': '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>',
+    'web': svg('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'),
+    'radio': svg('<rect x="5" y="8" width="14" height="14" rx="2"/><path d="M9 8V2M9 13h6M9 17h6"/>'),
+    'escudo': svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'),
+    'livro': svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
+    'play': '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M8 5.1v13.8a1 1 0 0 0 1.5.9l10.6-6.9a1 1 0 0 0 0-1.7L9.5 4.2A1 1 0 0 0 8 5.1z"/></svg>',
+}
+ICON['projeto'] = ICON['radio']
+
+CALLOUT = {'AVISO': ('aviso', 'Atenção'), 'PERIGO': ('perigo', 'Perigo'), 'DICA': ('dica', 'Dica'),
            'NOTA': ('nota', 'Nota'), 'TESTE': ('teste', 'Em teste')}
 
 
@@ -98,7 +128,7 @@ def markdown(text):
             code = []
             while j < len(lines) and not lines[j].strip().startswith('```'):
                 code.append(lines[j]); j += 1
-            out.append('<pre><code%s>%s</code></pre>' % (' class="lang-%s"' % lang if lang else '',
+            out.append('<pre tabindex="0"><code%s>%s</code></pre>' % (' class="lang-%s"' % lang if lang else '',
                                                          html.escape('\n'.join(code))))
             i = j + 1; continue
         m = re.match(r'^(#{1,4})\s+(.*?)\s*(?:\{#([\w-]+)\})?$', s)
@@ -112,7 +142,7 @@ def markdown(text):
                 hid = '%s-%d' % (base, k); k += 1
             used.add(hid)
             heads.append((n, re.sub(r'<[^>]+>|`|\*', '', title), hid))
-            anchor = '' if n == 1 else '<a class="ancora" href="#%s" aria-label="Link para esta seção">#</a>' % hid
+            anchor = '' if n == 1 else '<a class="ancora" href="#%s" aria-label="Link para esta seção"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></a>' % hid
             out.append('<h%d id="%s">%s%s</h%d>' % (n, hid, inline(title), anchor, n))
             i += 1; continue
         if s.startswith('>'):
@@ -128,7 +158,8 @@ def markdown(text):
             inner, _ = markdown('\n'.join(block))
             if kind:
                 cls, label = CALLOUT[kind]
-                out.append('<aside class="aviso %s" role="note"><p class="aviso-tit">%s</p>%s</aside>' % (cls, label, inner))
+                out.append('<aside class="aviso %s" role="note"><p class="aviso-tit">%s%s</p>%s</aside>' % (
+                    cls, ICON.get(cls, ICON['nota']), label, inner))
             else:
                 out.append('<blockquote>%s</blockquote>' % inner)
             continue
@@ -213,7 +244,87 @@ def rel(depth):
     return '../' * depth if depth else './'
 
 
-def page_html(cfg, meta, body, path, depth, sidebar='', toc=''):
+def jpeg_size(path):
+    """(largura, altura) de um JPEG, lendo só o cabeçalho."""
+    with open(path, 'rb') as f:
+        d = f.read(65536)
+    i = 2
+    while i < len(d) - 9:
+        if d[i] != 0xFF:
+            i += 1; continue
+        mk = d[i + 1]
+        ln = d[i + 2] << 8 | d[i + 3]
+        if mk in (0xC0, 0xC1, 0xC2):
+            return (d[i + 7] << 8 | d[i + 8], d[i + 5] << 8 | d[i + 6])
+        i += 2 + ln
+    return (0, 0)
+
+
+def picture(R, name, alt, cls='', eager=False, sizes=''):
+    """<picture> com AVIF, WebP e JPEG de img/hero/<name>.*; largura e altura lidas do JPEG."""
+    jpg = os.path.join(HERE, 'src', 'img', 'hero', name + '.jpg')
+    w, h = jpeg_size(jpg) if os.path.exists(jpg) else (0, 0)
+    base = R + 'img/hero/' + name
+    return ('<picture%s><source type="image/avif" srcset="%s.avif"><source type="image/webp" srcset="%s.webp">'
+            '<img src="%s.jpg" width="%d" height="%d" alt="%s"%s%s></picture>') % (
+        ' class="%s"' % cls if cls else '', base, base, base, w, h, html.escape(alt),
+        ' fetchpriority="high"' if eager else ' loading="lazy"', ' decoding="async"')
+
+
+def versao_arquivo(rel_path):
+    """Oito letras do SHA-256 do arquivo: muda o endereço quando o arquivo muda (cache do navegador)."""
+    import hashlib
+    try:
+        return hashlib.sha256(open(os.path.join(HERE, rel_path), 'rb').read()).hexdigest()[:8]
+    except OSError:
+        return '0'
+
+
+def tira_titulo(body):
+    """Separa o primeiro <h1> e o parágrafo logo depois dele (vira o banner da página)."""
+    m = re.match(r'\s*(<h1 id="[^"]*">.*?</h1>)\s*(<p>.*?</p>)?', body, flags=re.S)
+    if not m:
+        return '', '', body
+    return m.group(1), m.group(2) or '', body[m.end():]
+
+
+def banner(cfg, meta, h1, lead, R):
+    img = meta.get('banner', '')
+    alt = cfg.get('banner_alt', {}).get(img, '')
+    pic = picture(R, 'banner-' + img, alt, 'banner-img', eager=True) if img and img != 'yes' else ''
+    kicker = meta.get('kicker', '')
+    lead = lead.replace('<p>', '<p class="lead">', 1) if lead else ''
+    return ('<section class="banner%s"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>'
+            '<div class="banner-in"><div class="banner-txt">%s%s%s</div>%s</div></section>') % (
+        ' com-img' if pic else '', '<p class="kicker">%s</p>' % kicker if kicker else '', h1.replace('<h1', '<h1 class="titulo-anim"', 1),
+        lead, pic)
+
+
+def timeline(body):
+    """Cada <h2> vira um item da linha do tempo (página de versões)."""
+    parts = re.split(r'(?=<h2 id=)', body)
+    head, items = parts[0], parts[1:]
+    if not items:
+        return body
+    out = [head, '<ol class="linha-tempo">']
+    for k, it in enumerate(items):
+        out.append('<li class="lt-item%s" data-revelar><span class="lt-ponto" aria-hidden="true"></span>'
+                   '<div class="lt-cartao">%s</div></li>' % (' lt-atual' if k == 0 else '', it))
+    out.append('</ol>')
+    return ''.join(out)
+
+
+def social_icon(url):
+    if 'github.com' in url:
+        return ICON['github']
+    if 'linkedin.com' in url:
+        return ICON['linkedin']
+    if 'qrz.com' in url:
+        return ICON['radio']
+    return ICON['web']
+
+
+def page_html(cfg, meta, body, path, depth, sidebar='', toc='', crumbs=''):
     R = rel(depth)
     title = meta.get('title', cfg['name'])
     full = title if title == cfg['name'] else '%s | %s' % (title, cfg['name'])
@@ -226,28 +337,57 @@ def page_html(cfg, meta, body, path, depth, sidebar='', toc=''):
         nav.append('<li><a href="%s%s"%s>%s</a></li>' % (R, item['href'], here, item['label']))
     foot_links = ''.join('<li><a href="%s" rel="noopener" target="_blank">%s</a></li>' % (p['url'], p['name'])
                          for p in cfg['projects'])
-    social = ''.join('<li><a href="%s" rel="noopener me" target="_blank">%s</a></li>' % (p['url'], p['name'])
-                     for p in cfg['social'])
+    social = ''.join('<li><a href="%s" rel="noopener me" target="_blank">%s<span>%s</span></a></li>' % (
+        p['url'], social_icon(p['url']), p['name']) for p in cfg['social'])
+    site_links = ''.join('<li><a href="%s%s">%s</a></li>' % (R, i['href'], i['label']) for i in cfg['nav'][1:])
     layout = 'com-lateral' if sidebar else 'simples'
+    if meta.get('layout') == 'timeline':
+        body = timeline(body)
+    top = ''
+    if meta.get('banner'):
+        h1, lead, body = tira_titulo(body)
+        top = banner(cfg, meta, h1, lead, R)
     main = body
     if sidebar:
         main = ('<div class="manual"><nav class="lateral" aria-label="Seções do manual">%s</nav>'
-                '<div class="conteudo"><article class="texto">%s</article>%s</div></div>') % (sidebar, body, toc)
+                '<div class="conteudo"><article class="texto doc">%s%s</article>%s</div></div>') % (sidebar, crumbs, body, toc)
     elif meta.get('wide') != 'yes':
         main = '<article class="texto">%s</article>' % body
+    main = top + main
+    og_key = meta.get('og') or meta.get('nav', '')
+    og = 'og/og-%s.jpg' % og_key
+    if not os.path.exists(os.path.join(HERE, 'src', 'img', og)):
+        og = 'og/og-inicio.jpg' if os.path.exists(os.path.join(HERE, 'src', 'img', 'og', 'og-inicio.jpg')) else 'og.png'
+    ld = ''
+    if path == 'index.html':
+        ld = '<script type="application/ld+json">%s</script>' % json.dumps({
+            '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': cfg['name'],
+            'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'Firmware',
+            'description': cfg['description'], 'url': cfg['url'], 'inLanguage': 'pt-BR',
+            'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'BRL'},
+            'author': {'@type': 'Person', 'name': cfg.get('author', 'Fernando Moretes')}}, ensure_ascii=False)
+    style = ':root{--acento:%s;--acento-2:%s}[data-tema="claro"]{--acento:%s}' % (
+        cfg['accent'], cfg.get('accent2', cfg['accent']), cfg.get('accent_light', cfg['accent']))
     return TEMPLATE.format(
         lang='pt-BR', full=html.escape(full), desc=html.escape(desc), url=url, R=R, name=cfg['name'],
-        short=cfg['short'], og=cfg['url'].rstrip('/') + '/img/og.png', accent=cfg['accent'], nav=''.join(nav),
+        short=cfg['short'], og=cfg['url'].rstrip('/') + '/img/' + og, style=style, nav=''.join(nav),
         main=main, layout=layout, repo=cfg['repo'], foot_links=foot_links, social=social, credit=cfg['credit'],
         extra=cfg.get('footer_note', ''), year=cfg.get('year', '2026'), theme_color=cfg['theme_color'],
-        head_extra=meta.get('head', ''), home=cfg['home_label'])
+        head_extra=meta.get('head', ''), home=cfg['home_label'], site_links=site_links, ld=ld,
+        cta=cfg.get('cta_href', 'instalar-navegador.html'), page=meta.get('nav', '') or 'none',
+        i_busca=ICON['busca'], i_sol=ICON['sol'], i_lua=ICON['lua'], i_menu=ICON['menu'],
+        i_github=ICON['github'], i_usb=ICON['usb'], logo=LOGO.format(R=R),
+        v_css=versao_arquivo('static/css/site.css'), v_js=versao_arquivo('static/js/site.js'),
+        hub='<li><a class="hub" href="%s" rel="noopener" target="_blank">%s</a></li>' % (cfg['hub']['url'], cfg['hub']['name']) if cfg.get('hub') else '')
 
+
+LOGO = '<img src="{R}img/favicon.svg" alt="" width="30" height="30">'
 
 TEMPLATE = '''<!DOCTYPE html>
 <html lang="{lang}" data-tema="escuro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{full}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
@@ -257,26 +397,35 @@ TEMPLATE = '''<!DOCTYPE html>
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{og}">
 <meta name="theme-color" content="{theme_color}">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="{R}img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{R}img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{R}img/apple-touch-icon.png">
-<link rel="stylesheet" href="{R}css/site.css">
-<style>:root{{--acento:{accent}}}</style>
-<script>try{{var t=localStorage.getItem('tema');if(t)document.documentElement.dataset.tema=t}}catch(e){{}}</script>
+<link rel="preload" href="{R}fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{R}css/site.css?v={v_css}">
+<style>{style}</style>
+<script>(function(d){{d.className+=' js';try{{var t=localStorage.getItem('tema');if(t)d.dataset.tema=t}}catch(e){{}}}})(document.documentElement)</script>
+{ld}
 {head_extra}
 </head>
-<body class="{layout}">
+<body class="{layout} pg-{page}">
 <a class="pular" href="#principal">Pular para o conteúdo</a>
 <header class="topo">
   <div class="topo-in">
-    <a class="marca" href="{R}index.html" aria-label="{home}"><img src="{R}img/favicon.svg" alt="" width="28" height="28"><span>{short}</span></a>
-    <button class="menu-btn" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir o menu">☰</button>
+    <a class="marca" href="{R}index.html" aria-label="{home}">{logo}<span>{short}</span></a>
     <nav id="menu-principal" aria-label="Principal"><ul>{nav}</ul></nav>
-    <button class="busca-btn" aria-label="Buscar no site" data-raiz="{R}">⌕ <span>Buscar</span></button>
-    <button class="tema-btn" aria-label="Alternar tema claro e escuro" title="Tema claro ou escuro">◐</button>
+    <div class="topo-acoes">
+      <button class="busca-btn" type="button" aria-label="Buscar no site (atalho: barra ou Ctrl K)" data-raiz="{R}">{i_busca}<span>Buscar</span><kbd>/</kbd></button>
+      <button class="tema-btn" type="button" aria-label="Alternar tema claro e escuro" title="Tema claro ou escuro">{i_sol}{i_lua}</button>
+      <a class="botao principal pequeno-btn topo-cta" href="{R}{cta}">{i_usb}<span>Instalar</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir o menu">{i_menu}</button>
+    </div>
   </div>
 </header>
 <main id="principal">
@@ -284,31 +433,35 @@ TEMPLATE = '''<!DOCTYPE html>
 </main>
 <footer class="rodape">
   <div class="rodape-in">
-    <div>
-      <p class="rodape-tit">{name}</p>
+    <div class="rodape-marca">
+      <a class="marca" href="{R}index.html" aria-label="{home}">{logo}<span>{name}</span></a>
       <p>{credit}</p>
-      <p><a href="https://github.com/{repo}" rel="noopener" target="_blank">Código no GitHub</a> · <a href="https://github.com/{repo}/releases" rel="noopener" target="_blank">Versões</a> · <a href="https://github.com/{repo}/issues" rel="noopener" target="_blank">Relatar um problema</a></p>
       <p class="pequeno">{extra}</p>
+      <p class="rodape-gh"><a href="https://github.com/{repo}" rel="noopener" target="_blank">{i_github}<span>Código no GitHub</span></a></p>
     </div>
-    <div>
+    <nav aria-label="Este site">
+      <p class="rodape-tit">Este site</p>
+      <ul>{site_links}<li><a href="{R}projetos.html">Outros projetos</a></li><li><a href="https://github.com/{repo}/issues" rel="noopener" target="_blank">Relatar um problema</a></li></ul>
+    </nav>
+    <nav aria-label="Outros projetos">
       <p class="rodape-tit">Outros projetos</p>
-      <ul>{foot_links}</ul>
-      <p><a href="{R}projetos.html">Todos os projetos</a></p>
-    </div>
-    <div>
-      <p class="rodape-tit">Redes</p>
-      <ul>{social}</ul>
-    </div>
+      <ul>{foot_links}{hub}</ul>
+    </nav>
+    <nav aria-label="Redes">
+      <p class="rodape-tit">Autor</p>
+      <ul class="redes">{social}</ul>
+    </nav>
   </div>
+  <div class="rodape-base"><p>{year} · Projeto aberto e sem fins comerciais. Feito sem rastreadores e sem cookies.</p></div>
 </footer>
 <div class="busca" hidden role="dialog" aria-modal="true" aria-label="Busca">
   <div class="busca-caixa">
-    <input type="search" placeholder="Buscar no manual (tecla, menu, app...)" aria-label="Termo da busca">
+    <div class="busca-campo">{i_busca}<input type="search" placeholder="Buscar no site (tecla, menu, app...)" aria-label="Termo da busca" autocomplete="off"><kbd>Esc</kbd></div>
     <ol class="busca-res" aria-live="polite"></ol>
-    <p class="pequeno">Esc fecha. Setas escolhem, Enter abre.</p>
+    <p class="busca-dica"><span><kbd>↑</kbd><kbd>↓</kbd> escolhem</span><span><kbd>Enter</kbd> abre</span><span><kbd>Esc</kbd> fecha</span></p>
   </div>
 </div>
-<script src="{R}js/site.js" defer></script>
+<script src="{R}js/site.js?v={v_js}" defer></script>
 </body>
 </html>
 '''
@@ -347,7 +500,8 @@ def build(out):
             if g not in groups:
                 groups[g] = []; order.append(g)
             groups[g].append((name, meta['title']))
-        h = ['<button class="lateral-btn" aria-expanded="false">Seções do manual</button><div class="lateral-lista">']
+        h = ['<button class="lateral-btn" type="button" aria-expanded="false" aria-controls="lateral-lista">'
+             '<span>Seções do manual</span>%s</button><div class="lateral-lista" id="lateral-lista">' % ICON['menu']]
         for g in order:
             h.append('<p class="lateral-g">%s</p><ul>' % g)
             for name, t in groups[g]:
@@ -362,17 +516,21 @@ def build(out):
         prev = man[k - 1] if k else None
         nxt = man[k + 1] if k + 1 < len(man) else None
         pn = '<nav class="ant-prox" aria-label="Página anterior e próxima">'
-        pn += '<a href="%s.html">← %s</a>' % (prev[1], prev[2]['title']) if prev else '<span></span>'
-        pn += '<a href="%s.html">%s →</a>' % (nxt[1], nxt[2]['title']) if nxt else '<span></span>'
+        pn += ('<a class="ap-ant" href="%s.html"><small>%sAnterior</small><span>%s</span></a>' % (
+            prev[1], ICON['volta'], prev[2]['title'])) if prev else '<span></span>'
+        pn += ('<a class="ap-prox" href="%s.html"><small>Próxima%s</small><span>%s</span></a>' % (
+            nxt[1], ICON['seta'], nxt[2]['title'])) if nxt else '<span></span>'
         pn += '</nav>'
+        crumbs = ('<nav class="migalhas" aria-label="Você está em"><a href="index.html">Manual</a><span aria-hidden="true">/</span>'
+                  '<span>%s</span></nav>') % html.escape(meta.get('group', 'Manual'))
         subs = [h for h in heads if h[0] in (2, 3)]
         toc = ''
         if len(subs) > 2:
-            toc = '<nav class="indice" aria-label="Nesta página"><p>Nesta página</p><ul>%s</ul></nav>' % ''.join(
+            toc = '<nav class="indice" aria-label="Nesta página"><p>Nesta página</p><ul>%s</ul><a class="indice-topo" href="#principal">Voltar ao topo</a></nav>' % ''.join(
                 '<li class="n%d"><a href="#%s">%s</a></li>' % (n, hid, html.escape(t)) for n, t, hid in subs)
         meta.setdefault('nav', 'manual')
         path = 'manual/%s.html' % name
-        pages.append((path, page_html(cfg, meta, body + pn, path, 1, sidebar(name), toc)))
+        pages.append((path, page_html(cfg, meta, body + pn, path, 1, sidebar(name), toc, crumbs)))
         index.append(dict(u=path, t=meta['title'], g=meta.get('group', ''), h=[t for n, t, _ in heads if n > 1],
                           x=plain(body)[:4000]))
 
@@ -394,7 +552,7 @@ def build(out):
         p = os.path.join(out, path)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         if path == '404.html':   # servida em qualquer profundidade: endereços absolutos
-            base = cfg['url'].rstrip('/') + '/'
+            base = cfg.get('base', '/')     # raiz do site no servidor ("/" no domínio próprio)
             h = h.replace('href="./', 'href="' + base).replace('src="./', 'src="' + base).replace(
                 'data-raiz="./"', 'data-raiz="%s"' % base)
         open(p, 'w', encoding='utf-8').write(h)

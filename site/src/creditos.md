@@ -2,6 +2,8 @@
 title: Créditos e como contribuir
 description: Quem fez o UV-32 Hacked Edition, o WaveX em que ele se apoia, as licenças e como ajudar com testes e relatos.
 nav: creditos
+banner: duo
+kicker: Quem faz
 ---
 # Créditos e como contribuir
 
@@ -19,6 +21,8 @@ Todo o firmware por baixo é o [WaveX](https://github.com/uv32-wavex/wavex-uv32)
 | Gravador web (em `ferramenta/`) e o leitor serial adaptado no assistente | o `index.html` do WaveX | GPL-3.0 |
 | Fontes da tela | desenhadas a partir das fontes DejaVu | licença Bitstream Vera / DejaVu |
 | Hacked Edition, `tools/wx.py`, este site | Fernando Moretes, PU2TQF | GPL-3.0 |
+| Pacote de voz em português (`voz-ptbr.bin`) | Fernando Moretes, PU2TQF, gerado com `hacked/voz.py` | GPL-3.0 |
+| Fontes deste site: [Inter](https://github.com/rsms/inter) e [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | The Inter Project Authors; The JetBrains Mono Project Authors | SIL Open Font License 1.1, recortadas para os caracteres usados (textos em [fonts/](fonts/OFL-Inter.txt)) |
 
 O assistente do navegador (`js/wx-proto.js`, `js/wx-serial.js`) é uma tradução para JavaScript do `tools/wx.py` e usa o leitor serial do gravador do WaveX; por isso também é GPL-3.0.
 
@@ -28,7 +32,7 @@ O assistente do navegador (`js/wx-proto.js`, `js/wx-serial.js`) é uma traduçã
 
 Baofeng é marca do seu dono. Este projeto não tem relação com a Baofeng.
 
-O layout deste site segue o do [UV-5R Mini Hacked Edition](https://fernandofatech.github.io/uv5r-mini-hacked/), por sua vez inspirado no Ferrite ([ferritefw.dev](https://ferritefw.dev)), sem usar nada dele.
+O layout deste site segue o do [UV-5R Mini Hacked Edition](https://mini.moretes.com/), por sua vez inspirado no Ferrite ([ferritefw.dev](https://ferritefw.dev)), sem usar nada dele.
 
 ## Como ajudar
 

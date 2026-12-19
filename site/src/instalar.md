@@ -2,6 +2,8 @@
 title: Instalar
 description: Como instalar o WaveX Hacked Edition no Baofeng UV-32: aviso de que não há volta ao original, backup, gravação pelo navegador ou pelo wx.py, personalização e arquivos da versão.
 nav: instalar
+banner: uv32
+kicker: Instalação
 ---
 # Instalar
 
@@ -41,6 +43,7 @@ python3 tools/wx.py --port PORTA backup backup-uv32.bin        # só com WaveX 8
 python3 tools/wx.py --port PORTA flash wavex-uv32-9.0-hacked-edition-hx1.bin
 python3 tools/wx.py --port PORTA studio studio.json --call SEUINDICATIVO
 python3 tools/wx.py --port PORTA picture boot.png
+python3 tools/wx.py --port PORTA voice voz-ptbr.bin             # opcional: voz em português
 ```
 
 `--listen-only` no `flash` grava um rádio que nunca transmite. A porta é `COM3` ou parecida no Windows, `/dev/cu.usbserial-...` no Mac e `/dev/ttyUSB0` no Linux.
@@ -68,6 +71,7 @@ A versão atual é a **[hx-9.0.1](https://github.com/fernandofatech/wavex-uv32-h
 | `wavex-uv32-9.0-hacked-edition-hx1.bin` | o firmware (`wx.py flash` ou o assistente) |
 | `studio.json` | cores, sons e a segunda linha da abertura, **sem indicativo** (`wx.py studio --call`) |
 | `boot.png` | a imagem de abertura (`wx.py picture`) |
+| `voz-ptbr.bin` | opcional: a voz em português (`wx.py voice` ou o passo 3 do assistente); ligue em <kbd>OK</kbd> › Settings › Speak |
 | `LICENSE` | GPL-3.0 |
 | `SHA256SUMS` | somas SHA-256 (`shasum -a 256 -c SHA256SUMS`) |
 

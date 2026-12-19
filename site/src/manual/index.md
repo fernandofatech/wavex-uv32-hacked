@@ -3,6 +3,8 @@ title: Visão geral
 description: Manual do UV-32 Hacked Edition: como ler, o rádio por fora e onde está cada assunto.
 group: Começo
 order: 0
+banner: uv32
+kicker: Manual
 ---
 # Manual do UV-32 Hacked Edition
 

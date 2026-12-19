@@ -1,6 +1,6 @@
 # Site da Hacked Edition
 
-Fonte do site publicado em <https://fernandofatech.github.io/wavex-uv32-hacked/>. Markdown em `src/`, gerado por um
+Fonte do site publicado em <https://uv32.moretes.com/>. Markdown em `src/`, gerado por um
 script em Python sem dependências (`gen.py`). Nada de framework, CDN ou build de JavaScript.
 
 ## Estrutura
@@ -30,6 +30,16 @@ python3 -m http.server -d site/_site 8000
 
 O gerador falha se achar o caractere travessão em qualquer página.
 
+Endereços: todos os links e buscas (busca.json, videos.json, firmware/) são relativos, então o site funciona na raiz
+do domínio próprio ou numa subpasta. `url` em `site.json` é o endereço público (canônico, Open Graph, sitemap);
+`base` é a raiz no servidor, usada só pela 404 (que o GitHub serve em qualquer caminho). Com domínio próprio, `"/"`.
+
+Visual: `static/css/site.css` e `static/js/site.js` são os mesmos nos dois sites da Hacked Edition (UV-5R Mini e
+UV-32); só a cor (`accent`, `accent2`, `accent_light`) muda em `site.json`. Fontes Inter e JetBrains Mono em
+`static/fonts/` (SIL OFL 1.1, licenças ao lado). Imagens 3D em `src/img/hero/` (AVIF, WebP e JPEG) e as de
+compartilhamento por página em `src/img/og/og-<nav>.jpg`. Páginas aceitam no cabeçalho `banner:` (mini, uv32 ou duo),
+`kicker:` e `layout: timeline`.
+
 Cabeçalho das páginas:
 
 ```
@@ -51,11 +61,12 @@ Markdown aceito: títulos com `{#id}`, listas, tabelas, blocos de código, aviso
 O workflow `.github/workflows/pages.yml` roda em todo push no ramo `hacked`, a cada versão publicada e à mão. Ele
 roda os testes do protocolo, gera este site na raiz, copia o gravador do WaveX original (`index.html`, `link.html`,
 GPL-3.0, sem mudanças) para `/ferramenta/`, baixa o `.bin`, o `studio.json` e o `boot.png` das versões para
-`/firmware/<tag>/` e copia os vídeos do ramo `site-media`.
+`/firmware/<tag>/` (e o pacote de voz, quando a versão tiver) e copia os vídeos do ramo `site-media`.
 
 **Versões.** Tags com prefixo `hx-` (hoje `hx-9.0.1`). O assistente procura em cada versão um `.bin` (o firmware),
-um `.json` (o Studio, **sem indicativo**) e um `.png` (a imagem de abertura). Nunca publique o pacote de voz
-(`hacked/voz-ptbr.bin`): a voz usada não permite redistribuição.
+um `.json` (o Studio, **sem indicativo**), um `.png` (a imagem de abertura) e, opcional, o pacote de voz em português
+(`voz-ptbr.bin`, GPL-3.0, gerado por `hacked/voz.py`), que o assistente oferece no passo 3 e o `firmware_index.py`
+marca como `"kind": "voz"`. Arquivos com `stock` no nome ou `.ufw` nunca entram.
 
 ## Vídeos: o ramo `site-media`
 

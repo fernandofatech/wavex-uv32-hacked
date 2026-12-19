@@ -28,7 +28,7 @@ No passo 3 do [assistente](../instalar-navegador.html#passo-personalizar), ou co
 
 ## E a voz em português?
 
-O firmware sabe falar, mas o pacote de voz não é distribuído (a voz usada não permite redistribuição). Ela vem desligada.
+Sim, opcional. O pacote de voz em português (`voz-ptbr.bin`, GPL-3.0) está na versão hx-9.0.1 e vai para o rádio no passo 3 do [assistente](../instalar-navegador.html#voz) ou com `python3 tools/wx.py --port PORTA voice voz-ptbr.bin`. A voz vem desligada: ligue em <kbd>OK</kbd> › Settings › Speak.
 
 ## Meus canais passam?
 
@@ -36,4 +36,4 @@ De um WaveX 8.5+ para a Hacked Edition, sim: canais, zonas, repetidoras e Studio
 
 ## Funciona no UV-5R, UV-5R Mini ou UV-K5?
 
-Não, só no UV-32. Para o UV-5R Mini existe a [UV-5R Mini Hacked Edition](https://fernandofatech.github.io/uv5r-mini-hacked/).
+Não, só no UV-32. Para o UV-5R Mini existe a [UV-5R Mini Hacked Edition](https://mini.moretes.com/).

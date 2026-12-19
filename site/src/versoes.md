@@ -2,6 +2,9 @@
 title: Versões
 description: Histórico do UV-32 Hacked Edition sobre o WaveX 9.0, com o que mudou em cada etapa e o que foi testado num rádio.
 nav: versoes
+banner: duo
+kicker: Histórico
+layout: timeline
 ---
 # Versões
 

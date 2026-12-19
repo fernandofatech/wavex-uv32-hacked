@@ -36,6 +36,10 @@ function libera() {
   $('b-gravar').disabled = !ok;
   $('b-backup').disabled = st.ocupado;
   $('b-personalizar').disabled = st.ocupado;
+  const voz = arquivoDaVersao('voz');
+  $('b-voz').disabled = st.ocupado || !voz;
+  $('a-voz').hidden = !voz;
+  if (voz) $('a-voz').href = `firmware/${encodeURIComponent(voz.v.tag)}/${encodeURIComponent(voz.f.name)}`;
 }
 
 /* ------------------------------------------------------------------ 1. backup */
@@ -199,6 +203,34 @@ $('b-personalizar').addEventListener('click', async () => {
     msg('m-personalizar', 'Pronto. Desligue e ligue o rádio para ver a abertura nova.', 'bom');
   } catch (e) {
     msg('m-personalizar', 'Não deu: ' + (e.message || e), 'ruim'); log('personalizar: ' + (e.message || e));
+  } finally {
+    if (wx) await wx.close();
+    st.ocupado = false; libera();
+  }
+});
+
+/* ------------------------------------------------------------------ 3b. voz em português (opcional) */
+const VOZ_BASE = 0x1B8000, VOZ_FIM = 0x1F0000;   // o mesmo do wx.py voice
+$('b-voz').addEventListener('click', async () => {
+  st.ocupado = true; libera();
+  let wx = null;
+  try {
+    const img = await baixaDaVersao('voz');
+    if (!img) throw new Error('esta versão não tem pacote de voz');
+    if (String.fromCharCode(...img.subarray(0, 4)) !== 'UVV1' || VOZ_BASE + img.length > VOZ_FIM) throw new Error('o arquivo não é um pacote de voz para este rádio');
+    const palavras = new DataView(img.buffer, img.byteOffset).getUint32(4, true);
+    log(`voz: ${palavras} palavras, ${img.length} bytes`);
+    const p = await porta();
+    msg('m-voz', 'Falando com o rádio...');
+    wx = await new WaveX(p, log).open();
+    msg('m-voz', 'Gravando a voz...');
+    await wx.writeBlock(VOZ_BASE, img, (a, n) => prog('p-voz', a, n));
+    const volta = await wx.read(VOZ_BASE, img.length);
+    if (volta.some((b, i) => b !== img[i])) throw new Error('a voz lida de volta é diferente da gravada');
+    log('voz conferida');
+    msg('m-voz', 'Pronto. Ligue a voz em OK › Settings › Speak.', 'bom');
+  } catch (e) {
+    msg('m-voz', 'Não deu: ' + (e.message || e), 'ruim'); log('voz: ' + (e.message || e));
   } finally {
     if (wx) await wx.close();
     st.ocupado = false; libera();

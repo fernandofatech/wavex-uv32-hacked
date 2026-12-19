@@ -3,6 +3,8 @@ title: Instalar pelo navegador (beta)
 description: Assistente passo a passo para fazer backup, gravar a Hacked Edition e personalizar o UV-32 pelo Chrome ou Edge, com o cabo. Nada sai do seu computador.
 nav: instalar
 head: <script type="module" src="js/instalar-uv32.js"></script>
+banner: uv32
+kicker: Assistente pelo navegador
 ---
 # Instalar pelo navegador <span class="selo beta">beta</span>
 
@@ -15,6 +17,15 @@ Um assistente em quatro passos, tudo no seu navegador: os arquivos baixados e o 
 > Só para o **Baofeng UV-32**. Esta página é **beta**: o protocolo foi conferido byte a byte contra a ferramenta `tools/wx.py`, mas esta página ainda não foi usada num rádio de verdade. A lista do que falta testar está no fim. O rádio só transmite em 144-148 e 430-440 MHz, e transmitir exige licença de radioamador.
 
 <p id="sem-serial" class="msg ruim" hidden>Este navegador não tem Web Serial. Use o Chrome ou o Edge num computador (não funciona no celular nem no Firefox ou Safari).</p>
+
+<div id="suporte" class="suporte" hidden></div>
+
+<ul class="precisa" aria-label="Você vai precisar de">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="14" rx="2"/><path d="M9 8V2M9 13h6M9 17h6"/></svg><span>Um <strong>UV-32</strong> (só esse modelo)</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg><span><strong>Cabo de dois pinos</strong> com CH340</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><strong>Chrome ou Edge</strong> num computador</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Uns minutos, CHIRP fechado</span></li>
+</ul>
 
 <ol class="passos">
 <li class="passo" id="passo-backup" data-estado="aberto">
@@ -69,6 +80,12 @@ Um assistente em quatro passos, tudo no seu navegador: os arquivos baixados e o 
 <p><button class="botao principal" id="b-personalizar" type="button">Mandar para o rádio</button></p>
 <progress id="p-personalizar" max="1" value="0" hidden></progress>
 <p id="m-personalizar" class="msg" aria-live="polite"></p>
+<h3 id="voz">Voz em português (opcional)</h3>
+<p>O rádio fala o canal, a frequência e os avisos em português com o pacote de voz da versão (<code>voz-ptbr.bin</code>, GPL-3.0, uns minutos pelo cabo). Rádio ligado na tela inicial, cabo encaixado. A voz vem desligada: depois de mandar, ligue em <kbd>OK</kbd> › Settings › Speak.</p>
+<p><button class="botao" id="b-voz" type="button">Mandar a voz para o rádio</button> <a id="a-voz" class="pequeno" href="instalar.html#downloads" download hidden>Baixar o pacote de voz</a></p>
+<progress id="p-voz" max="1" value="0" hidden></progress>
+<p id="m-voz" class="msg" aria-live="polite"></p>
+<p class="pequeno">Pelo terminal: <code>python3 tools/wx.py --port PORTA voice voz-ptbr.bin</code></p>
 </li>
 
 <li class="passo" id="passo-voltar" data-estado="aberto">

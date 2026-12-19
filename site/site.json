@@ -3,13 +3,13 @@
   "short": "UV-32 HX",
   "home_label": "Página inicial do UV-32 Hacked Edition",
   "description": "WaveX em português para o Baofeng UV-32, com transmissão só nas faixas de radioamador do Brasil (144-148 e 430-440 MHz). Manual, instalação pelo navegador, versões e vídeos.",
-  "url": "https://fernandofatech.github.io/wavex-uv32-hacked/",
+  "url": "https://uv32.moretes.com/",
   "repo": "fernandofatech/wavex-uv32-hacked",
   "accent": "#2dd4bf",
-  "theme_color": "#0b0e13",
+  "theme_color": "#07090d",
   "year": "2026",
   "credit": "Hacked Edition por Fernando Moretes, PU2TQF, sobre o <a href=\"https://github.com/uv32-wavex/wavex-uv32\" rel=\"noopener\" target=\"_blank\">WaveX</a> (GPL-3.0). Sem relação com a Baofeng.",
-  "footer_note": "Visual do site no mesmo sistema do UV-5R Mini Hacked Edition, inspirado no Ferrite (ferritefw.dev). Use por sua conta e risco: no UV-32 não existe volta ao firmware de fábrica.",
+  "footer_note": "Site no mesmo sistema do UV-5R Mini Hacked Edition; a organização foi inspirada no Ferrite (ferritefw.dev), sem usar nada dele. Use por sua conta e risco: no UV-32 não existe volta ao firmware de fábrica.",
   "nav": [
     {
       "key": "inicio",
@@ -45,7 +45,7 @@
   "projects": [
     {
       "name": "UV-5R Mini Hacked Edition",
-      "url": "https://fernandofatech.github.io/uv5r-mini-hacked/"
+      "url": "https://mini.moretes.com/"
     },
     {
       "name": "ESP32 MMDVM Hotspot CE",
@@ -81,5 +81,19 @@
       "name": "LinkedIn",
       "url": "https://www.linkedin.com/in/fernando-francisco-azevedo/"
     }
-  ]
+  ],
+  "base": "/",
+  "accent2": "#38bdf8",
+  "accent_light": "#0f766e",
+  "media_dir": "uv32",
+  "author": "Fernando Moretes",
+  "hub": {
+    "name": "Todos os firmwares",
+    "url": "https://firmware.moretes.com"
+  },
+  "banner_alt": {
+    "mini": "Rádio portátil em 3D, de perto, com a tela da Hacked Edition acesa.",
+    "uv32": "Rádio portátil em 3D com a tela da Hacked Edition acesa.",
+    "duo": "Os dois rádios da Hacked Edition lado a lado, em 3D."
+  }
 }

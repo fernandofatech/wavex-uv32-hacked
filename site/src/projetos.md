@@ -2,6 +2,8 @@
 title: Outros projetos
 description: Outros projetos públicos de Fernando Moretes, PU2TQF: firmwares de rádio, hotspot digital, radioescuta e sites da estação.
 nav: projetos
+banner: duo
+kicker: Do mesmo autor
 ---
 # Outros projetos
 
@@ -10,8 +12,8 @@ Projetos públicos do mesmo autor, Fernando Moretes, PU2TQF.
 ## Firmwares de rádio
 
 <div class="grade">
-<a class="cartao" href="https://fernandofatech.github.io/uv5r-mini-hacked/"><h3>UV-5R Mini Hacked Edition</h3><p>Firmware em português para o Baofeng UV-5R Mini, transmissão só nas faixas de radioamador do Brasil.</p></a>
-<a class="cartao" href="https://fernandofatech.github.io/wavex-uv32-hacked/"><h3>UV-32 Hacked Edition</h3><p>Edição em português do WaveX para o Baofeng UV-32, com plano de faixas brasileiro.</p></a>
+<a class="cartao" href="https://mini.moretes.com/"><h3>UV-5R Mini Hacked Edition</h3><p>Firmware em português para o Baofeng UV-5R Mini, transmissão só nas faixas de radioamador do Brasil.</p></a>
+<a class="cartao" href="https://uv32.moretes.com/"><h3>UV-32 Hacked Edition</h3><p>Edição em português do WaveX para o Baofeng UV-32, com plano de faixas brasileiro.</p></a>
 <a class="cartao" href="https://qrv-radio.moretes.com/"><h3>QRV Radio</h3><p>Builds do RadioFoundry para o DM-1701, com e sem GPS.</p></a>
 </div>
 
