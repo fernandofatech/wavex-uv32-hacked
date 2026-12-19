@@ -4,7 +4,7 @@
 
 - **Relatos de rádio de verdade valem ouro.** Use o formulário de problema e diga modelo, firmware de fábrica,
   versão da Hacked Edition (em OK › Settings, no rodapé da tela (bottom of the Settings screen)), passos e uma foto da tela.
-- **Dúvidas:** leia antes as [perguntas frequentes](https://fernandofatech.github.io/wavex-uv32-hacked/manual/faq.html) e o [manual](https://fernandofatech.github.io/wavex-uv32-hacked/manual/index.html).
+- **Dúvidas:** leia antes as [perguntas frequentes](https://uv32.moretes.com/manual/faq.html) e o [manual](https://uv32.moretes.com/manual/index.html).
 - **Pull requests:** pequenos e com um assunto só. Diga como testou (no rádio, no emulador ou nos testes de PC) e
   rode os testes do repositório antes. O CI compila o firmware e roda os testes em todo push e pull request.
 - **Fora do escopo:** transmitir fora das faixas de radioamador do Brasil (144 a 148 e 430 a 440 MHz) ou desligar a

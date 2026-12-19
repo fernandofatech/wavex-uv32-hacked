@@ -7,9 +7,9 @@ body:
     attributes:
       value: |
         Quase toda dúvida já tem resposta no site:
-        - Perguntas frequentes / FAQ: https://fernandofatech.github.io/wavex-uv32-hacked/manual/faq.html
-        - Manual: https://fernandofatech.github.io/wavex-uv32-hacked/manual/index.html
-        - Instalação / Install / Instalación: https://fernandofatech.github.io/wavex-uv32-hacked/instalar.html
+        - Perguntas frequentes / FAQ: https://uv32.moretes.com/manual/faq.html
+        - Manual: https://uv32.moretes.com/manual/index.html
+        - Instalação / Install / Instalación: https://uv32.moretes.com/instalar.html
 
         Não achou? Pergunte abaixo, em português, inglês ou espanhol.
   - type: textarea

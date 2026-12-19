@@ -9,7 +9,7 @@ body:
         Obrigado por relatar. Escreva em português, inglês ou espanhol.
         Thanks for the report: English is fine. Gracias: puede escribir en español.
 
-        Antes de abrir, veja as perguntas frequentes: https://fernandofatech.github.io/wavex-uv32-hacked/manual/faq.html
+        Antes de abrir, veja as perguntas frequentes: https://uv32.moretes.com/manual/faq.html
         Pedidos para transmitir fora das faixas de radioamador não são aceitos (veja SECURITY.md).
   - type: dropdown
     id: modelo
