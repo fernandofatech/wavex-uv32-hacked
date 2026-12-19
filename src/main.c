@@ -524,9 +524,65 @@ static uint32_t mix(uint32_t f, uint32_t b, uint32_t a)
     return ((f * a + b * (3u - a)) * 171u) >> 9;
 }
 
+#if WX_HACKED
+/* HX 9.1: the words on the screen in Portuguese, English or Spanish. English is the program's own text; the
+   other two come from a pack in the memory chip at LG_BASE (tools/hxlang.py, written by tools/wx.py lang):
+   "WXLG", count (u16), version, languages, size (u32), 4 spare; count records of 8 bytes sorted by key: the
+   32-bit FNV-1a of the English text, then the Portuguese and the Spanish text's place (u16, from LG_BASE; 0 =
+   as in English). A translation is never longer than its English text and comes padded with spaces to the same
+   length, so every screen keeps its layout. Only text in the program is looked up (names, messages and lines
+   typed or sent are never touched); without a pack the radio speaks English. */
+#define LG_BASE 0x1F9000u
+static uint32_t lg_n, lg_own, lg_idle;              /* strings in the pack; the chip was woken here (put to sleep later) */
+static uint8_t lang;                                /* 0 Portuguese, 1 English, 2 Spanish (Settings > Language) */
+static char lg_b[33];
+static uint32_t xf_ok;
+static uint32_t xf_wake(void);
+static void xf_read(uint32_t addr, uint8_t *to, uint32_t n);
+static const char *tr(const char *s)
+{
+    uint32_t h = 2166136261u, lo = 0, hi = lg_n, n = 0;
+    uint8_t e[8];
+    if (lang == 1u || !hi || (uint32_t)s - 0x08001000u >= 0x1E000u || (xf_ok && !(R32(GPIOA + ODR) & (1u << 8))))
+        return s;                                  /* English, no pack, not the program's text, or the chip is busy */
+    for (; s[n]; n++)
+        h = (h ^ (uint8_t)s[n]) * 16777619u;
+    if (n > 32u)
+        return s;
+    if (!xf_ok)
+        lg_own = xf_wake();
+    lg_idle = 0;
+    while (lo < hi) {
+        uint32_t mid = (lo + hi) >> 1, v;
+        xf_read(LG_BASE + 16u + mid * 8u, e, 8);
+        v = e[0] | (uint32_t)e[1] << 8 | (uint32_t)e[2] << 16 | (uint32_t)e[3] << 24;
+        if (v == h) {
+            v = lang ? e[6] | (uint32_t)e[7] << 8 : e[4] | (uint32_t)e[5] << 8;
+            if (!v || v >= 0x7000u)
+                break;
+            xf_read(LG_BASE + v, (uint8_t *)lg_b, n);
+            for (v = 0; v < n && lg_b[v] >= ' ' && lg_b[v] <= 'z'; v++)
+                ;
+            for (; v < n; v++)                     /* to the English length: the layout stays */
+                lg_b[v] = ' ';
+            lg_b[n] = 0;
+            return lg_b;
+        }
+        if (v < h)
+            lo = mid + 1u;
+        else
+            hi = mid;
+    }
+    return s;
+}
+#else
+#define tr(s) (s)
+#endif
+
 static void text(const Font *f, uint32_t x, uint32_t y, const char *s, uint32_t fg, uint32_t bg)
 {
     uint32_t sh[4];
+    s = tr(s);
     fg = cx(fg);
     bg = cx(bg);
     for (uint32_t a = 0; a < 4; a++)
@@ -575,6 +631,7 @@ static void ln_clear(uint32_t n)
 
 static void ln_str(uint32_t at, const char *s)
 {
+    s = tr(s);
     while (*s && at < sizeof ln - 1)
         ln[at++] = *s++;
 }
@@ -860,7 +917,7 @@ static inline const WxCfg *wxcfg(void)
 #error "WX_HACKED needs WX_PAGER=1"
 #endif
 #if WX_HACKED
-#define FW_TAG " HX"                               /* Hacked Edition (credit: PU2TQF) */
+#define FW_TAG " HX2"                              /* Hacked Edition hx2, release hx-9.1.0 (credit: PU2TQF) */
 #else
 #define FW_TAG ""                                  /* test build letter ("" for a release) */
 #endif
@@ -1096,6 +1153,7 @@ static uint8_t cal_mic, cal_dcs, cal_ok;           /* 9.0: this radio's own fact
                                                       cal_ok: its power table at 0xF000 looks like one */
 static uint8_t beep_m, dcs_inv;                    /* 9.0: Settings > Beep (bit 0 keys, bit 1 talk permit); Settings > DCS TX: 1 = inverted */
 #define BEEP_WORD 238u
+#define LANG_WORD 241u                             /* HX 9.1: 0 (or blank) Portuguese, 1 English, 2 Spanish */
 #define SQT_WORD 240u                              /* 9.0: 1 = this radio has had its start on the Factory squelch */
 #define DCSI_WORD 239u
 #define MIC_GAIN  0x1Cu                           /* register 0x7D, low six bits: a UV-32's own calibration value
@@ -2689,12 +2747,43 @@ static uint32_t fm_level(void)                    /* 8.2: FM radio bars from the
     }
     return lv;
 }
+#if WX_HACKED
+static uint32_t ck_t;
+#endif
 static void draw_meter(uint32_t force)
 {
     uint32_t level;
     if (in_menu)
         return;
     level = mode == M_FM && !fmw_open ? fm_level() : s_level();
+#if WX_HACKED
+    {   /* HX 9.1: 20 segments as on the Mini (S9 at the 12th), falling one segment a look so it reads steady, the
+           highest of the last 2 s marked in yellow; on the air the bar is the time left of the 3 minutes, in red */
+        static uint32_t shown, pk, pk_t;
+        uint32_t r, n = level > 9u ? 12u + (level - 9u) * 2u : udiv(level * 4u, 3, &r), key;
+        if (txing)
+            n = udiv((TX_LIMIT - (tx_scans < TX_LIMIT ? tx_scans : TX_LIMIT)) * 20u + TX_LIMIT - 1u, TX_LIMIT, &r);
+        else if (n + 1u < shown)
+            n = shown - 1u;
+        shown = n;
+        if (n >= pk || ck_t - pk_t > 2000u) {
+            pk = n;
+            pk_t = ck_t;
+        }
+        key = n | (txing ? 0x100u : pk << 9);
+        if (key == meter_level && !force)
+            return;
+        meter_level = key;
+        for (uint32_t i = 0; i < 20u; i++) {
+            uint32_t c = i < n ? (txing || i >= 16u ? C_RED : i < 12u ? C_GREEN : C_ORNG) : C_SEG, x = 18u + i * 10u;
+            lcd_rect(x, Y_METER, 8, 14, c);
+            if (!txing && i >= n && i + 1u == pk)
+                lcd_rect(x, Y_METER, 8, 4, C_YEL);
+        }
+        draw_bars(level);
+        return;
+    }
+#endif
     if (level != meter_level || force) {
         meter_level = level;
         for (uint32_t i = 0; i < 12; i++)
@@ -3713,7 +3802,11 @@ static void tool_key(uint32_t k, uint32_t back, uint32_t ok, uint32_t up, uint32
 }
 
 /* ---- menu ------------------------------------------------------------------------------------ */
-enum { MI_BT, MI_MODE, MI_OFFS, MI_SQL, MI_STEP, MI_DEMOD, MI_FMW, MI_MON, MI_SIZE, MI_COLOR, MI_BATT, MI_GPS, MI_TZ, MI_SAVER, MI_CLOSE, MI_CTCSS, MI_DCS, MI_BL, MI_SPEAK, MI_SCAN, MI_SKIPS, MI_WX, MI_SQT, MI_ROGER, MI_MDC, MI_CID, MI_BURST, MI_BUSY, MI_TAIL, MI_VOX, MI_WIDE, MI_AUDIO, MI_TXOFF, MI_CHIP, MI_MIC, MI_SOUND, MI_KNOB, MI_BEEP, MI_DCSI, MI_BRI, MI_BOOT, MI_COUNT, MI_BACKUP, MI_VOICE };
+enum { MI_BT, MI_MODE, MI_OFFS, MI_SQL, MI_STEP, MI_DEMOD, MI_FMW, MI_MON, MI_SIZE, MI_COLOR, MI_BATT, MI_GPS, MI_TZ, MI_SAVER, MI_CLOSE, MI_CTCSS, MI_DCS, MI_BL, MI_SPEAK, MI_SCAN, MI_SKIPS, MI_WX, MI_SQT, MI_ROGER, MI_MDC, MI_CID, MI_BURST, MI_BUSY, MI_TAIL, MI_VOX, MI_WIDE, MI_AUDIO, MI_TXOFF, MI_CHIP, MI_MIC, MI_SOUND, MI_KNOB, MI_BEEP, MI_DCSI, MI_BRI,
+#if WX_HACKED
+       MI_LANG,                                    /* HX 9.1: Language, before Start-up */
+#endif
+       MI_BOOT, MI_COUNT, MI_BACKUP, MI_VOICE };
 #define MI_N ((stu_fl & 0x7Fu) ? (uint32_t)MI_COUNT : (uint32_t)MI_BOOT)   /* 8.5e: Start-up shows only while there is a Studio screen to remove */
 #define MENU_ROWS 5u
 #define MENU_Y 56u
@@ -3726,7 +3819,9 @@ static uint32_t bt_sub, bt_si;                     /* the Bluetooth page of Sett
 static void row_val(uint32_t left, uint32_t right, uint32_t y, const char *v, uint32_t fg, uint32_t bg)
 {
     char t[20];
-    uint32_t n = slen(v), m;
+    uint32_t n, m;
+    v = tr(v);                                     /* HX 9.1: translated before it may be cut into t[] */
+    n = slen(v);
     if (right >= left + n * 11u) {
         text(&F_MED, right - n * 11u, y, v, fg, bg);
         return;
@@ -3783,10 +3878,22 @@ static void menu_paint(uint32_t g, uint32_t ic, uint32_t my, uint32_t lx1, uint3
 
 static void menu_row(uint32_t i)
 {
-    static const char *const label[MI_COUNT] = { "Bluetooth", "Mode", "Offset", "Squelch", "Step", "Modulation", "FM watch", "Monitor", "Size", "Colour", "TX power", "GPS", "Zone", "Saver", "Prio", "CTCSS", "DCS", "Light", "Speak", "Scan", "Skips", "WX alert", "Sq", "Roger", "MDC ID", "Caller ID", "1750 Hz", "Busy lock", "Tail cut", "VOX", "Wide RX", "Audio", "TX", "Chip", "Mic", "Sound", "Top knob", "Beep", "DCS TX", "Brightness", "Start-up" };
+    static const char *const label[MI_COUNT] = { "Bluetooth", "Mode", "Offset", "Squelch", "Step", "Modulation", "FM watch", "Monitor", "Size", "Colour", "TX power", "GPS", "Zone", "Saver", "Prio", "CTCSS", "DCS", "Light", "Speak", "Scan", "Skips", "WX alert", "Sq", "Roger", "MDC ID", "Caller ID", "1750 Hz", "Busy lock", "Tail cut", "VOX", "Wide RX", "Audio", "TX", "Chip", "Mic", "Sound", "Top knob", "Beep", "DCS TX", "Brightness",
+#if WX_HACKED
+        "Language",
+#endif
+        "Start-up" };
     static const char *const color[] = { "Cyan", "Green", "Yellow", "White", "Blue", "Studio", "AU Light" };
-    static const uint16_t ico[MI_COUNT] = { C_BLUE, C_BLUE, C_ORNG, C_BLUE, C_GREEN, C_RED, C_BLUE, C_DIM, C_PURP, C_ORNG, C_ORNG, C_BLUE, C_GREEN, C_GREEN, C_RED, C_PURP, C_PURP, C_PURP, C_GREEN, C_GREEN, C_DIM, C_RED, C_BLUE, C_GREEN, C_ORNG, C_ORNG, C_BLUE, C_RED, C_PURP, C_GREEN, C_CYAN, C_RED, [MI_CHIP] = C_CYAN, [MI_MIC] = C_ORNG, [MI_SOUND] = C_GREEN, [MI_KNOB] = C_BLUE, [MI_BEEP] = C_GREEN, [MI_DCSI] = C_PURP, [MI_BRI] = C_YEL, [MI_BOOT] = C_PURP };
-    static const uint8_t glyph[MI_COUNT] = { 0, 0, 5, 1, 5, 6, 6, 3, 12, 16, 0, 7, 2, 17, 11, 10, 10, 17, 13, 5, 11, 6, 1, 13, 0, 0, 13, 11, 10, 13, 6, 0, [MI_CHIP] = 6, [MI_MIC] = 13, [MI_SOUND] = 13, [MI_KNOB] = 5, [MI_BEEP] = 13, [MI_DCSI] = 10, [MI_BRI] = 17, [MI_BOOT] = 16 };
+    static const uint16_t ico[MI_COUNT] = { C_BLUE, C_BLUE, C_ORNG, C_BLUE, C_GREEN, C_RED, C_BLUE, C_DIM, C_PURP, C_ORNG, C_ORNG, C_BLUE, C_GREEN, C_GREEN, C_RED, C_PURP, C_PURP, C_PURP, C_GREEN, C_GREEN, C_DIM, C_RED, C_BLUE, C_GREEN, C_ORNG, C_ORNG, C_BLUE, C_RED, C_PURP, C_GREEN, C_CYAN, C_RED, [MI_CHIP] = C_CYAN, [MI_MIC] = C_ORNG, [MI_SOUND] = C_GREEN, [MI_KNOB] = C_BLUE, [MI_BEEP] = C_GREEN, [MI_DCSI] = C_PURP, [MI_BRI] = C_YEL,
+#if WX_HACKED
+        [MI_LANG] = C_CYAN,
+#endif
+        [MI_BOOT] = C_PURP };
+    static const uint8_t glyph[MI_COUNT] = { 0, 0, 5, 1, 5, 6, 6, 3, 12, 16, 0, 7, 2, 17, 11, 10, 10, 17, 13, 5, 11, 6, 1, 13, 0, 0, 13, 11, 10, 13, 6, 0, [MI_CHIP] = 6, [MI_MIC] = 13, [MI_SOUND] = 13, [MI_KNOB] = 5, [MI_BEEP] = 13, [MI_DCSI] = 10, [MI_BRI] = 17,
+#if WX_HACKED
+        [MI_LANG] = 13,
+#endif
+        [MI_BOOT] = 16 };
     uint32_t sel = i == menu_i, bg = sel ? C_SELR : C_TILE, n = 0;
     const char *v = "";
     char num[10] = { 0 };
@@ -3876,6 +3983,9 @@ static void menu_row(uint32_t i)
                      if (t) num[k++] = (char)('0' + t);
                      num[k++] = (char)('0' + r); num[k++] = '%'; num[k] = 0; v = num; break; }
     case MI_BOOT:  v = boot_ask ? "Press again" : (stu_fl & 0x7Fu) ? "Studio" : "WaveX"; break;
+#if WX_HACKED
+    case MI_LANG:  { static const char ln3[3][6] = { "PT-BR", "EN", "ES" }; v = ln3[lang]; break; }
+#endif
     case MI_SOUND: v = snd_wx ? "Classic" : "Clear"; break;
     case MI_MIC:   num[0] = (char)('0' + mic_level()); num[1] = 0; v = MIC_AUTO ? "Auto" : num; break;
     case MI_AUDIO: { static const char *const an[3] = { "Normal", "Low", "High" }; v = an[aud_lv < 3u ? aud_lv : 0]; break; }
@@ -4259,13 +4369,20 @@ static void menu_change(uint32_t more)
             theme = 0;
             pal_load();
         }
-        menu_i = MI_BRI;                           /* the row goes away: the list without it */
+        menu_i = MI_BOOT - 1u;                     /* the row goes away: the list without it */
         if (menu_top + MENU_ROWS > MI_N) menu_top = MI_N > MENU_ROWS ? MI_N - MENU_ROWS : 0;
         menu_draw();
         return;
     case MI_BRI:                                   /* 8.5e: its own page (knob, Up/Down, P1/P2) */
         bri_open();
         return;
+#if WX_HACKED
+    case MI_LANG:                                  /* HX 9.1: Portuguese, English, Spanish; every word on the list changes */
+        lang = (uint8_t)(more ? (lang < 2u ? lang + 1u : 0u) : (lang ? lang - 1u : 2u));
+        of_put(LANG_WORD, lang);
+        menu_draw();
+        return;
+#endif
     case MI_SOUND:                                 /* 8.5a: WaveX or the DM-32's audio words (FD6818B radios) */
         snd_pref = snd_wx ? 2u : 1u;               /* 8.5b: both chips */
         of_put(SND_WORD, snd_pref);
@@ -10902,8 +11019,15 @@ static void hw_release(void)
 /* ---- TOOLS (8.1) ---------------------------------------------------------------------------------- */
 static uint32_t xf_wake(void)                       /* 1 if this call woke the memory chip (and so must put it back) */
 {
-    if (xf_ok)
+    if (xf_ok) {
+#if WX_HACKED
+        uint32_t o = lg_own;                       /* HX: woken for the language pack: the caller puts it back */
+        lg_own = 0;
+        return o;
+#else
         return 0;
+#endif
+    }
     hw_save[0] = R32(GPIOA + 0x00); hw_save[1] = R32(GPIOA + 0x0C); hw_save[2] = R32(GPIOA + 0x14);
     hw_save[3] = R32(GPIOA + 0x08); hw_save[4] = R32(GPIOA + 0x20);
     xf_dead = 0;
@@ -11941,7 +12065,18 @@ static void on_key(uint32_t k)
             mdc_new = ((mdc_id() << 4) | digit_of[k]) & 0xFFFFu;
             mdc_dirty = 1;
             menu_row(menu_i);
-        } else if (k == K_OK || k == K_P2)
+        }
+#if WX_HACKED
+        else if (k < 20u && digit_of[k] != 0xFFu) {  /* HX 9.1: a digit is a page of five rows: 1 = rows 1-5 ... 9 = 41-45 */
+            uint32_t r = (digit_of[k] ? digit_of[k] - 1u : 9u) * MENU_ROWS;
+            if (r < MI_N) {
+                menu_i = r;
+                menu_top = r + MENU_ROWS > MI_N ? MI_N - MENU_ROWS : r;
+                menu_draw();
+            }
+        }
+#endif
+        else if (k == K_OK || k == K_P2)
             menu_change(1);
         else if (k == K_P1)
             menu_change(0);
@@ -12467,10 +12602,61 @@ static void rd_step(void)
         lcd_rect(x, SG_Y + SG_H - h, 2, h, v & 0x40u ? C_RED : v & 0x20u ? C_GREEN : C_SEG);
     }
 }
+static void tac_draw(uint32_t all);
+static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: on the air, or why not, in words */
+{
+    uint32_t r, f = tx_freq(), t = udiv(tx_scans * 2u, 125, &r);
+    const char *why = busy_lock && is_open && !mon ? "Channel busy" : wx_ptt ? "Alert ended" : tx_spent ? "3 min limit"
+                      : mode == M_FM ? "FM radio mode" : mode == M_CH && (CH(ch).flags & CH_NOTX) ? "Listen-only chan."
+                      : "Outside the bands";
+    if (!txing && !ptt)
+        return 0;
+    ln_clear(21);
+    ln_str(0, txing ? "ON AIR" : "CAN'T TRANSMIT");
+    if (txing) {
+        ln_num(13, udiv(t, 60, &r), 1, ' ');
+        ln[14] = ':';
+        ln_num(15, r, 2, '0');
+    }
+    tac_row(0, C_RED);
+    ln_clear(21);
+    ln_str(0, "TX");
+    ln_num(3, udiv(f, 100000, &r), 3, ' ');
+    ln[6] = '.';
+    ln_num(7, udiv(r, 10, &r), 4, '0');
+    ln_str(12, "MHz");
+    tac_row(1, C_TEXT);
+    ln_clear(21);
+    if (txing) {
+        ln_str(0, "Power");
+        ln_str(6, tx_lvl == 0 ? "low" : tx_lvl == 1 ? "mid" : "high");
+        if (cur_tone()) {
+            ln_str(11, "T");
+            ln_num(12, udiv(tone_regs[cur_tone() - 1u][0], 10, &r), 3, ' ');
+            ln[15] = '.';
+            ln[16] = (char)('0' + r);
+        }
+    } else
+        ln_str(0, why);
+    tac_row(2, txing ? C_TEXT : C_ORNG);
+    ln_clear(21);
+    ln_str(0, txing ? "Limit 3:00 a press" : "TX only on:");
+    tac_row(3, C_DIM);
+    ln_clear(21);
+    if (!txing)
+        ln_str(0, "144-148 430-440MHz");
+    tac_row(4, C_DIM);
+    ln_clear(21);
+    ln_str(0, "Let go of PTT");
+    tac_row(5, C_DIM);
+    return 1;
+}
 static void tac_draw(uint32_t all)
 {
     uint32_t r, f = mode == M_CH ? CH(ch).f : freq, now;
     if (in_menu || nb_left)
+        return;
+    if (!all && tac_tx())
         return;
     if (all) {
         char g[16];
@@ -12580,7 +12766,7 @@ static void tac_draw(uint32_t all)
         tac_row(5, C_RED);
         return;
     }
-    ln_str(0, scanning ? "Scanning" : txing ? "On air" : is_open ? "Signal" : "Ready");
+    ln_str(0, scanning ? "Scan  Back: skip" : is_open ? "Signal" : "OK Apps  # Scan");   /* HX 9.1: idle, the keys to use */
     if (is_open && !txing) {                       /* signal strength, and the sub-tone the station sends */
         uint32_t s = s_level();
         ln[9] = 'S';
@@ -12598,7 +12784,9 @@ static void tac_draw(uint32_t all)
             ln[15] = (char)('0' + (ad_code & 7u));
         }
     }
-    tac_row(5, txing ? C_RED : is_open ? C_YEL : scanning ? C_GREEN : C_DIM);
+    tac_row(5, is_open ? C_YEL : scanning ? C_GREEN : C_DIM);
+    if (all)
+        tac_tx();
 }
 #endif
 
@@ -12795,6 +12983,21 @@ void main_c(void)
         freq = CH(ch).f;
         ch_mp = CH(ch).mp;                          /* apply the memory's modulation and power before the first tune */
     }
+#if WX_HACKED
+    {                                              /* HX 9.1: the language (Settings > Language) and its pack */
+        volatile const uint16_t *pg = (volatile const uint16_t *)OF_PAGE;
+        uint8_t h[8];
+        uint32_t woke = xf_wake();
+        lang = pg[511] == OF_MAGIC && pg[LANG_WORD] <= 2u ? (uint8_t)pg[LANG_WORD] : 0u;
+        xf_read(LG_BASE, h, 8);
+        if (h[0] == 'W' && h[1] == 'X' && h[2] == 'L' && h[3] == 'G' && h[6] == 1u)
+            lg_n = h[4] | (uint32_t)h[5] << 8;
+        if (lg_n > 3000u)
+            lg_n = 0;
+        if (woke)
+            hw_release();
+    }
+#endif
     pal_load();
     lcd_clear();
     boot_show();                                  /* stays up until the home screen is drawn */
@@ -12912,6 +13115,10 @@ void main_c(void)
             cl_do();
         }
         vx_poll();
+        if (lg_own && ++lg_idle > 25u) {           /* HX: the language pack's chip back to sleep, 50 ms after its last word */
+            lg_own = 0;
+            hw_release();
+        }
         if (in_menu == SCR_HOME && !nb_left && !pager_active) {
             if (!(tick & 255u))
                 rd_step();
@@ -13034,6 +13241,13 @@ void main_c(void)
                 }
                 draw_name();
                 draw_rx();
+#if WX_HACKED
+                for (uint32_t i = 0; i < 6u; i++)  /* HX 9.1: the panel shows the air (or why not) at once */
+                    tac_sum[i] = 0;
+                if (in_menu == SCR_HOME)
+                    tac_draw(0);
+                draw_meter(1);
+#endif
             }
             if (vox_hold)
                 vox_hold--;
@@ -13075,8 +13289,12 @@ void main_c(void)
                 }
             } else
                 vox_hit = 0;
-            if (txing && (tx_scans & 63u) == 0)        /* the time left, about once a second */
+            if (txing && (tx_scans & 63u) == 0) {      /* the time left, about once a second */
                 draw_name();
+#if WX_HACKED
+                draw_meter(0);
+#endif
+            }
             if (txing && ++tx_scans >= TX_LIMIT) {
                 tx_stop();
                 tx_spent = 1;
