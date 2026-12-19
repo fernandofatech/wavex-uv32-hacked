@@ -12,6 +12,8 @@ Hacked Edition tool (by PU2TQF). Same protocol as the WaveX web pages (docs/HARD
   python3 tools/wx.py --port P studio hacked/studio.json [--call YOURCALL]
   python3 tools/wx.py --port P picture boot.png
   python3 tools/wx.py --port P theme 5
+  python3 tools/wx.py --port P voice hacked/voz-ptbr.bin       (Hacked Edition voice, 0x1B8000)
+  python3 tools/wx.py --port P lang idiomas-hx.lng             (Hacked Edition hx2 languages, 0x1F9000)
 
 Needs pyserial (and Pillow for picture).
 """
@@ -726,6 +728,19 @@ def cmd_voice(a):
     lk.finish()
 
 
+def cmd_lang(a):
+    """Hacked Edition hx2: the Portuguese and Spanish words of the screen (tools/hxlang.py pack) at 0x1F9000"""
+    img = open(a.bin, 'rb').read()
+    if img[:4] != b'WXLG' or img[6] != 1 or len(img) > 0x7000:
+        raise SystemExit('not a language pack for 0x1F9000 (tools/hxlang.py pack makes one)')
+    say(f'languages: {struct.unpack_from("<H", img, 4)[0]} texts, {len(img)} bytes')
+    lk = Link(a.port)
+    lk.write_block(0x1F9000, img)
+    back = lk.read(0x1F9000, len(img))
+    say('language pack read back identical' if back == img else 'LANGUAGE PACK READ BACK DIFFERS')
+    lk.finish()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--port', default='/dev/cu.usbserial-120')
@@ -774,6 +789,9 @@ def main():
     s = sub.add_parser('voice', help='Hacked Edition voice pack (hacked/voz.py) at 0x1B8000')
     s.add_argument('bin')
     s.set_defaults(fn=cmd_voice)
+    s = sub.add_parser('lang', help='Hacked Edition language pack (tools/hxlang.py pack) at 0x1F9000')
+    s.add_argument('bin')
+    s.set_defaults(fn=cmd_lang)
     a = ap.parse_args()
     a.fn(a)
 
