@@ -1,0 +1,136 @@
+[
+ {
+  "file": "01-visao-geral.mp4",
+  "poster": "01-visao-geral.jpg",
+  "subtitles": "01-visao-geral.vtt",
+  "title": "Visão geral",
+  "description": "O que é o UV-32 Hacked Edition: o WaveX 9.0 com o plano de faixas do Brasil, voz em português, visual limpo e transmissão só nas faixas de radioamador.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Abertura"
+   },
+   {
+    "t": 33.1,
+    "title": "O que tem na tela"
+   },
+   {
+    "t": 60.8,
+    "title": "A trava de TX"
+   },
+   {
+    "t": 101.4,
+    "title": "A série"
+   }
+  ],
+  "duration": 120.0
+ },
+ {
+  "file": "02-instalacao.mp4",
+  "poster": "02-instalacao.jpg",
+  "subtitles": "02-instalacao.vtt",
+  "title": "Instalação",
+  "description": "Aviso: no UV-32 não há volta para o firmware de fábrica. Cabo, backup dos canais, gravação pelo cabo (navegador ou wx.py), pacote de voz, canais e satélites, e atualizações.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Antes de tudo"
+   },
+   {
+    "t": 52.7,
+    "title": "Gravando"
+   },
+   {
+    "t": 86.7,
+    "title": "Depois de gravar"
+   }
+  ],
+  "duration": 139.6
+ },
+ {
+  "file": "03-dia-a-dia.mp4",
+  "poster": "03-dia-a-dia.jpg",
+  "subtitles": "03-dia-a-dia.vtt",
+  "title": "Uso do dia a dia",
+  "description": "Os botões, a tela inicial, VFO e canais, squelch, potência e atalhos segurando a tecla, varredura e rádio FM.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Os botões"
+   },
+   {
+    "t": 40.7,
+    "title": "A tela inicial"
+   },
+   {
+    "t": 65.4,
+    "title": "VFO e canais"
+   },
+   {
+    "t": 106.6,
+    "title": "Squelch, potência e atalhos"
+   },
+   {
+    "t": 142.6,
+    "title": "Varredura"
+   },
+   {
+    "t": 172.5,
+    "title": "Rádio FM"
+   }
+  ],
+  "duration": 200.6
+ },
+ {
+  "file": "04-avancados.mp4",
+  "poster": "04-avancados.jpg",
+  "subtitles": "04-avancados.vtt",
+  "title": "Recursos avançados",
+  "description": "Faixas, espectro, GPS e bússola, satélites com mapa do céu, repetidoras próximas, tom automático, mensagens entre rádios, APRS, Morse, pager, Bluetooth, Studio e a voz em português.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Aplicativos"
+   },
+   {
+    "t": 15.9,
+    "title": "Faixas e espectro"
+   },
+   {
+    "t": 42.0,
+    "title": "Repetidoras"
+   },
+   {
+    "t": 62.6,
+    "title": "GPS e satélites"
+   },
+   {
+    "t": 124.1,
+    "title": "Mensagens, APRS e Morse"
+   },
+   {
+    "t": 144.5,
+    "title": "Bluetooth e Studio"
+   },
+   {
+    "t": 165.2,
+    "title": "Ajustes e voz"
+   }
+  ],
+  "duration": 186.3
+ },
+ {
+  "file": "05-versoes.mp4",
+  "poster": "05-versoes.jpg",
+  "subtitles": "05-versoes.vtt",
+  "title": "Versões",
+  "description": "Do WaveX 9.0 ao 9.0 HX: a primeira edição com as faixas do Brasil, a voz em português, o visual limpo e a interface 2 com apps em lista e mapa do céu.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "As versões"
+   }
+  ],
+  "duration": 78.3
+ }
+]

@@ -1,0 +1,114 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:05.822
+Neste vídeo, a instalação do Hacked
+Edition no UV-32, passo a passo.
+
+00:00:07.292 --> 00:00:09.261
+Primeiro, um aviso sério:
+
+00:00:09.281 --> 00:00:13.477
+no UV-32 não existe volta
+para o firmware da Baofeng.
+
+00:00:13.497 --> 00:00:17.137
+Não há arquivo de fábrica para gravar de novo.
+
+00:00:17.157 --> 00:00:21.035
+Se você pode querer o
+original um dia, não grave.
+
+00:00:21.955 --> 00:00:26.379
+O WaveX nunca mexe no carregador
+de atualização do rádio.
+
+00:00:26.399 --> 00:00:31.369
+Por isso, uma gravação interrompida
+pode ser repetida pelo cabo.
+
+00:00:32.289 --> 00:00:38.577
+Você vai precisar do cabo de programação
+de dois pinos, com o chip CH340,
+
+00:00:38.597 --> 00:00:41.861
+de um computador e do rádio carregado.
+
+00:00:42.781 --> 00:00:49.015
+Se o rádio ainda está no original, salve
+seus canais no CHIRP e exporte em CSV.
+
+00:00:49.035 --> 00:00:52.102
+Esse arquivo volta para o rádio depois.
+
+00:00:53.022 --> 00:00:58.181
+Pelo computador, a ferramenta
+wx.py grava o firmware pelo cabo.
+
+00:00:58.201 --> 00:01:03.853
+Ela coloca o rádio no modo de
+atualização sozinha, sem segurar tecla.
+
+00:01:04.774 --> 00:01:09.609
+Também dá para gravar pelo
+navegador, no Chrome ou no Edge,
+
+00:01:09.629 --> 00:01:11.996
+que falam com a porta serial.
+
+00:01:12.016 --> 00:01:16.440
+Escolha a porta do CH340 e
+espere uns quinze segundos.
+
+00:01:17.359 --> 00:01:21.965
+Quando ele mostra a abertura e
+depois uma frequência, terminou.
+
+00:01:21.985 --> 00:01:22.847
+Tire o cabo:
+
+00:01:22.867 --> 00:01:26.151
+com o cabo plugado, o alto-falante fica mudo.
+
+00:01:27.071 --> 00:01:30.148
+A voz em português fica na memória do rádio.
+
+00:01:30.168 --> 00:01:34.865
+Grave o pacote de voz pelo cabo,
+e depois ligue em Settings, Speak.
+
+00:01:35.786 --> 00:01:42.251
+Seus canais voltam por um CSV do CHIRP,
+com zonas, sem gravar o firmware de novo.
+
+00:01:43.170 --> 00:01:49.384
+As passagens de satélite são calculadas no
+computador e vão para o rádio pelo mesmo
+
+00:01:49.404 --> 00:01:49.760
+cabo.
+
+00:01:50.680 --> 00:01:56.234
+E para ter uma cópia da memória, com
+canais, repetidoras e ajustes, use o backup.
+
+00:01:57.154 --> 00:02:01.189
+Para atualizar, grave a versão
+nova pelo mesmo caminho.
+
+00:02:01.209 --> 00:02:04.654
+Os canais e ajustes que
+estão na memória ficam.
+
+00:02:04.674 --> 00:02:10.257
+Já no WaveX, dá para atualizar até pelo
+Bluetooth, com o app Link no Chrome.
+
+00:02:11.178 --> 00:02:11.859
+Resumindo:
+
+00:02:11.879 --> 00:02:16.064
+entenda que não tem volta, salve
+os canais, grave pelo cabo,
+
+00:02:16.084 --> 00:02:19.077
+coloque a voz e os canais, e bons contatos.
