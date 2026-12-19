@@ -2759,9 +2759,9 @@ static void draw_meter(uint32_t force)
     {   /* HX 9.1: 20 segments as on the Mini (S9 at the 12th), falling one segment a look so it reads steady, the
            highest of the last 2 s marked in yellow; on the air the bar is the time left of the 3 minutes, in red */
         static uint32_t shown, pk, pk_t;
-        uint32_t r, n = level > 9u ? 12u + (level - 9u) * 2u : level * 43u >> 5, key;   /* 43/32: 4/3 for 0..9 */
+        uint32_t n = level > 9u ? 12u + (level - 9u) * 2u : level * 43u >> 5, key;   /* 43/32: 4/3 for 0..9 */
         if (txing)
-            n = udiv((TX_LIMIT - (tx_scans < TX_LIMIT ? tx_scans : TX_LIMIT)) * 20u + TX_LIMIT - 1u, TX_LIMIT, &r);
+            n = 20u;                               /* on the air: all red (the card shows the time left) */
         else if (n + 1u < shown)
             n = shown - 1u;
         shown = n;
@@ -13221,9 +13221,7 @@ void main_c(void)
                 draw_name();
                 draw_rx();
 #if WX_HACKED
-                for (uint32_t i = 0; i < 6u; i++)  /* HX 9.1: the panel shows the air (or why not) at once */
-                    tac_sum[i] = 0;
-                if (in_menu == SCR_HOME)
+                if (in_menu == SCR_HOME)           /* HX 9.1: the panel shows the air (or why not) at once */
                     tac_draw(0);
                 draw_meter(1);
 #endif
@@ -13268,12 +13266,8 @@ void main_c(void)
                 }
             } else
                 vox_hit = 0;
-            if (txing && (tx_scans & 63u) == 0) {      /* the time left, about once a second */
+            if (txing && (tx_scans & 63u) == 0)        /* the time left, about once a second */
                 draw_name();
-#if WX_HACKED
-                draw_meter(0);
-#endif
-            }
             if (txing && ++tx_scans >= TX_LIMIT) {
                 tx_stop();
                 tx_spent = 1;
