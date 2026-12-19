@@ -1,3 +1,9 @@
+> **UV-32 Hacked Edition (branch `hacked`).** This fork transmits only on the Brazilian amateur bands, 144-148 and 430-440 MHz; outside Brazil, follow your own country's rules. Manual, browser installer and releases in English: <https://fernandofatech.github.io/wavex-uv32-hacked/en/>
+>
+> **Español.** Este fork transmite solo en las bandas de radioaficionado de Brasil, 144-148 y 430-440 MHz; fuera de Brasil, siga las reglas de su país. Manual, instalación desde el navegador y versiones en español: <https://fernandofatech.github.io/wavex-uv32-hacked/es/>
+>
+> **Português.** Manual, instalação pelo navegador e versões: <https://fernandofatech.github.io/wavex-uv32-hacked/>
+
 <div align="center">
 
 <img src="assets/wavex-logo.png" width="140" alt="WaveX logo">
