@@ -541,8 +541,7 @@ static uint32_t xf_wake(void);
 static void xf_read(uint32_t addr, uint8_t *to, uint32_t n);
 static const char *tr(const char *s)
 {
-    uint32_t h = 2166136261u, lo = 0, hi = lg_n, n = 0;
-    uint8_t e[8];
+    uint32_t h = 2166136261u, lo = 0, hi = lg_n, n = 0, e[2];
     if (lang == 1u || !hi || (uint32_t)s - 0x08001000u >= 0x1E000u || (xf_ok && !(R32(GPIOA + ODR) & (1u << 8))))
         return s;                                  /* English, no pack, not the program's text, or the chip is busy */
     for (; s[n]; n++)
@@ -554,14 +553,14 @@ static const char *tr(const char *s)
     lg_idle = 0;
     while (lo < hi) {
         uint32_t mid = (lo + hi) >> 1, v;
-        xf_read(LG_BASE + 16u + mid * 8u, e, 8);
-        v = e[0] | (uint32_t)e[1] << 8 | (uint32_t)e[2] << 16 | (uint32_t)e[3] << 24;
+        xf_read(LG_BASE + 16u + mid * 8u, (uint8_t *)e, 8);   /* key, Portuguese, Spanish (little-endian) */
+        v = e[0];
         if (v == h) {
-            v = lang ? e[6] | (uint32_t)e[7] << 8 : e[4] | (uint32_t)e[5] << 8;
+            v = (e[1] >> (lang ? 16 : 0)) & 0xFFFFu;
             if (!v || v >= 0x7000u)
                 break;
             xf_read(LG_BASE + v, (uint8_t *)lg_b, n);
-            for (v = 0; v < n && lg_b[v] >= ' ' && lg_b[v] <= 'z'; v++)
+            for (v = 0; v < n && (uint8_t)(lg_b[v] - ' ') <= 'z' - ' '; v++)
                 ;
             for (; v < n; v++)                     /* to the English length: the layout stays */
                 lg_b[v] = ' ';
@@ -2760,7 +2759,7 @@ static void draw_meter(uint32_t force)
     {   /* HX 9.1: 20 segments as on the Mini (S9 at the 12th), falling one segment a look so it reads steady, the
            highest of the last 2 s marked in yellow; on the air the bar is the time left of the 3 minutes, in red */
         static uint32_t shown, pk, pk_t;
-        uint32_t r, n = level > 9u ? 12u + (level - 9u) * 2u : udiv(level * 4u, 3, &r), key;
+        uint32_t r, n = level > 9u ? 12u + (level - 9u) * 2u : level * 43u >> 5, key;   /* 43/32: 4/3 for 0..9 */
         if (txing)
             n = udiv((TX_LIMIT - (tx_scans < TX_LIMIT ? tx_scans : TX_LIMIT)) * 20u + TX_LIMIT - 1u, TX_LIMIT, &r);
         else if (n + 1u < shown)
@@ -12605,7 +12604,9 @@ static void rd_step(void)
 static void tac_draw(uint32_t all);
 static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: on the air, or why not, in words */
 {
-    uint32_t r, f = tx_freq(), t = udiv(tx_scans * 2u, 125, &r);
+    static const char *const lo[2][3] = { { "TX only on:", "144-148 430-440MHz", "Let go of PTT" },
+                                          { "Limit 3:00 a press", "", "Let go of PTT" } };
+    uint32_t r, f = tx_freq();
     const char *why = busy_lock && is_open && !mon ? "Channel busy" : wx_ptt ? "Alert ended" : tx_spent ? "3 min limit"
                       : mode == M_FM ? "FM radio mode" : mode == M_CH && (CH(ch).flags & CH_NOTX) ? "Listen-only chan."
                       : "Outside the bands";
@@ -12613,11 +12614,6 @@ static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: 
         return 0;
     ln_clear(21);
     ln_str(0, txing ? "ON AIR" : "CAN'T TRANSMIT");
-    if (txing) {
-        ln_num(13, udiv(t, 60, &r), 1, ' ');
-        ln[14] = ':';
-        ln_num(15, r, 2, '0');
-    }
     tac_row(0, C_RED);
     ln_clear(21);
     ln_str(0, "TX");
@@ -12627,28 +12623,14 @@ static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: 
     ln_str(12, "MHz");
     tac_row(1, C_TEXT);
     ln_clear(21);
-    if (txing) {
-        ln_str(0, "Power");
-        ln_str(6, tx_lvl == 0 ? "low" : tx_lvl == 1 ? "mid" : "high");
-        if (cur_tone()) {
-            ln_str(11, "T");
-            ln_num(12, udiv(tone_regs[cur_tone() - 1u][0], 10, &r), 3, ' ');
-            ln[15] = '.';
-            ln[16] = (char)('0' + r);
-        }
-    } else
+    if (!txing)                                    /* on the air the card above shows the power */
         ln_str(0, why);
     tac_row(2, txing ? C_TEXT : C_ORNG);
-    ln_clear(21);
-    ln_str(0, txing ? "Limit 3:00 a press" : "TX only on:");
-    tac_row(3, C_DIM);
-    ln_clear(21);
-    if (!txing)
-        ln_str(0, "144-148 430-440MHz");
-    tac_row(4, C_DIM);
-    ln_clear(21);
-    ln_str(0, "Let go of PTT");
-    tac_row(5, C_DIM);
+    for (r = 0; r < 3u; r++) {
+        ln_clear(21);
+        ln_str(0, lo[txing != 0][r]);
+        tac_row(3u + r, C_DIM);
+    }
     return 1;
 }
 static void tac_draw(uint32_t all)
@@ -12986,14 +12968,11 @@ void main_c(void)
 #if WX_HACKED
     {                                              /* HX 9.1: the language (Settings > Language) and its pack */
         volatile const uint16_t *pg = (volatile const uint16_t *)OF_PAGE;
-        uint8_t h[8];
-        uint32_t woke = xf_wake();
+        uint32_t h[2], woke = xf_wake();
         lang = pg[511] == OF_MAGIC && pg[LANG_WORD] <= 2u ? (uint8_t)pg[LANG_WORD] : 0u;
-        xf_read(LG_BASE, h, 8);
-        if (h[0] == 'W' && h[1] == 'X' && h[2] == 'L' && h[3] == 'G' && h[6] == 1u)
-            lg_n = h[4] | (uint32_t)h[5] << 8;
-        if (lg_n > 3000u)
-            lg_n = 0;
+        xf_read(LG_BASE, (uint8_t *)h, 8);
+        if (h[0] == 0x474C5857u && (h[1] & 0xFF0000u) == 0x10000u && (h[1] & 0xFFFFu) <= 3000u)   /* "WXLG", version 1 */
+            lg_n = h[1] & 0xFFFFu;
         if (woke)
             hw_release();
     }
