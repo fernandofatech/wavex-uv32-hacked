@@ -75,8 +75,7 @@ def main():
                 if not (web and l.startswith(base)):
                     externos.add(l)
                     continue
-                l = l[len(base):]
-                u = urllib.parse.urlsplit(l)
+                u = urllib.parse.urlsplit('/' + l[len(base):])   # do próprio site: caminho a partir da raiz
             alvo = urllib.parse.urljoin('/' + rel, u.path)[1:] if u.path else rel
             alvo = urllib.parse.unquote(alvo)
             if any(alvo.startswith(i) for i in a.ignora):
