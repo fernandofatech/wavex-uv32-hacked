@@ -1,0 +1,20 @@
+# Hacked Edition: uma vez por dia pede uma publicação nova do site (pages.yml, ramo hacked), que baixa os TLEs dos
+# satélites para uv32.moretes.com/dados/tle.json, a reserva da página satelites.html. Fica no main porque o GitHub
+# só roda agendamento no ramo padrão.
+name: TLEs do site
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  publica:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref hacked
