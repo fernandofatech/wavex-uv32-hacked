@@ -1270,13 +1270,11 @@ static uint32_t tx_band_ok(uint32_t f)
        included: Brazil (the default) and Region 3 2 m 144-148 and 70 cm 430-440, Region 1 144-146 and 430-440,
        Region 2 144-148, 1.25 m 222-225 and 420-450. Everything else (air, marine, services, PMR, FRS) is listen
        only. The lock stays: only the table changes. */
-    static const uint16_t hb[4][6] = { { 144, 148, 430, 440 }, { 144, 146, 430, 440 }, { 144, 148, 420, 450, 222, 225 },
-                                       { 144, 148, 430, 440 } };
-    const uint16_t *b = hb[hx_reg & 3u];
-    for (uint32_t i = 0; i < 6u; i += 2u)
-        if (f >= b[i] * 100000u && f <= b[i + 1u] * 100000u && b[i])
-            return 1;
-    return 0;
+    if (f - 14400000u <= (hx_reg == 1u ? 200000u : 400000u))
+        return 1;
+    if (hx_reg == 2u)
+        return f - 22200000u <= 300000u || f - 42000000u <= 3000000u;
+    return f - 43000000u <= 1000000u;
 #else
     uint32_t r;
     if ((f >= 14400000u && f <= 14800000u) || (f >= 22200000u && f <= 22500000u) || (f >= 42000000u && f <= 45000000u))
@@ -3345,14 +3343,19 @@ static void tool_bar(const char *title)
 #endif
 }
 
+static void ln_mhz(uint32_t at, uint32_t f)        /* "146.5200" into ln at the given place (f in 10 Hz) */
+{
+    uint32_t r;
+    ln_num(at, udiv(f, 100000, &r), 3, ' ');
+    ln[at + 3u] = '.';
+    ln_num(at + 4u, udiv(r, 10, &r), 4, '0');
+}
+
 /* "146.520 MHz" at the given place */
 static void freq_line(uint32_t f, uint32_t y, uint32_t color)
 {
-    uint32_t r, mhz = udiv(f, 100000, &r);
     ln_clear(16);
-    ln_num(0, mhz, 3, ' ');
-    ln[3] = '.';
-    ln_num(4, udiv(r, 10, &r), 4, '0');
+    ln_mhz(0, f);
     ln_str(9, "MHz");
     text(&F_MED, 10, y, ln, color, C_BG);
 }
@@ -4399,6 +4402,13 @@ static void menu_change(uint32_t more)
         of_put(LANG_WORD, lang);
         menu_draw();
         return;
+    case MI_REGION:                                /* HX 9.2: P1/P2 (or OK) pick, the line under the list warns; OK on a
+                                                      new one sets it */
+        if (more > 1u && reg_pick != hx_reg)
+            of_put(REG_WORD, hx_reg = reg_pick);
+        else
+            reg_pick = (uint8_t)((reg_pick + (more ? 1u : 3u)) & 3u);
+        break;
 #endif
     case MI_SOUND:                                 /* 8.5a: WaveX or the DM-32's audio words (FD6818B radios) */
         snd_pref = snd_wx ? 2u : 1u;               /* 8.5b: both chips */
@@ -4605,12 +4615,9 @@ static int32_t of_now(void)                         /* the value on the screen, 
 
 static void of_fline(uint32_t y, const char *what, uint32_t f, uint32_t color)
 {
-    uint32_t r, mhz = udiv(f, 100000, &r);
     ln_clear(11);
     ln_str(0, what);
-    ln_num(3, mhz, 3, ' ');
-    ln[6] = '.';
-    ln_num(7, udiv(r, 10, &r), 4, '0');
+    ln_mhz(3, f);
     if (color == C_RED)
         ln_str(11, "  no TX");
     lcd_rect(20, y, 200, 18, C_TILE);
@@ -9458,9 +9465,7 @@ static void st_follow(void)
         st_txf = rr >= 0 ? st_up + udiv((uint32_t)rr * k, 10000, &r) : st_up - udiv((uint32_t)(-rr) * k, 10000, &r);
         ln_clear(21);
         ln_str(0, "Uplink");
-        ln_num(7, udiv(st_txf, 100000, &r), 3, ' ');
-        ln[10] = '.';
-        ln_num(11, udiv(r, 10, &r), 4, '0');
+        ln_mhz(7, st_txf);
         text(&F_MED, 6, 208, ln, C_ORNG, C_BG);
     }
     k = udiv(down, 49965, &r);
@@ -11820,9 +11825,7 @@ static void cm_save(void)                           /* the name is typed: a new 
     c.mp = 0;
     if (!cm_n) {                                   /* no name typed: the frequency */
         ln_clear(8);
-        ln_num(0, udiv(freq, 100000, &r), 3, ' ');
-        ln[3] = '.';
-        ln_num(4, udiv(r, 10, &r), 4, '0');
+        ln_mhz(0, freq);
         for (r = 0; r < 9u; r++)
             CM_T[r] = ln[r];
     }
@@ -12092,18 +12095,9 @@ static void on_key(uint32_t k)
                 menu_draw();
             }
         }
-        else if (menu_i == MI_REGION && (k == K_OK || k == K_P1 || k == K_P2)) {
-            /* HX 9.2: P1/P2 (or OK) pick the region, the line under the list warns; OK on a new one sets it */
-            if (k == K_OK && reg_pick != hx_reg)
-                of_put(REG_WORD, hx_reg = reg_pick);
-            else
-                reg_pick = (uint8_t)((reg_pick + (k == K_P1 ? 3u : 1u)) & 3u);
-            menu_row(menu_i);
-            menu_foot();
-        }
 #endif
         else if (k == K_OK || k == K_P2)
-            menu_change(1);
+            menu_change(1u + (k == K_OK));          /* HX 9.2: 2 = OK (Region tells it from P2) */
         else if (k == K_P1)
             menu_change(0);
         else if (k == K_BACK) {
@@ -12599,17 +12593,18 @@ static void vx_poll(void)
 #define RD_Y 264
 #define RD_R 34
 static uint32_t tac_sum[6];
-static void tac_row(uint32_t i, uint32_t color)    /* ln on row i, only if it changed */
+static void tac_row(uint32_t i, uint32_t color)    /* ln on row i, only if it changed; ln is left clear for the next */
 {
     uint32_t h = color, n = 0;
     for (; ln[n] && n < 18u; n++)
         h = h * 31u + (uint8_t)ln[n];
     ln[n] = 0;
-    if (h == tac_sum[i])
-        return;
-    tac_sum[i] = h;
-    lcd_rect(10, TAC_Y + 18u + i * 16u, 150, 16, C_TILE);
-    text(&F_S8, 12, TAC_Y + 18u + i * 16u, ln, color, C_TILE);
+    if (h != tac_sum[i]) {
+        tac_sum[i] = h;
+        lcd_rect(10, TAC_Y + 18u + i * 16u, 150, 16, C_TILE);
+        text(&F_S8, 12, TAC_Y + 18u + i * 16u, ln, color, C_TILE);
+    }
+    ln_clear(21);
 }
 /* Signal history: one bar every half second, the newest at the right; green with a signal, red on the air,
    grey for the noise floor. 28 bars of 2 dots: the last 14 seconds. */
@@ -12631,9 +12626,8 @@ static void rd_step(void)
 static void tac_draw(uint32_t all);
 static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: on the air, or why not, in words */
 {
-    static const char *const lo[2][3] = { { "TX only on:", "144-148 430-440MHz", "Let go of PTT" },
+    static const char *const lo[2][3] = { { "TX only on:", "ham bands (Region)", "Let go of PTT" },
                                           { "Limit 3:00 a press", "", "Let go of PTT" } };
-    static const char *const rb[4] = { "144-148 430-440MHz", "144-146 430-440MHz", "144-8/222-5/420-450", "144-148 430-440MHz" };   /* HX 9.2 */
     uint32_t r, f = tx_freq();
     const char *why = busy_lock && is_open && !mon ? "Channel busy" : wx_ptt ? "Alert ended" : tx_spent ? "3 min limit"
                       : mode == M_FM ? "FM radio mode" : mode == M_CH && (CH(ch).flags & CH_NOTX) ? "Listen-only chan."
@@ -12643,20 +12637,15 @@ static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: 
     ln_clear(21);
     ln_str(0, txing ? "ON AIR" : "CAN'T TRANSMIT");
     tac_row(0, C_RED);
-    ln_clear(21);
     ln_str(0, "TX");
-    ln_num(3, udiv(f, 100000, &r), 3, ' ');
-    ln[6] = '.';
-    ln_num(7, udiv(r, 10, &r), 4, '0');
+    ln_mhz(3, f);
     ln_str(12, "MHz");
     tac_row(1, C_TEXT);
-    ln_clear(21);
     if (!txing)                                    /* on the air the card above shows the power */
         ln_str(0, why);
     tac_row(2, txing ? C_TEXT : C_ORNG);
     for (r = 0; r < 3u; r++) {
-        ln_clear(21);
-        ln_str(0, !txing && r == 1u ? rb[hx_reg & 3u] : lo[txing != 0][r]);
+            ln_str(0, lo[txing != 0][r]);
         tac_row(3u + r, C_DIM);
     }
     return 1;
@@ -12693,7 +12682,6 @@ static void tac_draw(uint32_t all)
         tac_row(0, C_DIM);
     {                                              /* the other side */
         uint32_t of = other.mode == M_CH ? CH(other.ch).f : other.freq;
-        ln_clear(21);
         ln[0] = ab ? 'A' : 'B';
         ln_num(2, udiv(of, 100000, &r), 3, ' ');
         ln[5] = '.';
@@ -12701,7 +12689,7 @@ static void tac_draw(uint32_t all)
         ln_str(10, other.mode == M_CH ? CH(other.ch).name : "VFO");
         tac_row(1, C_TEXT);
     }
-    ln_clear(21);                                  /* Zulu time and grid */
+    /* Zulu time and grid */
     if (!gps_on)
         ln_str(0, "GPS off");
     else if (!g_time[0])
@@ -12714,7 +12702,7 @@ static void tac_draw(uint32_t all)
             ln_str(7, "no fix");
     }
     tac_row(2, gps_on && g_fix ? C_TEXT : C_ORNG);
-    ln_clear(21);                                  /* the next satellite pass */
+    /* the next satellite pass */
     now = utc_now();
     if (!st_np)
         ln_str(0, "No passes");
@@ -12755,7 +12743,7 @@ static void tac_draw(uint32_t all)
             hw_release();
     }
     tac_row(3, ln[9] == ' ' && ln[10] == 'n' ? C_GREEN : C_TEXT);
-    ln_clear(21);                                  /* moving: speed and heading; else satellites and height */
+    /* moving: speed and heading; else satellites and height */
     if (gps_on && g_fix && moving()) {
         ln_num(0, udiv(g_kn10 * 1852u, 10000, &r), 3, ' ');
         ln_str(3, "km/h");
@@ -12768,7 +12756,6 @@ static void tac_draw(uint32_t all)
         ln_str(12, g_alt);
     }
     tac_row(4, C_DIM);
-    ln_clear(21);
     if (sos_on) {
         ln_str(0, "SOS on");
         ln_num(11, sos_n, 3, ' ');
@@ -12997,8 +12984,12 @@ void main_c(void)
     {                                              /* HX 9.1: the language (Settings > Language) and its pack */
         volatile const uint16_t *pg = (volatile const uint16_t *)OF_PAGE;
         uint32_t h[2], woke = xf_wake();
-        lang = pg[511] == OF_MAGIC && pg[LANG_WORD] <= 2u ? (uint8_t)pg[LANG_WORD] : 0u;
-        reg_pick = hx_reg = pg[511] == OF_MAGIC && pg[REG_WORD] <= 3u ? (uint8_t)pg[REG_WORD] : 0u;   /* HX 9.2 */
+        if (pg[511] == OF_MAGIC) {                 /* else Portuguese and Brazil (zero) */
+            uint32_t v = pg[LANG_WORD];
+            if (v <= 2u) lang = (uint8_t)v;
+            v = pg[REG_WORD];                      /* HX 9.2: the amateur region */
+            if (v <= 3u) reg_pick = hx_reg = (uint8_t)v;
+        }
         xf_read(LG_BASE, (uint8_t *)h, 8);
         if (h[0] == 0x474C5857u && (h[1] & 0xFF0000u) == 0x10000u && (h[1] & 0xFFFFu) <= 3000u)   /* "WXLG", version 1 */
             lg_n = h[1] & 0xFFFFu;

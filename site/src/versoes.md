@@ -23,7 +23,7 @@ Testada no computador e no emulador (`tools/hxemu.py`, que roda o próprio firmw
 - **Região** (<kbd>OK</kbd> › Settings, página 9): Brasil (padrão, 144-148 e 430-440 MHz), UIT R1 (144-146 e 430-440), UIT R2 (144-148, 222-225 e 420-450) e UIT R3 (144-148 e 430-440).
 - A trava não sai: o TX continua só em faixas de radioamador, só muda a tabela. A recepção continua livre.
 - Trocar pede confirmação: a linha de baixo mostra **Opere so dentro da sua licenca** e só o <kbd>OK</kbd> grava.
-- A tela de TX recusado mostra as faixas da região escolhida.
+- A tela de TX recusado diz **TX apenas: faixas da Região**.
 - Arquivos: `wavex-uv32-9.0-hacked-edition-hx3.bin` e o pacote `idiomas-hx.lng` novo (as palavras da região), na [versão hx-9.2.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0).
 
 Detalhes em [Transmitir](manual/transmitir.html#regiao).

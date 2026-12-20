@@ -23,7 +23,7 @@ Tested on the computer and in the emulator (`tools/hxemu.py`, which runs the fir
 - **Region** (<kbd>OK</kbd> › Settings, page 9): Brazil (default, 144-148 and 430-440 MHz), ITU R1 (144-146 and 430-440), ITU R2 (144-148, 222-225 and 420-450) and ITU R3 (144-148 and 430-440).
 - The lock stays: TX is still only on amateur bands, only the table changes. Receive stays open.
 - Changing it asks to confirm: the bottom line shows **Operate only with your licence** and only <kbd>OK</kbd> saves.
-- The TX refused screen shows the bands of the region chosen.
+- The TX refused screen says **TX only on: ham bands (Region)**.
 - Files: `wavex-uv32-9.0-hacked-edition-hx3.bin` and the new `idiomas-hx.lng` pack (the region words), in [release hx-9.2.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0).
 
 Details in [Transmitting](manual/transmitir.html#regiao).

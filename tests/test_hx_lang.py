@@ -76,32 +76,41 @@ ok(tr('Not a text of the program at all', 0) == b'Not a text of the program at a
 src = open(os.path.join(ROOT, 'src', 'main.c'), encoding='latin-1').read()
 m = re.search(r'static uint32_t tx_band_ok\(uint32_t f\)\s*\{\s*#if WX_HACKED(.*?)#else', src, re.S)
 body = re.sub(r'/\*.*?\*/', '', m.group(1), flags=re.S).strip() if m else ''
-# HX 9.2: the amateur region (Settings > Region). The table is read from the source and run here as the firmware
-# runs it: for each region, inside accepted, outside refused, the edges right, and the whole receive range swept.
-tb = re.search(r'static const uint16_t hb\[4\]\[6\] = \{(.*?)\};', body, re.S)
-rows4 = [[int(x) for x in re.findall(r'\d+', r)] for r in re.findall(r'\{([^{}]*)\}', tb.group(1))] if tb else []
-rows4 = [r + [0] * (6 - len(r)) for r in rows4]
-ok(len(rows4) == 4, 'transmit lock: four regions in the table')
-ok('const uint16_t *b = hb[hx_reg & 3u];' in body and 'b[i] * 100000u' in body and 'b[i + 1u] * 100000u' in body
-   and body.rstrip().endswith('return 0;'), 'transmit lock: the region\'s table, edges included, nothing else')
+# HX 9.2: the amateur region (Settings > Region). The hacked body of tx_band_ok is compiled here as it is, with the
+# host's C compiler, and run for each region: inside accepted, outside refused, the edges right, and the receive range
+# swept at 5 kHz.
+import subprocess, tempfile
 WANT = [[(144, 148), (430, 440)], [(144, 146), (430, 440)], [(144, 148), (420, 450), (222, 225)], [(144, 148), (430, 440)]]
-def fw_ok(reg, f):                                 # tx_band_ok as written: f in 10 Hz
-    b = rows4[reg]
-    return any(b[i] and b[i] * 100000 <= f <= b[i + 1] * 100000 for i in range(0, 6, 2))
-for reg, bands in enumerate(WANT if len(rows4) == 4 else []):
+fw = {}
+with tempfile.TemporaryDirectory() as td:
+    c = os.path.join(td, 'band.c')
+    open(c, 'w').write('#include <stdint.h>\n#include <stdio.h>\nstatic uint8_t hx_reg;\n'
+                       'static uint32_t tx_band_ok(uint32_t f) {\n' + body + '\n}\n'
+                       'int main(void) { for (hx_reg = 0; hx_reg < 4; hx_reg++) for (uint32_t f = 1400000; f <= 130000000; f += 100)'
+                       ' if (tx_band_ok(f) != tx_band_ok(f - 100)) printf("%u %u\\n", (unsigned)hx_reg, (unsigned)f); return 0; }\n')
+    exe = os.path.join(td, 'band')
+    try:
+        subprocess.run(['cc', '-Wall', '-Werror', '-o', exe, c], check=True, capture_output=True)
+        out = subprocess.run([exe], check=True, capture_output=True, text=True).stdout.split()
+    except (OSError, subprocess.CalledProcessError) as e:
+        out = None
+        print('      cc: %s' % e)
+ok(out is not None, 'transmit lock: the hacked body compiles and runs on the host')
+# every change of answer, region by region: rising at lo MHz (first 1 kHz step inside), falling 1 kHz past hi MHz
+edges = {}
+for i in range(0, len(out or []), 2):
+    edges.setdefault(int(out[i]), []).append(int(out[i + 1]))
+for reg, bands in enumerate(WANT):
     name = ('Brazil', 'ITU R1', 'ITU R2', 'ITU R3')[reg]
-    bad_sweep = sum(fw_ok(reg, f) != any(lo * 100000 <= f <= hi * 100000 for lo, hi in bands)
-                    for f in range(1400000, 130000001, 500))
-    ok(not bad_sweep, 'transmit lock %s: sweep 14-1300 MHz allows exactly %s (%d wrong)' % (name, bands, bad_sweep))
-    for lo, hi in bands:
-        ok(fw_ok(reg, lo * 100000) and fw_ok(reg, hi * 100000), '%s: edges %d and %d MHz allowed' % (name, lo, hi))
-        ok(not fw_ok(reg, lo * 100000 - 100) and not fw_ok(reg, hi * 100000 + 100), '%s: 1 kHz outside %d-%d refused' % (name, lo, hi))
-    for f in (15000000, 15680000, 16255000, 12150000, 40600000, 46256250, 44600625 if reg != 2 else 46256250, 5100000, 9800000):
-        ok(not fw_ok(reg, f), '%s: %.5f MHz refused' % (name, f / 1e5))
-ok(re.search(r'reg_pick = hx_reg = pg\[511\] == OF_MAGIC && pg\[REG_WORD\] <= 3u \? \(uint8_t\)pg\[REG_WORD\] : 0u;', src)
-   is not None, 'region: Brazil when nothing (or something else) was saved')
-ok('if (k == K_OK && reg_pick != hx_reg)' in src and 'of_put(REG_WORD, hx_reg = reg_pick);' in src
-   and src.count('hx_reg = reg_pick') == 1, 'region: set only by OK on a new one, after the warning')
+    want = sorted([lo * 100000 for lo, hi in bands] + [hi * 100000 + 100 for lo, hi in bands])
+    ok(edges.get(reg, []) == want, 'transmit lock %s: allows exactly %s MHz, edges included, 1 kHz outside refused'
+       % (name, ', '.join('%d-%d' % b for b in bands)))
+boot = re.search(r'if \(pg\[511\] == OF_MAGIC\) \{(.*?)\n        \}', src, re.S)
+ok(boot is not None and 'v = pg[REG_WORD];' in boot.group(1) and 'if (v <= 3u) reg_pick = hx_reg = (uint8_t)v;' in boot.group(1),
+   'region: read at start only from our own page and only 0-3; else Brazil (zero)')
+ok('if (more > 1u && reg_pick != hx_reg)' in src and 'of_put(REG_WORD, hx_reg = reg_pick);' in src
+   and src.count('hx_reg = reg_pick') == 1 and 'menu_change(1u + (k == K_OK));' in src,
+   'region: set only by OK on a new one, after the warning (P1/P2 only pick)')
 ok('"Operate only with your licence"' in src and 'reg_pick = hx_reg;' in src, 'region: the warning, and an unconfirmed pick dropped')
 ok(src.count('tx_band_ok(') == 4, 'tx_band_ok defined once and used where it was in hx1, no new transmit path')
 

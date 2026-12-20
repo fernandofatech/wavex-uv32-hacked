@@ -23,7 +23,7 @@ Probada en el ordenador y en el emulador (`tools/hxemu.py`, que ejecuta el propi
 - **Región** (<kbd>OK</kbd> › Settings, página 9): Brasil (por defecto, 144-148 y 430-440 MHz), UIT R1 (144-146 y 430-440), UIT R2 (144-148, 222-225 y 420-450) y UIT R3 (144-148 y 430-440).
 - El bloqueo no se quita: el TX sigue solo en bandas de radioaficionado, solo cambia la tabla. La recepción sigue libre.
 - Cambiarla pide confirmación: la línea de abajo muestra **Opere solo segun su licencia** y solo <kbd>OK</kbd> graba.
-- La pantalla de TX rechazado muestra las bandas de la región elegida.
+- La pantalla de TX rechazado dice **TX solo en: bandas de Region**.
 - Archivos: `wavex-uv32-9.0-hacked-edition-hx3.bin` y el paquete `idiomas-hx.lng` nuevo, en la [versión hx-9.2.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0).
 
 Detalles en [Transmitir](manual/transmitir.html#regiao).

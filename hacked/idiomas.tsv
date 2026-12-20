@@ -624,7 +624,6 @@ ON AIR	NO AR	EMITE
 CAN'T TRANSMIT	TX BLOQUEADO	NO TRANSMITE
 Limit 3:00 a press	Max 3:00 por PTT	Max 3:00 por PTT
 TX only on:	TX apenas:	TX solo en:
-144-148 430-440MHz		
 Let go of PTT	Solte o PTT	Suelte el PTT
 Scan  Back: skip	Varr  Back: pula	Scan  Back: omit
 OK Apps  # Scan	OK Apps  # Varr	
@@ -633,5 +632,4 @@ ITU R1	UIT R1	UIT R1
 ITU R2	UIT R2	UIT R2
 ITU R3	UIT R3	UIT R3
 Operate only with your licence	Opere so dentro da sua licenca	Opere solo segun su licencia
-144-146 430-440MHz		
-144-8/222-5/420-450		
+ham bands (Region)	faixas da Regiao	bandas de Region
