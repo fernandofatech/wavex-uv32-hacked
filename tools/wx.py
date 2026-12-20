@@ -677,7 +677,7 @@ def cmd_sat(a):
             continue
         sats.append(dict(s, tle=tles[key]))
     lat, lon = locator(cfg['locator']) if cfg.get('locator') else (cfg['lat'], cfg['lon'])
-    t0 = time.time() - 600
+    t0 = a.t0 if a.t0 is not None else time.time() - 600
     img, passes = sax_image(sats, lat, lon, t0, a.days, a.min_el, cfg.get('alt_m', 0))
     say(f'{len(sats)} satellites, {len(passes)} passes over {a.days} days from {lat:.3f},{lon:.3f}')
     for p in passes[:12]:
@@ -782,6 +782,7 @@ def main():
     s.add_argument('--days', type=float, default=10)
     s.add_argument('--min-el', type=float, default=5)
     s.add_argument('--dry')
+    s.add_argument('--t0', type=float, help='start time (Unix); only for tests, the default is now minus 10 minutes')
     s.set_defaults(fn=cmd_sat)
     s = sub.add_parser('repeaters', help='CSV with call,rx,tx,tone,lat,lon')
     s.add_argument('csv')

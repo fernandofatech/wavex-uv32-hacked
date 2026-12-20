@@ -34,6 +34,10 @@ Sim, opcional. O pacote de voz em português (`voz-ptbr.bin`, GPL-3.0) está na 
 
 De um WaveX 8.5+ para a Hacked Edition, sim: canais, zonas, repetidoras e Studio ficam no chip de memória e não são apagados pela gravação. Do firmware de fábrica, não.
 
+## Como atualizo os satélites sem terminal? {#satelites}
+
+Pela página [Satélites no rádio](../satelites.html): você informa o localizador, a latitude e longitude ou usa a localização do navegador, escolhe até 16 satélites e ela calcula as passagens e grava pelo cabo, no Chrome ou no Edge. A posição não sai do seu navegador. O `wx.py sat` continua funcionando, veja [Satélites](satelites.html#atualizar-as-passagens).
+
 ## Funciona no UV-5R, UV-5R Mini ou UV-K5?
 
 Não, só no UV-32. Para o UV-5R Mini existe a [UV-5R Mini Hacked Edition](https://mini.moretes.com/).

@@ -21,6 +21,8 @@ El app **Satellites** (grupo Sky & map) muestra los próximos pases, cuánto fal
 
 ## Actualizar los pases
 
-Los pases se calculan en la computadora para su posición y se cargan por el cable al chip de memoria del radio. Con el `tools/wx.py` del repositorio: `python3 tools/wx.py --port PORTA sat satelites.json`, donde el JSON lista los archivos TLE (`tle_files`), los satélites (`satellites`, con nombre y NORAD) y su localizador (`locator`). `--days` dice cuántos días calcular (por defecto 10). Sin pases el app dice `No passes loaded`; con todos vencidos, `All past: get new ones`.
+Los pases se calculan en la computadora para su posición y se cargan por el cable al chip de memoria del radio. Lo más fácil es la página **[Satélites en el radio](../satelites.html)**: localizador, latitud y longitud o la ubicación del navegador, la lista de satélites con bajada, subida, tono y modo, y un botón para grabar (Chrome o Edge). Su posición queda solo en su navegador.
+
+Desde una terminal, con el `tools/wx.py` del repositorio: `python3 tools/wx.py --port PORTA sat satelites.json`, donde el JSON lista los archivos TLE (`tle_files`), los satélites (`satellites`, con nombre y NORAD) y su localizador (`locator`). `--days` dice cuántos días calcular (por defecto 10). Sin pases el app dice `No passes loaded`; con todos vencidos, `All past: get new ones`.
 
 <span class="selo ok">HX</span> Cada satélite puede tener su propio modo de recepción (FM, NFM, AM, USB). El panel de la pantalla de inicio muestra el próximo pase.

@@ -393,7 +393,7 @@ def prefixo(lang):
 
 
 # prefixo das chaves de strings.json "js" -> palavra que tem de estar no "head" da página para elas irem junto
-PAGINA_JS = {'sim': 'simulador', 'ed': 'editor-canais', 'rep': 'repetidoras'}
+PAGINA_JS = {'sim': 'simulador', 'ed': 'editor-canais', 'rep': 'repetidoras', 'sat': 'satelites-uv32'}
 
 
 def textos_js(lang, instalador):
@@ -409,7 +409,7 @@ def textos_js(lang, instalador):
     t['_lang'] = lang
     t['_langs'] = {k: {'nome': v['nome'], 'html': v['html'], 'num': v['num'], 'pre': prefixo(k)} for k, v in STR['langs'].items()}
     t['_sug'] = STR['sugestao']
-    if ('instalar' in instalador or 'editor-canais' in instalador) and lang != LANGS[0]:
+    if ('instalar' in instalador or 'editor-canais' in instalador or 'satelites-uv32' in instalador) and lang != LANGS[0]:
         t['_erros'] = [[re_, tr[lang]] for re_, tr in STR['erros'] if lang in tr]
     return json.dumps(t, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 

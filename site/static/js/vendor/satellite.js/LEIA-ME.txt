@@ -1,0 +1,3 @@
+satellite.js 7.2.0 (https://github.com/shashwatak/satellite-js), licença MIT (LICENSE.md, ao lado).
+Só o pedaço que a página de satélites usa: twoline2satrec e sgp4 (dist/io.js, constants.js, ext.js e
+dist/propagation/), copiado do pacote do npm sem mudanças. Nada é carregado de CDN.

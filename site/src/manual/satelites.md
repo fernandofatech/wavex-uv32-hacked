@@ -21,6 +21,8 @@ O app **Satellites** (grupo Sky & map) mostra as próximas passagens, quanto fal
 
 ## Atualizar as passagens
 
-As passagens são calculadas no computador para a sua posição e vão pelo cabo, para o chip de memória do rádio. Com o `tools/wx.py` do repositório: `python3 tools/wx.py --port PORTA sat satelites.json`, onde o JSON lista os arquivos de TLE (`tle_files`), os satélites (`satellites`, com nome e NORAD) e o seu localizador (`locator`). `--days` diz quantos dias calcular (padrão 10). Sem passagens o app diz `No passes loaded`; com todas vencidas, `All past: get new ones`.
+As passagens são calculadas no computador para a sua posição e vão pelo cabo, para o chip de memória do rádio. O jeito mais fácil é a página **[Satélites no rádio](../satelites.html)**: localizador, latitude e longitude ou a localização do navegador, a lista de satélites com descida, subida, tom e modo, e um botão para gravar (Chrome ou Edge). A posição fica só no seu navegador.
+
+Pelo terminal, com o `tools/wx.py` do repositório: `python3 tools/wx.py --port PORTA sat satelites.json`, onde o JSON lista os arquivos de TLE (`tle_files`), os satélites (`satellites`, com nome e NORAD) e o seu localizador (`locator`). `--days` diz quantos dias calcular (padrão 10). Sem passagens o app diz `No passes loaded`; com todas vencidas, `All past: get new ones`.
 
 <span class="selo ok">HX</span> Cada satélite pode ter o seu modo de recepção (FM, NFM, AM, USB). O painel da tela inicial mostra a próxima passagem.

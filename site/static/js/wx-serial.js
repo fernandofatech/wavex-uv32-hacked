@@ -248,9 +248,10 @@ export class WaveX {
     if (await this.frame('E', addr, [], 2500) === null) throw new Error(`apagar ${addr.toString(16)} falhou`);
   }
 
-  // Erase, write every page, the 16-byte head last (a cut transfer leaves no valid block).
-  async writeBlock(base, img, prog) {
-    const sectors = Math.ceil(img.length / 4096), pages = Math.ceil(img.length / 256);
+  // Erase, write every page, the 16-byte head last (a cut transfer leaves no valid block). whole: bytes to erase
+  // (wx.py write_block's whole), when the area is bigger than the image (satellites: 0x8000).
+  async writeBlock(base, img, prog, whole) {
+    const sectors = Math.ceil(Math.max(whole || 0, img.length) / 4096), pages = Math.ceil(img.length / 256);
     for (let s = 0; s < sectors; s++) await this.erase(base + s * 4096);
     for (let pg = 0; pg < pages; pg++) {
       const lo = pg === 0 ? 16 : pg * 256, hi = Math.min(img.length, (pg + 1) * 256);

@@ -21,6 +21,8 @@ The **Satellites** app (Sky & map group) shows the next passes, how long until e
 
 ## Updating the passes
 
-The passes are calculated on the computer for your position and loaded over the cable into the radio's memory chip. With `tools/wx.py` from the repository: `python3 tools/wx.py --port PORTA sat satelites.json`, where the JSON lists the TLE files (`tle_files`), the satellites (`satellites`, with name and NORAD number) and your grid locator (`locator`). `--days` says how many days to calculate (default 10). `PORTA` is your serial port. With no passes the app says `No passes loaded`; when all have expired, `All past: get new ones`.
+The passes are calculated on the computer for your position and loaded over the cable into the radio's memory chip. The easy way is the **[Satellites on the radio](../satelites.html)** page: grid locator, latitude and longitude or the browser location, the satellite list with downlink, uplink, tone and mode, and a button to write it (Chrome or Edge). Your position stays in your browser.
+
+From a terminal, with `tools/wx.py` from the repository: `python3 tools/wx.py --port PORTA sat satelites.json`, where the JSON lists the TLE files (`tle_files`), the satellites (`satellites`, with name and NORAD number) and your grid locator (`locator`). `--days` says how many days to calculate (default 10). `PORTA` is your serial port. With no passes the app says `No passes loaded`; when all have expired, `All past: get new ones`.
 
 <span class="selo ok">HX</span> Each satellite can have its own receive mode (FM, NFM, AM, USB). The home screen panel shows the next pass.

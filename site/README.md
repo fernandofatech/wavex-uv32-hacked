@@ -18,6 +18,10 @@ script em Python sem dependências (`gen.py`). Nada de framework, CDN ou build d
 | `tools/wiki_sync.py` | gera as páginas do GitHub Wiki a partir do manual (veja abaixo) |
 | `static/js/wx-proto.js`, `wx-serial.js` | o protocolo do cabo em JavaScript (GPL-3.0), tradução do `tools/wx.py` |
 | `static/js/instalar-uv32.js` | o assistente do navegador |
+| `static/js/sat-core.js`, `satelites-uv32.js` | a página de satélites: passagens e imagem SAXB (tradução do `wx.py sat`) e a tela |
+| `static/js/vendor/satellite.js/` | SGP4 do satellite.js 7.2.0 (MIT), só os arquivos usados |
+| `static/dados/satelites.json`, `tle.json` | catálogo de satélites da página e a cópia dos TLEs (reserva, `tools/tles.py`; o Pages baixa de novo a cada publicação e o `tle.yml` do ramo main pede uma publicação por dia) |
+| `tests/sat/`, `gen_sat_fixtures.py` | imagens SAXB feitas pelo `wx.py sat --dry --t0`; `sat.test.mjs` exige os mesmos bytes do JavaScript |
 | `tests/` | `gen_fixtures.py` grava as saídas do `wx.py` em `fixtures.json`; `node --test site/tests/wx-proto.test.mjs` confere o JavaScript contra elas |
 
 ## Gerar e conferir

@@ -1,0 +1,402 @@
+[
+ {
+  "nome": "padrao-fn31",
+  "cfg": {
+   "locator": "FN31",
+   "satellites": [
+    {
+     "name": "ISS RPT",
+     "norad": 25544,
+     "down": 437.8,
+     "up": 145.99,
+     "tone": 67.0
+    },
+    {
+     "name": "SO-50",
+     "norad": 27607,
+     "down": 436.795,
+     "up": 145.85,
+     "tone": 67.0
+    },
+    {
+     "name": "AO-123",
+     "norad": 61781,
+     "down": 435.4,
+     "up": 145.85,
+     "tone": 67.0
+    },
+    {
+     "name": "PO-101",
+     "norad": 43678,
+     "down": 145.9,
+     "up": 437.5,
+     "tone": 141.3
+    },
+    {
+     "name": "AO-91",
+     "norad": 43017,
+     "down": 145.96,
+     "up": 435.25,
+     "tone": 67.0
+    },
+    {
+     "name": "RS95S",
+     "norad": 67291,
+     "down": 436.95,
+     "up": 145.92,
+     "tone": 67.0
+    },
+    {
+     "name": "TEVEL1",
+     "norad": 63217,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL2",
+     "norad": 63219,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    }
+   ]
+  },
+  "t0": 1797726034.567,
+  "days": 10,
+  "min_el": 5
+ },
+ {
+  "nome": "loc6-gh64",
+  "cfg": {
+   "locator": "GH64hd",
+   "alt_m": 1100,
+   "satellites": [
+    {
+     "name": "ISS RPT",
+     "norad": 25544,
+     "down": 437.8,
+     "up": 145.99,
+     "tone": 67.0
+    },
+    {
+     "name": "SO-50",
+     "norad": 27607,
+     "down": 436.795,
+     "up": 145.85,
+     "tone": 67.0
+    },
+    {
+     "name": "AO-123",
+     "norad": 61781,
+     "down": 435.4,
+     "up": 145.85,
+     "tone": 67.0
+    },
+    {
+     "name": "PO-101",
+     "norad": 43678,
+     "down": 145.9,
+     "up": 437.5,
+     "tone": 141.3
+    },
+    {
+     "name": "AO-91",
+     "norad": 43017,
+     "down": 145.96,
+     "up": 435.25,
+     "tone": 67.0
+    }
+   ]
+  },
+  "t0": 1797733811.817,
+  "days": 3,
+  "min_el": 10
+ },
+ {
+  "nome": "todos-latlon",
+  "cfg": {
+   "lat": -15.7939,
+   "lon": -47.8828,
+   "alt_m": 1172,
+   "satellites": [
+    {
+     "name": "ISS RPT",
+     "norad": 25544,
+     "down": 437.8,
+     "up": 145.99,
+     "tone": 67.0
+    },
+    {
+     "name": "SO-50",
+     "norad": 27607,
+     "down": 436.795,
+     "up": 145.85,
+     "tone": 67.0
+    },
+    {
+     "name": "AO-123",
+     "norad": 61781,
+     "down": 435.4,
+     "up": 145.85,
+     "tone": 67.0
+    },
+    {
+     "name": "PO-101",
+     "norad": 43678,
+     "down": 145.9,
+     "up": 437.5,
+     "tone": 141.3
+    },
+    {
+     "name": "AO-91",
+     "norad": 43017,
+     "down": 145.96,
+     "up": 435.25,
+     "tone": 67.0
+    },
+    {
+     "name": "RS95S",
+     "norad": 67291,
+     "down": 436.95,
+     "up": 145.92,
+     "tone": 67.0
+    },
+    {
+     "name": "TEVEL1",
+     "norad": 63217,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL2",
+     "norad": 63219,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL3",
+     "norad": 63218,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL4",
+     "norad": 63213,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL5",
+     "norad": 63214,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL6",
+     "norad": 63215,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL7",
+     "norad": 63238,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL8",
+     "norad": 63239,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "TEVEL9",
+     "norad": 63237,
+     "down": 436.4,
+     "up": 145.97,
+     "tone": 0
+    },
+    {
+     "name": "AO-27",
+     "norad": 22825,
+     "down": 436.795,
+     "up": 145.85,
+     "tone": 0
+    },
+    {
+     "name": "LILAC2",
+     "norad": 40908,
+     "down": 437.2,
+     "up": 144.35,
+     "tone": 0
+    },
+    {
+     "name": "ISS FM",
+     "norad": 25544,
+     "down": 145.8,
+     "up": 0,
+     "tone": 0,
+     "mode": "FM"
+    },
+    {
+     "name": "ISSAPRS",
+     "norad": 25544,
+     "down": 145.825,
+     "up": 0,
+     "tone": 0,
+     "mode": "FM"
+    },
+    {
+     "name": "SONATE2",
+     "norad": 59112,
+     "down": 145.825,
+     "up": 0,
+     "tone": 0,
+     "mode": "FM"
+    },
+    {
+     "name": "AO-7",
+     "norad": 7530,
+     "down": 145.95,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    },
+    {
+     "name": "FO-29",
+     "norad": 24278,
+     "down": 435.85,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    },
+    {
+     "name": "RS-44",
+     "norad": 44909,
+     "down": 435.64,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    },
+    {
+     "name": "JO-97",
+     "norad": 43803,
+     "down": 145.865,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    },
+    {
+     "name": "CAS-9",
+     "norad": 50466,
+     "down": 145.88,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    },
+    {
+     "name": "AO-73",
+     "norad": 39444,
+     "down": 145.96,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    }
+   ]
+  },
+  "t0": 1797726034.567,
+  "days": 16,
+  "min_el": 0
+ },
+ {
+  "nome": "leste-modos",
+  "cfg": {
+   "lat": 52.3676,
+   "lon": 4.9041,
+   "satellites": [
+    {
+     "name": "AO-27",
+     "norad": 22825,
+     "down": 436.795,
+     "up": 145.85,
+     "tone": 0
+    },
+    {
+     "name": "LILAC2",
+     "norad": 40908,
+     "down": 437.2,
+     "up": 144.35,
+     "tone": 0
+    },
+    {
+     "name": "ISS FM",
+     "norad": 25544,
+     "down": 145.8,
+     "up": 0,
+     "tone": 0,
+     "mode": "FM"
+    },
+    {
+     "name": "ISSAPRS",
+     "norad": 25544,
+     "down": 145.825,
+     "up": 0,
+     "tone": 0,
+     "mode": "FM"
+    },
+    {
+     "name": "SONATE2",
+     "norad": 59112,
+     "down": 145.825,
+     "up": 0,
+     "tone": 0,
+     "mode": "FM"
+    },
+    {
+     "name": "AO-7",
+     "norad": 7530,
+     "down": 145.95,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    },
+    {
+     "name": "FO-29",
+     "norad": 24278,
+     "down": 435.85,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    },
+    {
+     "name": "RS-44",
+     "norad": 44909,
+     "down": 435.64,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    },
+    {
+     "name": "JO-97",
+     "norad": 43803,
+     "down": 145.865,
+     "up": 0,
+     "tone": 0,
+     "mode": "USB"
+    }
+   ]
+  },
+  "t0": 1797639634.067,
+  "days": 2,
+  "min_el": 3
+ }
+]

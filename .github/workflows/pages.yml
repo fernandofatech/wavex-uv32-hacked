@@ -57,6 +57,10 @@ jobs:
           mkdir -p build/pages/ferramenta
           cp index.html link.html LICENSE build/pages/ferramenta/
 
+      - name: TLEs dos satélites (reserva da página satelites.html)
+        continue-on-error: true
+        run: python3 site/tools/tles.py --out build/pages/dados/tle.json
+
       - name: Arquivos das versões para o assistente
         env:
           GH_TOKEN: ${{ github.token }}
