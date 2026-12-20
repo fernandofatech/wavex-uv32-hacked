@@ -16,7 +16,7 @@ The **Satellites** app (Sky & map group) shows the next passes, how long until e
 1. Choose with <kbd>▲</kbd> <kbd>▼</kbd> and press <kbd>OK</kbd>. You can go in before the satellite rises: the radio waits.
 2. The **sky map** <span class="selo ok">HX</span> shows the track (north up, horizon and 45 degrees): the green dot is where it rises, the square is where it is now.
 3. **Az** is where to point the antenna, **El** the elevation. **Doppler** is corrected automatically.
-4. On an FM satellite with an uplink, <kbd>PTT</kbd> transmits on the uplink with the right tone, always inside 144-148 or 430-440 MHz.
+4. On an FM satellite with an uplink, <kbd>PTT</kbd> transmits on the uplink with the right tone, always inside the amateur bands of the region chosen.
 5. <kbd>Back</kbd> goes back to the list.
 
 ## Updating the passes

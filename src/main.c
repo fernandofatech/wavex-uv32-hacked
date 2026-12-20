@@ -535,6 +535,8 @@ static uint32_t mix(uint32_t f, uint32_t b, uint32_t a)
 #define LG_BASE 0x1F9000u
 static uint32_t lg_n, lg_own, lg_idle;              /* strings in the pack; the chip was woken here (put to sleep later) */
 static uint8_t lang;                                /* 0 Portuguese, 1 English, 2 Spanish (Settings > Language) */
+static uint8_t hx_reg, reg_pick;                    /* HX 9.2: amateur region 0 BR, 1 R1, 2 R2, 3 R3 (REG_WORD); the one
+                                                       picked in Settings > Region, set only by OK after the warning */
 static char lg_b[33];
 static uint32_t xf_ok;
 static uint32_t xf_wake(void);
@@ -916,7 +918,7 @@ static inline const WxCfg *wxcfg(void)
 #error "WX_HACKED needs WX_PAGER=1"
 #endif
 #if WX_HACKED
-#define FW_TAG " HX2"                              /* Hacked Edition hx2, release hx-9.1.0 (credit: PU2TQF) */
+#define FW_TAG " HX3"                              /* Hacked Edition hx3, release hx-9.2.0 (credit: PU2TQF) */
 #else
 #define FW_TAG ""                                  /* test build letter ("" for a release) */
 #endif
@@ -1153,6 +1155,7 @@ static uint8_t cal_mic, cal_dcs, cal_ok;           /* 9.0: this radio's own fact
 static uint8_t beep_m, dcs_inv;                    /* 9.0: Settings > Beep (bit 0 keys, bit 1 talk permit); Settings > DCS TX: 1 = inverted */
 #define BEEP_WORD 238u
 #define LANG_WORD 241u                             /* HX 9.1: 0 (or blank) Portuguese, 1 English, 2 Spanish */
+#define REG_WORD 242u                              /* HX 9.2: 0 (or blank) Brazil, 1 Region 1, 2 Region 2, 3 Region 3 */
 #define SQT_WORD 240u                              /* 9.0: 1 = this radio has had its start on the Factory squelch */
 #define DCSI_WORD 239u
 #define MIC_GAIN  0x1Cu                           /* register 0x7D, low six bits: a UV-32's own calibration value
@@ -1263,9 +1266,17 @@ static uint32_t rxf(void)                          /* the frequency really liste
 static uint32_t tx_band_ok(uint32_t f)
 {
 #if WX_HACKED
-    /* Hacked Edition: the Brazilian amateur bands this radio covers, 2 m (144-148) and 70 cm (430-440).
-       Everything else (air, marine, services, PMR, FRS) is listen only. */
-    return (f >= 14400000u && f <= 14800000u) || (f >= 43000000u && f <= 44000000u);
+    /* Hacked Edition: only amateur bands, of the region chosen in Settings > Region (HX 9.2), in MHz, edges
+       included: Brazil (the default) and Region 3 2 m 144-148 and 70 cm 430-440, Region 1 144-146 and 430-440,
+       Region 2 144-148, 1.25 m 222-225 and 420-450. Everything else (air, marine, services, PMR, FRS) is listen
+       only. The lock stays: only the table changes. */
+    static const uint16_t hb[4][6] = { { 144, 148, 430, 440 }, { 144, 146, 430, 440 }, { 144, 148, 420, 450, 222, 225 },
+                                       { 144, 148, 430, 440 } };
+    const uint16_t *b = hb[hx_reg & 3u];
+    for (uint32_t i = 0; i < 6u; i += 2u)
+        if (f >= b[i] * 100000u && f <= b[i + 1u] * 100000u && b[i])
+            return 1;
+    return 0;
 #else
     uint32_t r;
     if ((f >= 14400000u && f <= 14800000u) || (f >= 22200000u && f <= 22500000u) || (f >= 42000000u && f <= 45000000u))
@@ -3804,6 +3815,7 @@ static void tool_key(uint32_t k, uint32_t back, uint32_t ok, uint32_t up, uint32
 enum { MI_BT, MI_MODE, MI_OFFS, MI_SQL, MI_STEP, MI_DEMOD, MI_FMW, MI_MON, MI_SIZE, MI_COLOR, MI_BATT, MI_GPS, MI_TZ, MI_SAVER, MI_CLOSE, MI_CTCSS, MI_DCS, MI_BL, MI_SPEAK, MI_SCAN, MI_SKIPS, MI_WX, MI_SQT, MI_ROGER, MI_MDC, MI_CID, MI_BURST, MI_BUSY, MI_TAIL, MI_VOX, MI_WIDE, MI_AUDIO, MI_TXOFF, MI_CHIP, MI_MIC, MI_SOUND, MI_KNOB, MI_BEEP, MI_DCSI, MI_BRI,
 #if WX_HACKED
        MI_LANG,                                    /* HX 9.1: Language, before Start-up */
+       MI_REGION,                                  /* HX 9.2: the amateur region (TX lock table) */
 #endif
        MI_BOOT, MI_COUNT, MI_BACKUP, MI_VOICE };
 #define MI_N ((stu_fl & 0x7Fu) ? (uint32_t)MI_COUNT : (uint32_t)MI_BOOT)   /* 8.5e: Start-up shows only while there is a Studio screen to remove */
@@ -3879,18 +3891,18 @@ static void menu_row(uint32_t i)
 {
     static const char *const label[MI_COUNT] = { "Bluetooth", "Mode", "Offset", "Squelch", "Step", "Modulation", "FM watch", "Monitor", "Size", "Colour", "TX power", "GPS", "Zone", "Saver", "Prio", "CTCSS", "DCS", "Light", "Speak", "Scan", "Skips", "WX alert", "Sq", "Roger", "MDC ID", "Caller ID", "1750 Hz", "Busy lock", "Tail cut", "VOX", "Wide RX", "Audio", "TX", "Chip", "Mic", "Sound", "Top knob", "Beep", "DCS TX", "Brightness",
 #if WX_HACKED
-        "Language",
+        "Language", "Region",
 #endif
         "Start-up" };
     static const char *const color[] = { "Cyan", "Green", "Yellow", "White", "Blue", "Studio", "AU Light" };
     static const uint16_t ico[MI_COUNT] = { C_BLUE, C_BLUE, C_ORNG, C_BLUE, C_GREEN, C_RED, C_BLUE, C_DIM, C_PURP, C_ORNG, C_ORNG, C_BLUE, C_GREEN, C_GREEN, C_RED, C_PURP, C_PURP, C_PURP, C_GREEN, C_GREEN, C_DIM, C_RED, C_BLUE, C_GREEN, C_ORNG, C_ORNG, C_BLUE, C_RED, C_PURP, C_GREEN, C_CYAN, C_RED, [MI_CHIP] = C_CYAN, [MI_MIC] = C_ORNG, [MI_SOUND] = C_GREEN, [MI_KNOB] = C_BLUE, [MI_BEEP] = C_GREEN, [MI_DCSI] = C_PURP, [MI_BRI] = C_YEL,
 #if WX_HACKED
-        [MI_LANG] = C_CYAN,
+        [MI_LANG] = C_CYAN, [MI_REGION] = C_RED,
 #endif
         [MI_BOOT] = C_PURP };
     static const uint8_t glyph[MI_COUNT] = { 0, 0, 5, 1, 5, 6, 6, 3, 12, 16, 0, 7, 2, 17, 11, 10, 10, 17, 13, 5, 11, 6, 1, 13, 0, 0, 13, 11, 10, 13, 6, 0, [MI_CHIP] = 6, [MI_MIC] = 13, [MI_SOUND] = 13, [MI_KNOB] = 5, [MI_BEEP] = 13, [MI_DCSI] = 10, [MI_BRI] = 17,
 #if WX_HACKED
-        [MI_LANG] = 13,
+        [MI_LANG] = 13, [MI_REGION] = 0,
 #endif
         [MI_BOOT] = 16 };
     uint32_t sel = i == menu_i, bg = sel ? C_SELR : C_TILE, n = 0;
@@ -3984,6 +3996,7 @@ static void menu_row(uint32_t i)
     case MI_BOOT:  v = boot_ask ? "Press again" : (stu_fl & 0x7Fu) ? "Studio" : "WaveX"; break;
 #if WX_HACKED
     case MI_LANG:  { static const char ln3[3][6] = { "PT-BR", "EN", "ES" }; v = ln3[lang]; break; }
+    case MI_REGION: { static const char *const rg[4] = { "Brazil", "ITU R1", "ITU R2", "ITU R3" }; v = rg[reg_pick & 3u]; break; }
 #endif
     case MI_SOUND: v = snd_wx ? "Classic" : "Clear"; break;
     case MI_MIC:   num[0] = (char)('0' + mic_level()); num[1] = 0; v = MIC_AUTO ? "Auto" : num; break;
@@ -4147,7 +4160,9 @@ static void tn_page_draw(void)
 static void menu_foot(void)                        /* the line is painted around its text, not under it (no flicker) */
 {
 #if WX_HACKED
-    const char *s = menu_i == MI_CID && cid ? "Disables Background Texts" : "WaveX " FW_VER FW_TAG "  por PU2TQF";   /* the edition's credit */
+    const char *s = menu_i == MI_CID && cid ? "Disables Background Texts"
+                    : menu_i == MI_REGION && reg_pick != hx_reg ? "Operate only with your licence"   /* HX 9.2: OK sets it */
+                    : "WaveX " FW_VER FW_TAG "  por PU2TQF";   /* the edition's credit */
 #else
     const char *s = menu_i == MI_CID && cid ? "Disables Background Texts" : "WaveX " FW_VER FW_TAG "  wavexradio.com";
 #endif
@@ -4156,7 +4171,7 @@ static void menu_foot(void)                        /* the line is painted around
     lcd_rect(0, 300, x, F_S8.h, C_BG);
     lcd_rect(x + w, 300, WIDTH - x - w, F_S8.h, C_BG);
     lcd_rect(0, 300u + F_S8.h, WIDTH, 20u - F_S8.h, C_BG);
-    text_c(&F_S8, 300, s, s[0] == 'D' ? C_ORNG : C_DIM, C_BG);
+    text_c(&F_S8, 300, s, s[0] != 'W' ? C_ORNG : C_DIM, C_BG);
 }
 
 static void menu_draw(void)
@@ -4192,6 +4207,9 @@ static void home_draw(void)
 static void menu_move(uint32_t down)
 {
     boot_ask = 0;
+#if WX_HACKED
+    reg_pick = hx_reg;                             /* HX 9.2: a region not confirmed is dropped */
+#endif
     uint32_t old = menu_i;
     menu_i = down ? (menu_i + 1 < MI_N ? menu_i + 1 : 0) : (menu_i ? menu_i - 1 : MI_N - 1u);
     if (menu_i < menu_top || menu_i >= menu_top + MENU_ROWS) {     /* the list scrolls */
@@ -12074,6 +12092,15 @@ static void on_key(uint32_t k)
                 menu_draw();
             }
         }
+        else if (menu_i == MI_REGION && (k == K_OK || k == K_P1 || k == K_P2)) {
+            /* HX 9.2: P1/P2 (or OK) pick the region, the line under the list warns; OK on a new one sets it */
+            if (k == K_OK && reg_pick != hx_reg)
+                of_put(REG_WORD, hx_reg = reg_pick);
+            else
+                reg_pick = (uint8_t)((reg_pick + (k == K_P1 ? 3u : 1u)) & 3u);
+            menu_row(menu_i);
+            menu_foot();
+        }
 #endif
         else if (k == K_OK || k == K_P2)
             menu_change(1);
@@ -12606,6 +12633,7 @@ static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: 
 {
     static const char *const lo[2][3] = { { "TX only on:", "144-148 430-440MHz", "Let go of PTT" },
                                           { "Limit 3:00 a press", "", "Let go of PTT" } };
+    static const char *const rb[4] = { "144-148 430-440MHz", "144-146 430-440MHz", "144-8/222-5/420-450", "144-148 430-440MHz" };   /* HX 9.2 */
     uint32_t r, f = tx_freq();
     const char *why = busy_lock && is_open && !mon ? "Channel busy" : wx_ptt ? "Alert ended" : tx_spent ? "3 min limit"
                       : mode == M_FM ? "FM radio mode" : mode == M_CH && (CH(ch).flags & CH_NOTX) ? "Listen-only chan."
@@ -12628,7 +12656,7 @@ static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: 
     tac_row(2, txing ? C_TEXT : C_ORNG);
     for (r = 0; r < 3u; r++) {
         ln_clear(21);
-        ln_str(0, lo[txing != 0][r]);
+        ln_str(0, !txing && r == 1u ? rb[hx_reg & 3u] : lo[txing != 0][r]);
         tac_row(3u + r, C_DIM);
     }
     return 1;
@@ -12970,6 +12998,7 @@ void main_c(void)
         volatile const uint16_t *pg = (volatile const uint16_t *)OF_PAGE;
         uint32_t h[2], woke = xf_wake();
         lang = pg[511] == OF_MAGIC && pg[LANG_WORD] <= 2u ? (uint8_t)pg[LANG_WORD] : 0u;
+        reg_pick = hx_reg = pg[511] == OF_MAGIC && pg[REG_WORD] <= 3u ? (uint8_t)pg[REG_WORD] : 0u;   /* HX 9.2 */
         xf_read(LG_BASE, (uint8_t *)h, 8);
         if (h[0] == 0x474C5857u && (h[1] & 0xFF0000u) == 0x10000u && (h[1] & 0xFFFFu) <= 3000u)   /* "WXLG", version 1 */
             lg_n = h[1] & 0xFFFFu;

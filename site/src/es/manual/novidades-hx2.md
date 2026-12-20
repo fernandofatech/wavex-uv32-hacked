@@ -9,7 +9,7 @@ order: 16
 > [!AVISO]
 > La hx2 se probó en el ordenador, en un emulador que ejecuta el propio firmware y **en un UV-32 real**.
 
-Ninguna tecla cambió de función y no se quitó ninguna función antigua. El bloqueo de transmisión (144-148 y 430-440 MHz), la voz apagada de fábrica y el firmware sin indicativo de nadie siguen iguales.
+Ninguna tecla cambió de función y no se quitó ninguna función antigua. El bloqueo de transmisión (144-148 y 430-440 MHz; la elección de región llegó en la hx3), la voz apagada de fábrica y el firmware sin indicativo de nadie siguen iguales.
 
 ## Portugués, inglés y español {#idioma}
 

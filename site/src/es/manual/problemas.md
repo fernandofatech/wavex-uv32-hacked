@@ -10,7 +10,7 @@ order: 31
 
 | Qué pasa | Qué hacer |
 | --- | --- |
-| `No TX here` | fuera de 144-148 o 430-440 MHz (ya con el desplazamiento), o canal solo de escucha. En la Hacked Edition, GMRS, PMR, FRS y aviación son solo recepción |
+| `No TX here` | fuera de las bandas de radioaficionado de la región elegida en Settings › Región (Brasil de fábrica: 144-148 y 430-440 MHz, ya con el desplazamiento), o canal solo de escucha. En la Hacked Edition, GMRS, PMR, FRS y aviación son solo recepción |
 | `TX off: Settings > TX` | Settings › TX = On |
 | `TX locked: this build` | se grabó como solo recepción: grabe de nuevo sin esa opción |
 | `Busy` | bloqueo por ocupado: espere o desactívelo en Settings › Busy lock |

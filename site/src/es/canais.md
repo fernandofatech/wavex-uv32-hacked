@@ -15,7 +15,7 @@ Abre la copia que guardó el [asistente desde el navegador](instalar-navegador.h
 > **Beta.** La grabación usa el mismo código del asistente, que aún no se probó en un radio. Antes de grabar, ten una copia reciente. Leer, editar y exportar no tocan el radio.
 
 > [!NOTA]
-> Transmisión solo en **144-148** y **430-440 MHz**. Un canal que transmitiría fuera de eso pasa a **solo recepción**, con un aviso en la fila. El firmware aplica el mismo bloqueo en el radio.
+> Transmisión solo en **144-148** y **430-440 MHz**. Un canal que transmitiría fuera de eso pasa a **solo recepción**, con un aviso en la fila. El firmware aplica el mismo bloqueo en el radio. El editor verifica con la tabla de Brasil; en el radio vale la región elegida en Settings › Región.
 
 <div id="ed-sem-serial" class="aviso nota" hidden><p>Este navegador no habla con el cable: puedes abrir, editar y exportar, pero para leer o grabar usa Chrome o Edge en un ordenador.</p></div>
 

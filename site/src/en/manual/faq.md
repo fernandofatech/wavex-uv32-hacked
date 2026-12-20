@@ -12,11 +12,11 @@ order: 32
 
 ## What changes compared to WaveX?
 
-Brazilian transmit lock (144-148 and 430-440 MHz only), clean dark look, app list in four groups, home screen panel with signal history and next satellite, sky map for satellites, Bands, CW, Pager and SOS apps, scanning by band type, FM radio that comes back after a beep, faster Hunt and a startup with Beethoven. The games were removed. See [Releases](../versoes.html).
+Amateur transmit lock (Brazil by default, 144-148 and 430-440 MHz; since hx3 with a choice of region), clean dark look, app list in four groups, home screen panel with signal history and next satellite, sky map for satellites, Bands, CW, Pager and SOS apps, scanning by band type, FM radio that comes back after a beep, faster Hunt and a startup with Beethoven. The games were removed. See [Releases](../versoes.html).
 
 ## Can other bands be unlocked?
 
-No. The lock is part of the firmware and no setting changes it. Anyone who needs the US bands can use the original WaveX. Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.
+No. The lock is part of the firmware and no setting turns it off. Since hx3 you can pick the **amateur region** (Settings › Region: Brazil, the default, or ITU R1, R2 or R3), but every region transmits only on amateur bands; only the table changes. See [the region](transmitir.html#regiao). Everyone operates within their own licence.
 
 ## Do I need a license?
 

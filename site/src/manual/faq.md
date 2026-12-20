@@ -12,11 +12,11 @@ order: 32
 
 ## O que muda em relação ao WaveX?
 
-Trava de transmissão brasileira (só 144-148 e 430-440 MHz), visual limpo e escuro, lista de apps em quatro grupos, painel da tela inicial com histórico do sinal e próximo satélite, mapa do céu nos satélites, apps Bands, CW, Pager e SOS, varredura por tipo de faixa, rádio FM que volta depois de um bipe, Hunt mais rápido e abertura com Beethoven. Saíram os jogos. Veja [Versões](../versoes.html).
+Trava de transmissão de radioamador (Brasil de fábrica, 144-148 e 430-440 MHz; desde a hx3 com escolha de região), visual limpo e escuro, lista de apps em quatro grupos, painel da tela inicial com histórico do sinal e próximo satélite, mapa do céu nos satélites, apps Bands, CW, Pager e SOS, varredura por tipo de faixa, rádio FM que volta depois de um bipe, Hunt mais rápido e abertura com Beethoven. Saíram os jogos. Veja [Versões](../versoes.html).
 
 ## Dá para liberar outras faixas?
 
-Não. A trava faz parte do firmware e nenhum ajuste muda. Quem precisa das faixas americanas pode usar o WaveX original.
+Não. A trava faz parte do firmware e nenhum ajuste a desliga. Desde a hx3 dá para escolher a **região de radioamador** (Settings › Região: Brasil, que é o padrão, UIT R1, R2 ou R3), mas toda região transmite só em faixas de radioamador; só muda a tabela. Veja [a região](transmitir.html#regiao). Cada um opera dentro da própria licença.
 
 ## Preciso de licença?
 

@@ -1,6 +1,6 @@
 ---
 title: UV-32 Hacked Edition
-description: WaveX em português para o UV-32. Visual limpo, apps em quatro grupos, satélites com mapa do céu, faixas brasileiras, instalação pelo navegador e transmissão só em 144-148 e 430-440 MHz.
+description: WaveX em português para o UV-32. Visual limpo, apps em quatro grupos, satélites com mapa do céu, faixas brasileiras, instalação pelo navegador e transmissão só em faixas de radioamador (Brasil de fábrica: 144-148 e 430-440 MHz).
 nav: inicio
 wide: yes
 ---
@@ -14,7 +14,7 @@ wide: yes
 <p class="lead">Visual limpo, apps em quatro grupos, satélites com mapa do céu e uma trava que só deixa transmitir nas faixas de radioamador. Você grava e personaliza pelo navegador, sem instalar nada.</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Instalar pelo navegador</a>
-<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
+<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis e aberto (GPL-3.0)</li>
@@ -71,10 +71,10 @@ wide: yes
 <span class="selo-faixa" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
 <div>
 <h2>Só transmite onde o radioamador pode</h2>
-<p><strong>O PTT só funciona nas faixas de radioamador do Brasil.</strong> Aviação, marítimo, serviços, PMR e todo o resto são só recepção.</p>
+<p><strong>O PTT só funciona nas faixas de radioamador da região escolhida (Brasil de fábrica).</strong> Aviação, marítimo, serviços, PMR e todo o resto são só recepção.</p>
 <div class="faixas-tx"><span>144 a 148 MHz</span><span>430 a 440 MHz</span><span class="rx">o resto: só recepção</span></div>
 <ul>
-<li>Nenhum ajuste libera outras faixas. A opção de faixa de fábrica do WaveX nunca é oferecida.</li>
+<li>Nenhum ajuste libera faixas fora do radioamador. Desde a hx3, Settings › Região escolhe a tabela (Brasil, UIT R1, R2 ou R3), com aviso para confirmar. A faixa de fábrica do WaveX nunca é oferecida.</li>
 <li>A conferência vale para a frequência que sai de verdade, com o desvio da repetidora, e também para CW, DTMF, APRS e satélites.</li>
 <li><strong>No UV-32 não existe volta ao firmware de fábrica.</strong> Leia a página de instalação antes de gravar.</li>
 </ul>
@@ -100,7 +100,7 @@ wide: yes
 <h3>As que mais aparecem</h3>
 <details><summary>Dá para voltar ao firmware da Baofeng?</summary><p>Não. O UV-32 não entrega uma cópia do firmware original. Depois de gravar, ele fica no WaveX, e dá para gravar de novo qualquer versão.</p></details>
 <details><summary>Onde ponho o meu indicativo?</summary><p>No passo 4 do assistente. Ele vai pelo cabo e fica só no seu rádio; o firmware publicado não traz indicativo de ninguém.</p></details>
-<details><summary>Dá para liberar outras faixas?</summary><p>Não. A trava faz parte do firmware e nenhum ajuste a desliga.</p></details>
+<details><summary>Dá para liberar outras faixas?</summary><p>Não. A trava faz parte do firmware e nenhum ajuste a desliga. A região de radioamador (Settings › Região) só troca a tabela de faixas de radioamador; cada um opera dentro da própria licença.</p></details>
 <a class="link-seta" href="manual/faq.html">Todas as perguntas <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 </div>

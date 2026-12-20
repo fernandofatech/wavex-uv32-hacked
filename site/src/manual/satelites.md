@@ -16,7 +16,7 @@ O app **Satellites** (grupo Sky & map) mostra as próximas passagens, quanto fal
 1. Escolha com <kbd>▲</kbd> <kbd>▼</kbd> e aperte <kbd>OK</kbd>. Pode entrar antes de o satélite nascer: o rádio fica esperando.
 2. O **mapa do céu** <span class="selo ok">HX</span> mostra o caminho (norte para cima, horizonte e 45 graus): o ponto verde é onde ele nasce, o quadrado é onde ele está agora.
 3. **Az** é para onde apontar a antena, **El** a altura. O **Doppler** é corrigido sozinho.
-4. Num satélite FM com subida, o <kbd>PTT</kbd> transmite no uplink com o tom certo, sempre dentro de 144-148 ou 430-440 MHz.
+4. Num satélite FM com subida, o <kbd>PTT</kbd> transmite no uplink com o tom certo, sempre dentro das faixas de radioamador da região escolhida.
 5. <kbd>Back</kbd> volta para a lista.
 
 ## Atualizar as passagens

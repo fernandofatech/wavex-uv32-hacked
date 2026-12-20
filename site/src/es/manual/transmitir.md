@@ -1,6 +1,6 @@
 ---
 title: Transmitir
-description: El bloqueo de transmisión de la Hacked Edition del UV-32 (solo 144-148 y 430-440 MHz), potencia, desplazamiento de repetidora, tonos CTCSS y DCS, 1750 Hz, roger y mensajes de rechazo.
+description: El bloqueo de transmisión de la Hacked Edition del UV-32 (solo bandas de radioaficionado de la región elegida, Brasil de fábrica: 144-148 y 430-440 MHz), potencia, desplazamiento de repetidora, tonos CTCSS y DCS, 1750 Hz, roger y mensajes de rechazo.
 group: Uso diario
 order: 14
 ---
@@ -10,9 +10,24 @@ Mantenga el <kbd>PTT</kbd> y hable; suéltelo para escuchar. La línea del nombr
 
 ## Dónde transmite <span class="selo ok">HX</span>
 
-Solo en **144 a 148 MHz** y **430 a 440 MHz**, las bandas de radioaficionado de Brasil que cubre el UV-32. La verificación se hace en la frecuencia que realmente sale, ya con el desplazamiento de la repetidora. Aviación, marina, servicios, PMR, FRS y todo lo demás son **solo recepción**: el PTT muestra `No TX here` y el panel inferior dice `RX only`.
+Solo en bandas de radioaficionado, las de la **región** elegida en <kbd>OK</kbd> › Settings › **Región** (desde la hx3). De fábrica la región es **Brasil**: **144 a 148 MHz** y **430 a 440 MHz**. La verificación se hace en la frecuencia que realmente sale, ya con el desplazamiento de la repetidora. Aviación, marina, servicios, PMR, FRS y todo lo demás son **solo recepción**: el PTT muestra `No TX here` y el panel inferior dice `RX only`.
 
-El WaveX original permite transmitir también en 222-225 MHz, 420-450 MHz y GMRS. La Hacked Edition quita eso, a propósito, y ningún ajuste lo devuelve.
+El WaveX original permite también GMRS y la banda de fábrica. La Hacked Edition se queda en las bandas de radioaficionado de la región elegida, a propósito: GMRS y la banda de fábrica nunca vuelven.
+
+### Región de radioaficionado (hx3) {#regiao}
+
+El bloqueo no se quita: el radio sigue transmitiendo solo dentro de bandas de radioaficionado. **Región** solo cambia la tabla. La recepción sigue libre.
+
+| Región | Transmite en |
+| --- | --- |
+| Brasil (de fábrica) | 144-148 y 430-440 MHz |
+| UIT R1 (Europa, África) | 144-146 y 430-440 MHz |
+| UIT R2 (Américas) | 144-148, 222-225 y 420-450 MHz |
+| UIT R3 (Asia, Oceanía) | 144-148 y 430-440 MHz |
+
+Para cambiarla: <kbd>OK</kbd> › Settings, página 9 (tecla <kbd>9</kbd>), fila **Región**. <kbd>P2</kbd> o <kbd>P1</kbd> eligen; la línea de abajo muestra, en naranja, **Opere solo segun su licencia**. <kbd>OK</kbd> confirma y graba. Salir de la fila sin <kbd>OK</kbd> deja la región anterior. La verificación vale también para CW, DTMF, APRS y satélites. 50-54 MHz no entra: el UV-32 no transmite ahí.
+
+No existe región, menú ni contraseña que habilite transmitir fuera de bandas de radioaficionado, y la banda de fábrica de WaveX nunca se ofrece. **Cada uno opera dentro de su propia licencia.**
 
 ¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.
 
@@ -52,7 +67,7 @@ Settings › **CTCSS** o **DCS**: tono de recepción y de transmisión en línea
 
 | Mensaje | Por qué |
 | --- | --- |
-| `No TX here` | fuera de 144-148 y 430-440 MHz (ya con el desplazamiento), o canal solo de escucha |
+| `No TX here` | fuera de las bandas de radioaficionado de la región elegida (ya con el desplazamiento), o canal solo de escucha |
 | `TX off: Settings > TX` | Settings › TX está en Off |
 | `TX locked: this build` | firmware grabado como solo recepción |
 | `Busy` | bloqueo por ocupado activado y hay señal |

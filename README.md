@@ -1,6 +1,6 @@
-> **UV-32 Hacked Edition (branch `hacked`).** This fork transmits only on the Brazilian amateur bands, 144-148 and 430-440 MHz; outside Brazil, follow your own country's rules. Manual, browser installer and releases in English: <https://uv32.moretes.com/en/>
+> **UV-32 Hacked Edition (branch `hacked`).** This fork transmits only on amateur bands: by default Brazil's, 144-148 and 430-440 MHz. Since hx3 (hx-9.2.0) Settings > Region picks the amateur region (Brazil, ITU Region 1 144-146/430-440, Region 2 144-148/222-225/420-450, Region 3 144-148/430-440), with a warning to confirm; the lock stays, only the table changes. Operate only within your own licence. Manual, browser installer and releases in English: <https://uv32.moretes.com/en/>
 >
-> **Español.** Este fork transmite solo en las bandas de radioaficionado de Brasil, 144-148 y 430-440 MHz; fuera de Brasil, siga las reglas de su país. Manual, instalación desde el navegador y versiones en español: <https://uv32.moretes.com/es/>
+> **Español.** Este fork transmite solo en bandas de radioaficionado: por defecto las de Brasil, 144-148 y 430-440 MHz. Desde la hx3 (hx-9.2.0) Ajustes > Región elige la región de radioaficionado (Brasil, UIT Región 1, 2 o 3), con un aviso para confirmar; el bloqueo sigue, solo cambia la tabla. Opere solo dentro de su licencia. Manual, instalación desde el navegador y versiones en español: <https://uv32.moretes.com/es/>
 >
 > **Português.** Manual, instalação pelo navegador e versões: <https://uv32.moretes.com/>
 

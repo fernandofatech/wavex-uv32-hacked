@@ -9,7 +9,7 @@ kicker: Quem faz
 
 ## Sobre o autor
 
-A **Hacked Edition** é feita por **Fernando Moretes, PU2TQF**, radioamador e arquiteto de soluções. Ela é uma edição brasileira do WaveX, com a trava de transmissão nas faixas de radioamador do Brasil. Outros projetos dele estão em [Outros projetos](projetos.html).
+A **Hacked Edition** é feita por **Fernando Moretes, PU2TQF**, radioamador e arquiteto de soluções. Ela é uma edição brasileira do WaveX, com a trava de transmissão nas faixas de radioamador (Brasil de fábrica, com escolha de região desde a hx3). Outros projetos dele estão em [Outros projetos](projetos.html).
 
 ## O WaveX
 

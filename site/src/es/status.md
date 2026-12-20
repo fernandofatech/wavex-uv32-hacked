@@ -11,6 +11,7 @@ Lo que cada versión ya pasó. "En un radio" quiere decir un UV-32 grabado por e
 
 | Versión | Base | Cómo se probó |
 | --- | --- | --- |
+| hx3 (hx-9.2.0) | WaveX 9.0 | probada en el ordenador y en el emulador; aún no en un radio |
 | hx2 (hx-9.1.1) | WaveX 9.0 | <span class="selo ok">sí, en un radio</span> |
 | hx1 (hx-9.0.1) | WaveX 9.0 | <span class="selo ok">sí, en un radio</span> |
 

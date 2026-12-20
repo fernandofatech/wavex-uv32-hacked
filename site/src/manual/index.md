@@ -30,7 +30,7 @@ Este manual cobre o **WaveX 9.0 Hacked Edition (hx1)** no Baofeng UV-32. A base 
 | [Tela inicial](tela-inicial.html) | barra de cima, cartão, painel de baixo |
 | [Canais e VFO](canais-e-vfo.html) | digitar frequência, canais, zonas, menu do canal |
 | [Varredura](varredura.html) | varrer canais e VFO, pular, grupos de faixa |
-| [Transmitir](transmitir.html) | a trava brasileira, repetidoras, tons, potência |
+| [Transmitir](transmitir.html) | a trava e a região de radioamador, repetidoras, tons, potência |
 | [Lados A e B, rádio FM](lados-e-fm.html) | dual watch, FM comercial, FM watch |
 | [Apps](apps.html) | os 23 apps nos quatro grupos |
 | [Satélites](satelites.html) | passagens, mapa do céu, Doppler, uplink |

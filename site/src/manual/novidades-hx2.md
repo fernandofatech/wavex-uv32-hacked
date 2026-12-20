@@ -9,7 +9,7 @@ order: 16
 > [!AVISO]
 > A hx2 foi testada no computador, num emulador que roda o próprio firmware e **num UV-32 de verdade**.
 
-Nenhuma tecla mudou de função e nenhuma função antiga saiu. A trava de transmissão (144-148 e 430-440 MHz), a voz desligada de fábrica e o firmware sem indicativo de ninguém continuam iguais.
+Nenhuma tecla mudou de função e nenhuma função antiga saiu. A trava de transmissão (144-148 e 430-440 MHz; a escolha de região veio na hx3), a voz desligada de fábrica e o firmware sem indicativo de ninguém continuam iguais.
 
 ## Português, inglês e espanhol {#idioma}
 

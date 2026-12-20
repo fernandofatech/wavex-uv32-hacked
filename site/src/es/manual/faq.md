@@ -12,11 +12,11 @@ order: 32
 
 ## ¿Qué cambia con respecto a WaveX?
 
-Bloqueo de transmisión brasileño (solo 144-148 y 430-440 MHz), aspecto limpio y oscuro, lista de apps en cuatro grupos, panel de la pantalla de inicio con historial de la señal y próximo satélite, mapa del cielo en los satélites, apps Bands, CW, Pager y SOS, escaneo por tipo de banda, radio FM que vuelve después de un pitido, Hunt más rápido e inicio con Beethoven. Salieron los juegos. Vea [Versiones](../versoes.html).
+Bloqueo de transmisión de radioaficionado (Brasil de fábrica, 144-148 y 430-440 MHz; desde la hx3 con elección de región), aspecto limpio y oscuro, lista de apps en cuatro grupos, panel de la pantalla de inicio con historial de la señal y próximo satélite, mapa del cielo en los satélites, apps Bands, CW, Pager y SOS, escaneo por tipo de banda, radio FM que vuelve después de un pitido, Hunt más rápido e inicio con Beethoven. Salieron los juegos. Vea [Versiones](../versoes.html).
 
 ## ¿Se pueden habilitar otras bandas?
 
-No. El bloqueo es parte del firmware y ningún ajuste lo cambia. Quien necesite las bandas estadounidenses puede usar el WaveX original. ¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.
+No. El bloqueo es parte del firmware y ningún ajuste lo desactiva. Desde la hx3 se puede elegir la **región de radioaficionado** (Settings › Región: Brasil, que es el valor de fábrica, o UIT R1, R2 o R3), pero toda región transmite solo en bandas de radioaficionado; solo cambia la tabla. Vea [la región](transmitir.html#regiao). Cada uno opera dentro de su propia licencia.
 
 ## ¿Necesito licencia?
 

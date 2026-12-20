@@ -15,7 +15,7 @@ Abra o backup que o [assistente pelo navegador](instalar-navegador.html) salvou 
 > **Beta.** A gravação usa o mesmo código do assistente, que ainda não foi testado num rádio. Antes de gravar, tenha um backup recente. Ler, editar e exportar não mexem no rádio.
 
 > [!NOTA]
-> Transmissão só em **144-148** e **430-440 MHz**. Um canal que transmitiria fora disso vira **só recepção**, com um aviso na linha. O firmware faz a mesma trava no rádio.
+> Transmissão só em **144-148** e **430-440 MHz**. Um canal que transmitiria fora disso vira **só recepção**, com um aviso na linha. O firmware faz a mesma trava no rádio. O editor confere pela tabela do Brasil; no rádio vale a região escolhida em Settings › Região.
 
 <div id="ed-sem-serial" class="aviso nota" hidden><p>Este navegador não fala com o cabo: dá para abrir, editar e exportar, mas para ler ou gravar use o Chrome ou o Edge num computador.</p></div>
 

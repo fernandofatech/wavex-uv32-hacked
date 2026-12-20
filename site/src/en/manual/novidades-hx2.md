@@ -9,7 +9,7 @@ order: 16
 > [!AVISO]
 > hx2 was tested on the computer, in an emulator that runs the firmware itself and **on a real UV-32**.
 
-No key changed its job and no old feature was removed. The transmit lock (144-148 and 430-440 MHz), voice off by default and a firmware with nobody's call sign stay the same.
+No key changed its job and no old feature was removed. The transmit lock (144-148 and 430-440 MHz; the choice of region came in hx3), voice off by default and a firmware with nobody's call sign stay the same.
 
 ## Portuguese, English and Spanish {#idioma}
 

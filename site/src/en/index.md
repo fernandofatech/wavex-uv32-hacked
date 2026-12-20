@@ -1,6 +1,6 @@
 ---
 title: UV-32 Hacked Edition
-description: WaveX for the UV-32, Brazilian edition. Clean look, apps in four groups, satellites with a sky map, Brazilian bands, installation from the browser and transmission only on 144-148 and 430-440 MHz.
+description: WaveX for the UV-32, Brazilian edition. Clean look, apps in four groups, satellites with a sky map, Brazilian bands, installation from the browser and transmission only on amateur bands (Brazil by default: 144-148 and 430-440 MHz).
 nav: inicio
 wide: yes
 ---
@@ -14,7 +14,7 @@ wide: yes
 <p class="lead">Clean look, apps in four groups, satellites with a sky map and a lock that only allows transmitting on the amateur bands. You flash and customize it from the browser, with nothing to install.</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Install from the browser</a>
-<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
+<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Free and open (GPL-3.0)</li>
@@ -71,7 +71,7 @@ wide: yes
 <span class="selo-faixa" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
 <div>
 <h2>It only transmits where hams are allowed to</h2>
-<p><strong>PTT only works on the Brazilian amateur bands.</strong> Airband, marine, services, PMR and everything else are receive only.</p>
+<p><strong>PTT only works on the amateur bands of the region chosen (Brazil by default).</strong> Airband, marine, services, PMR and everything else are receive only.</p>
 <div class="faixas-tx"><span>144 to 148 MHz</span><span>430 to 440 MHz</span><span class="rx">everything else: receive only</span></div>
 <ul>
 <li>No setting unlocks other bands. The WaveX factory band option is never offered.</li>
@@ -101,7 +101,7 @@ wide: yes
 <h3>The most common ones</h3>
 <details><summary>Can I go back to the Baofeng firmware?</summary><p>No. The UV-32 does not hand over a copy of the original firmware. Once flashed, it stays on WaveX, and you can flash any version again.</p></details>
 <details><summary>Where do I put my callsign?</summary><p>In step 4 of the assistant. It goes over the cable and stays only on your radio; the published firmware carries nobody's callsign.</p></details>
-<details><summary>Can other bands be unlocked?</summary><p>No. The lock is part of the firmware and no setting turns it off. Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.</p></details>
+<details><summary>Can other bands be unlocked?</summary><p>No. The lock is part of the firmware and no setting turns it off. The amateur region (Settings › Region) only switches the table of amateur bands. Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.</p></details>
 <a class="link-seta" href="manual/faq.html">All questions <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 </div>

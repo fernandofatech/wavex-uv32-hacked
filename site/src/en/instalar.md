@@ -64,7 +64,7 @@ To the Baofeng firmware: **you can't**. For the original WaveX, use the [WaveX p
 
 ## Release files {#downloads}
 
-The newest release is **[hx-9.1.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1)** (hx2, tested on a radio), with the `idiomas-hx.lng` language pack (`wx.py lang` or the installer). The previous one is hx-9.0.1; the others are on the [releases page](https://github.com/fernandofatech/wavex-uv32-hacked/releases).
+The newest release is **[hx-9.2.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0)** (hx3, amateur region; tested on the computer and in the emulator, not yet on a radio), with the `idiomas-hx.lng` language pack (`wx.py lang` or the installer). The one tested on a radio is [hx-9.1.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1) (hx2). Before it came hx-9.0.1; the others are on the [releases page](https://github.com/fernandofatech/wavex-uv32-hacked/releases).
 
 | File | What it is |
 | --- | --- |

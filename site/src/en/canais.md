@@ -15,7 +15,7 @@ Open the backup the [browser installer](instalar-navegador.html) saved (the 2 MB
 > **Beta.** Writing uses the same code as the installer, which has not been tested on a radio yet. Have a recent backup before writing. Reading, editing and exporting do not touch the radio.
 
 > [!NOTA]
-> Transmit only on **144-148** and **430-440 MHz**. A channel that would transmit outside them becomes **receive only**, with a note on the row. The firmware enforces the same lock on the radio.
+> Transmit only on **144-148** and **430-440 MHz**. A channel that would transmit outside them becomes **receive only**, with a note on the row. The firmware enforces the same lock on the radio. The editor checks against the Brazilian table; on the radio the region chosen in Settings › Region applies.
 
 <div id="ed-sem-serial" class="aviso nota" hidden><p>This browser cannot talk to the cable: you can open, edit and export, but to read or write use Chrome or Edge on a computer.</p></div>
 

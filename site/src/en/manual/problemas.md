@@ -10,7 +10,7 @@ order: 31
 
 | What happens | What to do |
 | --- | --- |
-| `No TX here` | outside 144-148 or 430-440 MHz (offset included), or a receive-only channel. In the Hacked Edition, GMRS, PMR, FRS and airband are receive only |
+| `No TX here` | outside the amateur bands of the region chosen in Settings › Region (Brazil by default: 144-148 and 430-440 MHz, offset included), or a receive-only channel. In the Hacked Edition, GMRS, PMR, FRS and airband are receive only |
 | `TX off: Settings > TX` | Settings › TX = On |
 | `TX locked: this build` | it was flashed as receive only: flash again without that option |
 | `Busy` | busy lock: wait, or turn it off in Settings › Busy lock |

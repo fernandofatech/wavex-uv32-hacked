@@ -12,8 +12,21 @@ Los archivos están en la [página de versiones de GitHub](https://github.com/fe
 
 | Versión | Fecha | Base | ¿Probada en un radio? |
 | --- | --- | --- | --- |
+| [hx3 (hx-9.2.0)](#hx3) | 20/12/2026 | WaveX 9.0 | <span class="selo teste">probada en el ordenador y en el emulador</span> |
 | [hx2 (hx-9.1.1)](#hx2) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">probado en un radio</span> |
 | [hx1 (hx-9.0.1)](#hx1) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">sí, por el cable con wx.py</span>; instalación desde el navegador <span class="selo beta">beta</span> |
+
+## hx3: región de radioaficionado {#hx3}
+
+Probada en el ordenador y en el emulador (`tools/hxemu.py`, que ejecuta el propio firmware), **aún no grabada en un radio**. Lo demás es igual a la hx2.
+
+- **Región** (<kbd>OK</kbd> › Settings, página 9): Brasil (por defecto, 144-148 y 430-440 MHz), UIT R1 (144-146 y 430-440), UIT R2 (144-148, 222-225 y 420-450) y UIT R3 (144-148 y 430-440).
+- El bloqueo no se quita: el TX sigue solo en bandas de radioaficionado, solo cambia la tabla. La recepción sigue libre.
+- Cambiarla pide confirmación: la línea de abajo muestra **Opere solo segun su licencia** y solo <kbd>OK</kbd> graba.
+- La pantalla de TX rechazado muestra las bandas de la región elegida.
+- Archivos: `wavex-uv32-9.0-hacked-edition-hx3.bin` y el paquete `idiomas-hx.lng` nuevo, en la [versión hx-9.2.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0).
+
+Detalles en [Transmitir](manual/transmitir.html#regiao).
 
 ## hx2: tres idiomas y pantalla de transmisión {#hx2}
 

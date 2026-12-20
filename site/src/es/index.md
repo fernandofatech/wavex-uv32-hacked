@@ -1,6 +1,6 @@
 ---
 title: UV-32 Hacked Edition
-description: WaveX para el UV-32, edición brasileña. Diseño limpio, apps en cuatro grupos, satélites con mapa del cielo, bandas brasileñas, instalación desde el navegador y transmisión solo en 144-148 y 430-440 MHz.
+description: WaveX para el UV-32, edición brasileña. Diseño limpio, apps en cuatro grupos, satélites con mapa del cielo, bandas brasileñas, instalación desde el navegador y transmisión solo en bandas de radioaficionado (Brasil de fábrica: 144-148 y 430-440 MHz).
 nav: inicio
 wide: yes
 ---
@@ -14,7 +14,7 @@ wide: yes
 <p class="lead">Diseño limpio, apps en cuatro grupos, satélites con mapa del cielo y un bloqueo que solo permite transmitir en las bandas de radioaficionado. Usted graba y personaliza desde el navegador, sin instalar nada.</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Instalar desde el navegador</a>
-<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.1.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar</a>
+<a class="botao grande" href="https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Gratis y abierto (GPL-3.0)</li>
@@ -71,7 +71,7 @@ wide: yes
 <span class="selo-faixa" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
 <div>
 <h2>Solo transmite donde el radioaficionado puede</h2>
-<p><strong>El PTT solo funciona en las bandas de radioaficionado de Brasil.</strong> Aviación, marina, servicios, PMR y todo lo demás son solo recepción.</p>
+<p><strong>El PTT solo funciona en las bandas de radioaficionado de la región elegida (Brasil de fábrica).</strong> Aviación, marina, servicios, PMR y todo lo demás son solo recepción.</p>
 <div class="faixas-tx"><span>144 a 148 MHz</span><span>430 a 440 MHz</span><span class="rx">el resto: solo recepción</span></div>
 <ul>
 <li>Ningún ajuste habilita otras bandas. La opción de banda de fábrica del WaveX nunca se ofrece.</li>
@@ -101,7 +101,7 @@ wide: yes
 <h3>Las más frecuentes</h3>
 <details><summary>¿Se puede volver al firmware de Baofeng?</summary><p>No. El UV-32 no entrega una copia del firmware original. Después de grabar, queda en WaveX, y se puede grabar de nuevo cualquier versión.</p></details>
 <details><summary>¿Dónde pongo mi indicativo?</summary><p>En el paso 4 del asistente. Va por el cable y queda solo en su radio; el firmware publicado no trae el indicativo de nadie.</p></details>
-<details><summary>¿Se pueden habilitar otras bandas?</summary><p>No. El bloqueo es parte del firmware y ningún ajuste lo desactiva.</p></details>
+<details><summary>¿Se pueden habilitar otras bandas?</summary><p>No. El bloqueo es parte del firmware y ningún ajuste lo desactiva. La región de radioaficionado (Settings › Región) solo cambia la tabla de bandas de radioaficionado; cada uno opera dentro de su propia licencia.</p></details>
 <a class="link-seta" href="manual/faq.html">Todas las preguntas <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 </div>
