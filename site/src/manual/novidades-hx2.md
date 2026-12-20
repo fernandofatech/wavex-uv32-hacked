@@ -7,7 +7,7 @@ order: 16
 # Novidades da hx2 <span class="selo teste">hx2</span>
 
 > [!AVISO]
-> A hx2 foi testada no computador e num emulador que roda o próprio firmware, **ainda não num rádio**. Se você não quer ser o primeiro, fique na hx1, que foi testada num UV-32.
+> A hx2 foi testada no computador, num emulador que roda o próprio firmware e **num UV-32 de verdade**.
 
 Nenhuma tecla mudou de função e nenhuma função antiga saiu. A trava de transmissão (144-148 e 430-440 MHz), a voz desligada de fábrica e o firmware sem indicativo de ninguém continuam iguais.
 

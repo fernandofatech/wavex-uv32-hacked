@@ -9,7 +9,7 @@ wide: yes
 <div class="grade-fundo" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-txt">
-<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>hx2</b> tested in the emulator, not on a radio yet · hx1 tested on a radio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>hx2</b> tested on a real UV-32</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>The UV-32 with WaveX, <span class="grad">Brazilian edition</span></h1>
 <p class="lead">Clean look, apps in four groups, satellites with a sky map and a lock that only allows transmitting on the amateur bands. You flash and customize it from the browser, with nothing to install.</p>
 <div class="acoes">
@@ -90,7 +90,7 @@ wide: yes
 <h3>Where we are</h3>
 <p>Each release says what was tested on a real radio.</p>
 <ul class="mini-versoes">
-<li><b>hx2</b><span>Portuguese, English and Spanish; transmit screen</span><span class="selo teste">emulator only</span></li>
+<li><b>hx2</b><span>Portuguese, English and Spanish; transmit screen</span><span class="selo ok">tested on a radio</span></li>
 <li><b>hx1</b><span>First public release, on WaveX 9.0</span><span class="selo ok">on the radio</span></li>
 <li><b>web</b><span>Installation and customization from the browser</span><span class="selo beta">beta</span></li>
 </ul>

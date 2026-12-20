@@ -18,9 +18,9 @@ What each version has been through. "On a radio" means a UV-32 flashed over the 
 
 | Tool | State |
 | --- | --- |
-| Browser installer (backup, install, voice, Studio) | <span class="selo beta">not on a radio yet</span> |
+| Browser installer (backup, install, voice, Studio) | <span class="selo ok">tested on a radio</span> |
 | Channel editor: read, edit, export | tested on a computer (Node tests against `wx.py`) |
-| Channel editor: write to the radio | <span class="selo beta">not on a radio yet</span> (the same path as `wx.py channels`) |
+| Channel editor: write to the radio | <span class="selo ok">tested on a radio</span> (the same path as `wx.py channels`) |
 
 ## CI {#ci}
 

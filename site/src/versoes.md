@@ -12,12 +12,12 @@ Os arquivos ficam na [página de versões do GitHub](https://github.com/fernando
 
 | Versão | Data | Base | Testada num rádio? |
 | --- | --- | --- | --- |
-| [hx2 (hx-9.1.1)](#hx2) | 19/12/2026 | WaveX 9.0 | <span class="selo teste">no computador e no emulador, ainda não num rádio</span> |
+| [hx2 (hx-9.1.1)](#hx2) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">testado num rádio</span> |
 | [hx1 (hx-9.0.1)](#hx1) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">sim, pelo cabo com o wx.py</span>; instalação pelo navegador <span class="selo beta">beta</span> |
 
 ## hx2: três idiomas e tela de transmissão {#hx2}
 
-Testada no computador e num emulador que roda o próprio firmware, **ainda não num rádio**.
+Testada no computador, num emulador que roda o próprio firmware e **num UV-32 de verdade** (todos os apps, VFO, canais, zonas, varredura e FM).
 
 - **Português, inglês e espanhol** em <kbd>OK</kbd> › Settings, página 9, Idioma. As palavras ficam no pacote `idiomas-hx.lng` (13 KB, em 0x1F9000); sem ele o rádio mostra inglês. O assistente manda o pacote logo depois de gravar.
 - **Medidor de 20 blocos** com o pico dos últimos 2 s em amarelo.

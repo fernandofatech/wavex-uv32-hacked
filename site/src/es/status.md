@@ -18,9 +18,9 @@ Lo que cada versión ya pasó. "En un radio" quiere decir un UV-32 grabado por e
 
 | Herramienta | Estado |
 | --- | --- |
-| Asistente desde el navegador (copia, instalar, voz, Studio) | <span class="selo beta">aún no en un radio</span> |
+| Asistente desde el navegador (copia, instalar, voz, Studio) | <span class="selo ok">probado en un radio</span> |
 | Editor de canales: leer, editar, exportar | probado en el ordenador (pruebas en Node contra `wx.py`) |
-| Editor de canales: grabar en el radio | <span class="selo beta">aún no en un radio</span> (el mismo camino de `wx.py channels`) |
+| Editor de canales: grabar en el radio | <span class="selo ok">probado en un radio</span> (el mismo camino de `wx.py channels`) |
 
 ## CI {#ci}
 

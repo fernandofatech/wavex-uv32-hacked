@@ -18,9 +18,9 @@ O que cada versão já passou. "Num rádio" quer dizer um UV-32 gravado pelo cab
 
 | Ferramenta | Estado |
 | --- | --- |
-| Assistente pelo navegador (backup, instalar, voz, Studio) | <span class="selo beta">ainda não num rádio</span> |
+| Assistente pelo navegador (backup, instalar, voz, Studio) | <span class="selo ok">testado num rádio</span> |
 | Editor de canais: ler, editar, exportar | testado no computador (testes em Node contra o `wx.py`) |
-| Editor de canais: gravar no rádio | <span class="selo beta">ainda não num rádio</span> (o mesmo caminho do `wx.py channels`) |
+| Editor de canais: gravar no rádio | <span class="selo ok">testado num rádio</span> (o mesmo caminho do `wx.py channels`) |
 
 ## CI {#ci}
 
