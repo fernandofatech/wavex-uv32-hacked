@@ -15,6 +15,7 @@ script em Python sem dependências (`gen.py`). Nada de framework, CDN ou build d
 | `static/` | CSS e JavaScript, copiados para a raiz do site |
 | `tools/firmware_index.py` | copia os `.bin` das releases para `/firmware/` e escreve `firmware/index.json` |
 | `tools/check_links.py` | confere os links, numa pasta ou no site publicado |
+| `tools/wiki_sync.py` | gera as páginas do GitHub Wiki a partir do manual (veja abaixo) |
 | `static/js/wx-proto.js`, `wx-serial.js` | o protocolo do cabo em JavaScript (GPL-3.0), tradução do `tools/wx.py` |
 | `static/js/instalar-uv32.js` | o assistente do navegador |
 | `tests/` | `gen_fixtures.py` grava as saídas do `wx.py` em `fixtures.json`; `node --test site/tests/wx-proto.test.mjs` confere o JavaScript contra elas |
@@ -58,6 +59,20 @@ head: <script ...>     # opcional
 
 Markdown aceito: títulos com `{#id}`, listas, tabelas, blocos de código, avisos (`> [!AVISO]`, `PERIGO`, `DICA`,
 `NOTA`, `TESTE`) e linhas de HTML puro começando com `<`.
+
+## Wiki do GitHub
+
+A [wiki](https://github.com/fernandofatech/wavex-uv32-hacked/wiki) é um espelho gerado do manual: o site continua sendo a fonte
+da verdade. `tools/wiki_sync.py` escreve Home (PT, EN-Home, ES-Home), um capítulo do manual por página e idioma
+(`Manual-...`, `EN-Manual-...`, `ES-Manual-...`), Instalar, Meu-radio, Status, `_Sidebar` e `_Footer`. Imagens apontam
+para o site, links entre capítulos viram páginas da wiki e o resto vai para o endereço do site. Ele confere os links
+internos e falha com travessão. Para atualizar depois de mexer no manual:
+
+```
+git clone https://github.com/fernandofatech/wavex-uv32-hacked.wiki.git /tmp/wiki
+python3 site/tools/wiki_sync.py /tmp/wiki
+cd /tmp/wiki && git add -A && git commit -m "wiki: gerada do site" && git push
+```
 
 ## Idiomas (português, inglês, espanhol)
 
