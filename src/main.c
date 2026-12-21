@@ -918,7 +918,7 @@ static inline const WxCfg *wxcfg(void)
 #error "WX_HACKED needs WX_PAGER=1"
 #endif
 #if WX_HACKED
-#define FW_TAG " HX3"                              /* Hacked Edition hx3, release hx-9.2.0 (credit: PU2TQF) */
+#define FW_TAG " HX3"                              /* Hacked Edition hx3, release hx-9.2.1 (credit: PU2TQF) */
 #else
 #define FW_TAG ""                                  /* test build letter ("" for a release) */
 #endif
@@ -4179,6 +4179,9 @@ static void menu_foot(void)                        /* the line is painted around
 
 static void menu_draw(void)
 {
+#if WX_HACKED
+    reg_pick = hx_reg;                             /* HX 9.2.1: a page jump or a fresh Settings shows the saved region */
+#endif
     if (menu_i >= MI_N)                            /* 8.5e: a row that is not shown now */
         menu_i = MI_N - 1u;
     if (bt_sub) {

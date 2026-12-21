@@ -31,5 +31,5 @@ def step(name,cmds):
     print(f'{name:14s} {scr:6s} maxloop={lp(allst)} ms  back_home={back}',flush=True)
 APPS={16:'sos (abrir)',5:'dual on',6:'fm',8:'settings',1:'spectrum',2:'hunt',7:'gps',9:'range',10:'band',11:'waypoints',12:'cw',13:'text',17:'sat',18:'aprs',19:'compass',20:'smeter',21:'repeaters',22:'freqcount',23:'clock',24:'tools',25:'pager'}
 for n,name in APPS.items():
-    step(name,[('H%d'%n,3)]+([] if n==16 else [('K16',1),('K17',1),('R2',1),('L2',1),('K16',1.5)]))
+    step(name,[('H%d'%n,3)]+([] if n in (5,6,16) else [('K16',1),('K17',1),('R2',1),('L2',1),('K16',1.5)]))   # dual and FM land on the home screen: keys there would change the channel or zone
 json.dump(log,open('suite-log.json','w'))
