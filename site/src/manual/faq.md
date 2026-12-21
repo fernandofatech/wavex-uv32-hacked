@@ -42,9 +42,9 @@ Pela página [Satélites no rádio](../satelites.html): você informa o localiza
 
 Não, só no UV-32. Para o UV-5R Mini existe a [UV-5R Mini Hacked Edition](https://mini.moretes.com/).
 
-## A hx2 já foi testada num rádio? {#hx2-segura}
+## A versão nova já foi testada num rádio? {#hx2-segura}
 
-Ainda não. A hx2 passou nos testes de computador e num emulador que roda o próprio firmware. A versão testada num UV-32 é a hx1; veja o [status dos testes](../status.html).
+Sim. A hx3 (hx-9.2.1), a hx2 e a hx1 foram testadas num UV-32 de verdade, além dos testes de computador e do emulador que roda o próprio firmware; veja o [status dos testes](../status.html).
 
 ## Por que o rádio continua em inglês depois da hx2? {#idioma-ingles}
 

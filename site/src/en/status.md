@@ -11,7 +11,7 @@ What each version has been through. "On a radio" means a UV-32 flashed over the 
 
 | Version | Base | How it was tested |
 | --- | --- | --- |
-| hx3 (hx-9.2.0) | WaveX 9.0 | tested on the computer and in the emulator; not yet on a radio |
+| hx3 (hx-9.2.1) | WaveX 9.0 | <span class="selo ok">yes, on a radio</span> |
 | hx2 (hx-9.1.1) | WaveX 9.0 | <span class="selo ok">yes, on a radio</span> |
 | hx1 (hx-9.0.1) | WaveX 9.0 | <span class="selo ok">yes, on a radio</span> |
 
@@ -22,6 +22,7 @@ What each version has been through. "On a radio" means a UV-32 flashed over the 
 | Browser installer (backup, install, voice, Studio) | <span class="selo ok">tested on a radio</span> |
 | Channel editor: read, edit, export | tested on a computer (Node tests against `wx.py`) |
 | Channel editor: write to the radio | <span class="selo ok">tested on a radio</span> (the same path as `wx.py channels`) |
+| Satellites: work out and write to the radio | <span class="selo ok">tested on a radio</span> (the page's image, written with the same routine, read back identical) |
 
 ## CI {#ci}
 

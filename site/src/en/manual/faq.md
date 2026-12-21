@@ -42,9 +42,9 @@ With the [Satellites on the radio](../satelites.html) page: give your grid locat
 
 No, only on the UV-32. For the UV-5R Mini there is the [UV-5R Mini Hacked Edition](https://mini.moretes.com/).
 
-## Has hx2 been tested on a radio? {#hx2-segura}
+## Has the new version been tested on a radio? {#hx2-segura}
 
-Not yet. hx2 passed the computer tests and an emulator that runs the firmware itself. The version tested on a UV-32 is hx1; see the [test status](../status.html).
+Yes. hx3 (hx-9.2.1), hx2 and hx1 were tested on a real UV-32, besides the computer tests and the emulator that runs the firmware itself; see the [test status](../status.html).
 
 ## Why is the radio still in English after hx2? {#idioma-ingles}
 

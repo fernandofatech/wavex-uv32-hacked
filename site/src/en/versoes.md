@@ -12,19 +12,21 @@ The files are on the [GitHub releases page](https://github.com/fernandofatech/wa
 
 | Release | Date | Base | Tested on a radio? |
 | --- | --- | --- | --- |
-| [hx3 (hx-9.2.0)](#hx3) | 2026-12-20 | WaveX 9.0 | <span class="selo teste">tested on the computer and in the emulator</span> |
+| [hx3 (hx-9.2.1)](#hx3) | 2026-12-21 | WaveX 9.0 | <span class="selo ok">tested on a radio</span> |
 | [hx2 (hx-9.1.1)](#hx2) | 2026-12-19 | WaveX 9.0 | <span class="selo ok">tested on a radio</span> |
 | [hx1 (hx-9.0.1)](#hx1) | 2026-12-19 | WaveX 9.0 | <span class="selo ok">yes, over the cable with wx.py</span>; browser installation <span class="selo beta">beta</span> |
 
 ## hx3: amateur region {#hx3}
 
-Tested on the computer and in the emulator (`tools/hxemu.py`, which runs the firmware itself), **not yet flashed on a radio**. Everything else is as in hx2.
+Tested on the computer, in the emulator (`tools/hxemu.py`, which runs the firmware itself) and **on a real UV-32** (every app, VFO, channels, scan, dual, FM and the four regions saved and read back from the radio's settings page). No test transmitted: each region's lock was checked in the emulator. Everything else is as in hx2.
 
 - **Region** (<kbd>OK</kbd> › Settings, page 9): Brazil (default, 144-148 and 430-440 MHz), ITU R1 (144-146 and 430-440), ITU R2 (144-148, 222-225 and 420-450) and ITU R3 (144-148 and 430-440).
 - The lock stays: TX is still only on amateur bands, only the table changes. Receive stays open.
 - Changing it asks to confirm: the bottom line shows **Operate only with your licence** and only <kbd>OK</kbd> saves.
 - The TX refused screen says **TX only on: ham bands (Region)**.
-- Files: `wavex-uv32-9.0-hacked-edition-hx3.bin` and the new `idiomas-hx.lng` pack (the region words), in [release hx-9.2.0](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.0).
+- Files: `wavex-uv32-9.0-hacked-edition-hx3.bin` and the new `idiomas-hx.lng` pack (the region words), in [release hx-9.2.1](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.1).
+
+**hx-9.2.1** (2026-12-21) fixes hx-9.2.0 (2026-12-20): picking a region and leaving without <kbd>OK</kbd> through a digit or <kbd>BACK</kbd> left the Region row showing the unsaved pick when page 9 came back. Nothing was saved and the lock followed the right region, but the screen misled. The language pack is the same.
 
 Details in [Transmitting](manual/transmitir.html#regiao).
 

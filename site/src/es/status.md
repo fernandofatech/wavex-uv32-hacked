@@ -11,7 +11,7 @@ Lo que cada versión ya pasó. "En un radio" quiere decir un UV-32 grabado por e
 
 | Versión | Base | Cómo se probó |
 | --- | --- | --- |
-| hx3 (hx-9.2.0) | WaveX 9.0 | probada en el ordenador y en el emulador; aún no en un radio |
+| hx3 (hx-9.2.1) | WaveX 9.0 | <span class="selo ok">sí, en un radio</span> |
 | hx2 (hx-9.1.1) | WaveX 9.0 | <span class="selo ok">sí, en un radio</span> |
 | hx1 (hx-9.0.1) | WaveX 9.0 | <span class="selo ok">sí, en un radio</span> |
 
@@ -22,6 +22,7 @@ Lo que cada versión ya pasó. "En un radio" quiere decir un UV-32 grabado por e
 | Asistente desde el navegador (copia, instalar, voz, Studio) | <span class="selo ok">probado en un radio</span> |
 | Editor de canales: leer, editar, exportar | probado en el ordenador (pruebas en Node contra `wx.py`) |
 | Editor de canales: grabar en el radio | <span class="selo ok">probado en un radio</span> (el mismo camino de `wx.py channels`) |
+| Satélites: calcular y grabar en el radio | <span class="selo ok">probado en un radio</span> (la imagen de la página, grabada con la misma rutina, leída idéntica) |
 
 ## CI {#ci}
 

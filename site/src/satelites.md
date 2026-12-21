@@ -7,7 +7,7 @@ banner: uv32
 kicker: Satélites no navegador
 wide: true
 ---
-# Satélites no rádio <span class="selo teste">testada no computador</span>
+# Satélites no rádio <span class="selo ok">testada num rádio</span>
 
 Esta página faz o que o `python3 tools/wx.py --port PORTA sat satelites.json` faz, sem terminal: você diz onde está, escolhe os satélites, ela calcula as passagens dos próximos dias e grava no rádio pelo cabo. Depois é só abrir o app **Satellites** (veja o [manual de satélites](manual/satelites.html)). Voltar para o [Início](index.html) · outros firmwares em [firmware.moretes.com](https://firmware.moretes.com).
 
@@ -15,7 +15,7 @@ Esta página faz o que o `python3 tools/wx.py --port PORTA sat satelites.json` f
 > **A sua posição não sai deste navegador.** A conta das passagens é feita aqui, no seu computador. Nada vai para servidor nenhum: a única coisa que a página baixa da internet são os TLEs (as órbitas), que são iguais para todo mundo. O localizador e as escolhas ficam guardados só neste navegador, para a próxima vez, e o botão **Esquecer** apaga.
 
 > [!TESTE]
-> **Testada no computador.** O arquivo que ela gera é idêntico, byte a byte, ao do `wx.py sat` (há um teste automático que confere), e a gravação usa o mesmo código do editor de canais. A gravação dos satélites por aqui ainda não foi feita num rádio. Ela só escreve na área de satélites (0x1A8000): canais, firmware e idiomas não são tocados.
+> **Testada num UV-32.** O arquivo que ela gera é idêntico, byte a byte, ao do `wx.py sat` (há um teste automático que confere). Gravado num rádio com a mesma rotina de escrita desta página, ele foi lido de volta idêntico, e o app Satellites e o painel da tela inicial mostram as passagens. Ela só escreve na área de satélites (0x1A8000): canais, firmware e idiomas não são tocados.
 
 <div id="sat-sem-serial" class="aviso nota" hidden><p>Este navegador não fala com o cabo: dá para calcular e baixar o arquivo, mas para gravar use o Chrome ou o Edge num computador.</p></div>
 
@@ -56,7 +56,7 @@ Os padrões são os do `wx.py`: 10 dias e 5 graus de elevação mínima. O rádi
 
 Rádio ligado na tela inicial, com a Hacked Edition e o cabo de programação. A página grava na área de satélites, lê de volta, compara e diz **Satélites gravados e conferidos**. O rádio reinicia sozinho no fim. A hora vem do GPS do rádio: sem relógio, ponha Settings › GPS em Always e espere o fix.
 
-<label class="marca-check"><input type="checkbox" id="sat-ciente"> <span>Entendo que a gravação de satélites pelo navegador ainda não foi testada num rádio.</span></label>
+<label class="marca-check"><input type="checkbox" id="sat-ciente"> <span>Entendo que a gravação troca as passagens que já estão no rádio.</span></label>
 <div class="ed-barra"><button type="button" class="botao principal" id="sat-gravar" disabled>Gravar no rádio</button><button type="button" class="botao" id="sat-bin" disabled>Baixar o arquivo (.bin)</button><button type="button" class="botao" id="sat-wx" disabled>Baixar para o wx.py (.json e .tle)</button></div>
 <p class="msg" id="sat-msg-gravar" aria-live="polite"></p>
 
