@@ -56,6 +56,10 @@ static void restart(void)
 
 /* Watch for the loader's "enter update mode" frame: AA 42 00 00 00 83 F4 EF. */
 static uint32_t lk_ff;
+#if WX_HACKED
+static char cl[16];                                /* HX test channel: a line from the cable that starts with '!' */
+static uint32_t cl_n, cl_go, lp_max;
+#endif
 static void poll(void)
 {
     if (R32(0x40013800u) & 0x20u)                  /* Bluetooth: its interrupt takes the bytes */
@@ -68,6 +72,20 @@ static void poll(void)
         hist_hi = (hist_hi << 8) | (hist_lo >> 24);
         hist_lo = (hist_lo << 8) | b;
         lk_ff = b == 0xFFu ? lk_ff + 1u : 0;        /* 8.5: a run of FF bytes is wavexradio.com knocking */
+#if WX_HACKED
+        if (b == '!')
+            cl_n = 1;
+        else if (cl_n) {
+            if (b == '\n' || b == '\r') {
+                cl[cl_n] = 0;
+                cl_go = cl_n;
+                cl_n = 0;
+            } else if (cl_n < sizeof cl - 1u)
+                cl[cl_n++] = (char)b;
+            else
+                cl_n = 0;
+        }
+#endif
         if (hist_hi == 0xAA420000u && hist_lo == 0x0083F4EFu)
             restart();
     }
@@ -506,9 +524,66 @@ static uint32_t mix(uint32_t f, uint32_t b, uint32_t a)
     return ((f * a + b * (3u - a)) * 171u) >> 9;
 }
 
+#if WX_HACKED
+/* HX 9.1: the words on the screen in Portuguese, English or Spanish. English is the program's own text; the
+   other two come from a pack in the memory chip at LG_BASE (tools/hxlang.py, written by tools/wx.py lang):
+   "WXLG", count (u16), version, languages, size (u32), 4 spare; count records of 8 bytes sorted by key: the
+   32-bit FNV-1a of the English text, then the Portuguese and the Spanish text's place (u16, from LG_BASE; 0 =
+   as in English). A translation is never longer than its English text and comes padded with spaces to the same
+   length, so every screen keeps its layout. Only text in the program is looked up (names, messages and lines
+   typed or sent are never touched); without a pack the radio speaks English. */
+#define LG_BASE 0x1F9000u
+static uint32_t lg_n, lg_own, lg_idle;              /* strings in the pack; the chip was woken here (put to sleep later) */
+static uint8_t lang;                                /* 0 Portuguese, 1 English, 2 Spanish (Settings > Language) */
+static uint8_t hx_reg, reg_pick;                    /* HX 9.2: amateur region 0 BR, 1 R1, 2 R2, 3 R3 (REG_WORD); the one
+                                                       picked in Settings > Region, set only by OK after the warning */
+static char lg_b[33];
+static uint32_t xf_ok;
+static uint32_t xf_wake(void);
+static void xf_read(uint32_t addr, uint8_t *to, uint32_t n);
+static const char *tr(const char *s)
+{
+    uint32_t h = 2166136261u, lo = 0, hi = lg_n, n = 0, e[2];
+    if (lang == 1u || !hi || (uint32_t)s - 0x08001000u >= 0x1E000u || (xf_ok && !(R32(GPIOA + ODR) & (1u << 8))))
+        return s;                                  /* English, no pack, not the program's text, or the chip is busy */
+    for (; s[n]; n++)
+        h = (h ^ (uint8_t)s[n]) * 16777619u;
+    if (n > 32u)
+        return s;
+    if (!xf_ok)
+        lg_own = xf_wake();
+    lg_idle = 0;
+    while (lo < hi) {
+        uint32_t mid = (lo + hi) >> 1, v;
+        xf_read(LG_BASE + 16u + mid * 8u, (uint8_t *)e, 8);   /* key, Portuguese, Spanish (little-endian) */
+        v = e[0];
+        if (v == h) {
+            v = (e[1] >> (lang ? 16 : 0)) & 0xFFFFu;
+            if (!v || v >= 0x7000u)
+                break;
+            xf_read(LG_BASE + v, (uint8_t *)lg_b, n);
+            for (v = 0; v < n && (uint8_t)(lg_b[v] - ' ') <= 'z' - ' '; v++)
+                ;
+            for (; v < n; v++)                     /* to the English length: the layout stays */
+                lg_b[v] = ' ';
+            lg_b[n] = 0;
+            return lg_b;
+        }
+        if (v < h)
+            lo = mid + 1u;
+        else
+            hi = mid;
+    }
+    return s;
+}
+#else
+#define tr(s) (s)
+#endif
+
 static void text(const Font *f, uint32_t x, uint32_t y, const char *s, uint32_t fg, uint32_t bg)
 {
     uint32_t sh[4];
+    s = tr(s);
     fg = cx(fg);
     bg = cx(bg);
     for (uint32_t a = 0; a < 4; a++)
@@ -557,6 +632,7 @@ static void ln_clear(uint32_t n)
 
 static void ln_str(uint32_t at, const char *s)
 {
+    s = tr(s);
     while (*s && at < sizeof ln - 1)
         ln[at++] = *s++;
 }
@@ -838,7 +914,14 @@ static inline const WxCfg *wxcfg(void)
 }
 #define RX_LOCK (wxcfg()->flags & 1u)
 #define FW_VER "9.0"
+#if WX_HACKED && !WX_PAGER
+#error "WX_HACKED needs WX_PAGER=1"
+#endif
+#if WX_HACKED
+#define FW_TAG " HX4"                              /* Hacked Edition hx4, release hx-9.2.2 (credit: PU2TQF) */
+#else
 #define FW_TAG ""                                  /* test build letter ("" for a release) */
+#endif
 static uint32_t ch_hide(uint32_t i);
 static void pal_load(void);
 static uint16_t crc16x(const uint8_t *p, uint32_t n);
@@ -1041,7 +1124,13 @@ static void of_fmt(char *b, int32_t s)             /* "+0.600", "-5.000", "+12.5
     *b++ = (char)('0' + k);
     *b = 0;
 }
+#ifndef NI
+#define NI __attribute__((noinline))
+#endif
+static uint8_t dw_away, dw_deaf, dw_real, dw_ret, dt_sig;   /* 9.3: on the side picked by hand (0) or on a visit; that side only
+                                                      has noise; how long it was really open; time left there; a signal now */
 static uint32_t dual, dw_phase, dw_cnt, dw_hit, dw_hold;   /* dual watch: see listen() */
+#define DW_STAY() (dw_away = 0, dw_hold = 100)      /* 9.3: somebody uses this side: it is the one to stay on */
 static uint32_t gps_keep, gps_on, tz12;                    /* GPS on all the time; running now; time zone + 12 hours */
 /* 8.5e (#17): 27-31 are the half-hour zones: Newfoundland (-3:30, with daylight time), +3:30, +4:30, +5:30, +9:30.
    tz_min(): the zone + 12 hours, in minutes. */
@@ -1071,6 +1160,8 @@ static uint8_t cal_mic, cal_dcs, cal_ok;           /* 9.0: this radio's own fact
                                                       cal_ok: its power table at 0xF000 looks like one */
 static uint8_t beep_m, dcs_inv;                    /* 9.0: Settings > Beep (bit 0 keys, bit 1 talk permit); Settings > DCS TX: 1 = inverted */
 #define BEEP_WORD 238u
+#define LANG_WORD 241u                             /* HX 9.1: 0 (or blank) Portuguese, 1 English, 2 Spanish */
+#define REG_WORD 242u                              /* HX 9.2: 0 (or blank) Brazil, 1 Region 1, 2 Region 2, 3 Region 3 */
 #define SQT_WORD 240u                              /* 9.0: 1 = this radio has had its start on the Factory squelch */
 #define DCSI_WORD 239u
 #define MIC_GAIN  0x1Cu                           /* register 0x7D, low six bits: a UV-32's own calibration value
@@ -1180,6 +1271,17 @@ static uint32_t rxf(void)                          /* the frequency really liste
    which are limited to half a watt, and not on channels marked as listen-only. */
 static uint32_t tx_band_ok(uint32_t f)
 {
+#if WX_HACKED
+    /* Hacked Edition: only amateur bands, of the region chosen in Settings > Region (HX 9.2), in MHz, edges
+       included: Brazil (the default) and Region 3 2 m 144-148 and 70 cm 430-440, Region 1 144-146 and 430-440,
+       Region 2 144-148, 1.25 m 222-225 and 420-450. Everything else (air, marine, services, PMR, FRS) is listen
+       only. The lock stays: only the table changes. */
+    if (f - 14400000u <= (hx_reg == 1u ? 200000u : 400000u))
+        return 1;
+    if (hx_reg == 2u)
+        return f - 22200000u <= 300000u || f - 42000000u <= 3000000u;
+    return f - 43000000u <= 1000000u;
+#else
     uint32_t r;
     if ((f >= 14400000u && f <= 14800000u) || (f >= 22200000u && f <= 22500000u) || (f >= 42000000u && f <= 45000000u))
         return 1;                                  /* 8.0h: 1.25 m (222-225) added, experimental */
@@ -1194,6 +1296,7 @@ static uint32_t tx_band_ok(uint32_t f)
         return r == 0;
     }
     return 0;
+#endif
 }
 static uint32_t tx_ok(void)
 {
@@ -1583,6 +1686,7 @@ static void tx_start(void)
     ps_idle = 0;
     scanning = 0;
     dw_phase = 0;
+    dw_ret = 250;                                  /* 9.3: an answer on the side visited: stay for the next one */
     if (is_open)
         squelch(0);
     R32(GPIOC + BRR) = SPK;                        /* nothing from the radio's own speaker while talking */
@@ -1895,7 +1999,8 @@ static void fms_step(void)
     r = fm_read(0x0B);
     v = (r >> 9) & 0x7Fu;
     draw_freq();
-    if (((r & 0x100u) && v >= 20u) || v >= 34u) {
+    if ((((r & 0x100u) && v >= 20u) || v >= 34u) && fms_n) {   /* HX: at least 200 kHz on: a strong station's
+                                                      neighbour is not a station of its own */
         fms_n = 0;
         fm_tune();
         if (fms_scan)
@@ -1990,6 +2095,25 @@ static uint32_t slen(const char *p)
 static void batt_icon(void)
 {
     uint32_t w = batt_bar();
+#if WX_HACKED
+    if (theme != THEME_AU_LIGHT) {                 /* HX: "85%" and a slim pack, green / yellow / red */
+        char t[5];
+        uint32_t r, pc = w * 5u, c = !batt ? C_DIM : w < 4u ? C_RED : w < 7u ? C_YEL : C_GREEN;
+        t[0] = pc > 99u ? '1' : ' ';
+        t[1] = (char)('0' + udiv(pc > 99u ? 0u : pc, 10, &r));
+        if (t[1] == '0' && pc < 100u) t[1] = ' ';
+        t[2] = (char)('0' + r);
+        t[3] = '%';
+        t[4] = 0;
+        text(&F_S8, 174, 3, batt ? t : "  --", C_TEXT, C_BAR);
+        lcd_rect(208, 5, 26, 13, C_DIM);
+        lcd_rect(234, 9, 2, 5, C_DIM);
+        lcd_rect(209, 6, 24, 11, C_BAR);
+        if (batt)
+            lcd_rect(210, 7, w + (w >> 1) - (w >> 3) > 22u ? 22u : w + (w >> 1) - (w >> 3), 9, c);   /* 0 .. 20 -> 0 .. 22 */
+        return;
+    }
+#endif
     uint32_t x = theme == THEME_AU_LIGHT ? 148u : 204u;
     uint32_t ink = theme == THEME_AU_LIGHT ? 0xFFFFu : C_TEXT;
     lcd_rect(x, 5, 23, 12, ink);
@@ -2005,6 +2129,19 @@ static uint32_t us_dst(void);
 static uint32_t s_level(void);
 static void draw_bars(uint32_t level)              /* four signal bars in the status bar */
 {
+#if WX_HACKED
+    if (theme != THEME_AU_LIGHT) {                 /* HX: what the bars mean, in words: "S7", "9+" (over S9), "FM" */
+        char t[3];
+        t[0] = mode == M_FM ? 'F' : level > 9u ? '9' : 'S';
+        t[1] = mode == M_FM ? 'M' : level > 9u ? '+' : (char)('0' + level);
+        t[2] = 0;
+        text(&F_S8, 132, 3, t, level ? C_TEXT : C_DIM, C_BAR);
+        for (uint32_t i = 0; i < 4; i++)
+            lcd_rect(152u + i * 5u, 15u - i * 3u, 3, 3u + i * 3u,
+                     level > i * 3u ? (level > 9u ? C_GREEN : C_TEXT) : C_SEG);
+        return;
+    }
+#endif
     for (uint32_t i = 0; i < 4; i++)
         lcd_rect((theme == THEME_AU_LIGHT ? 124u : 180u) + i * 5u, 13 - i * 2u, 3, 4 + i * 2u, level > i * 3u ? (theme == THEME_AU_LIGHT ? 0xFFFFu : C_TEXT) : C_SEG);
 }
@@ -2029,6 +2166,7 @@ static void tl_open(void);
 static void tl_key(uint32_t k);
 static void hl_key(uint32_t k);
 static void cw_key(uint32_t k);
+static void cw_open(void);
 static void rg2_key(uint32_t k);
 static void hl_heard(uint32_t open);
 static uint16_t hl_pk;
@@ -2088,9 +2226,34 @@ static void gps_status_pin(uint32_t x)
         lcd_rect(x + 3u, 8, 4, 3, C_BAR);
 }
 
+static uint32_t g_sats;
 static void status_top(uint32_t level)          /* time left; percent, signal, battery right */
 {
     char b[10];
+#if WX_HACKED
+    if (theme != THEME_AU_LIGHT) {                 /* HX: 14:32 | GPS + satellites | BT | VOX ... S7 bars | 85% pack */
+        uint32_t r;
+        lcd_rect(0, 0, WIDTH, 22, C_BAR);
+        local_time(b);
+        b[5] = 0;
+        text(&F_MED, 6, 0, b[0] == '-' ? "--:--" : b, b[0] == '-' ? C_DIM : C_TEXT, C_BAR);
+        if (gps_on) {
+            gps_status_pin(66);
+            b[0] = (char)('0' + udiv(g_sats > 99u ? 99u : g_sats, 10, &r));
+            b[1] = (char)('0' + r);
+            b[2] = 0;
+            text(&F_S8, 78, 3, b[0] == '0' ? b + 1 : b, g_fix ? C_TEXT : C_DIM, C_BAR);
+        }
+        if (bt_on)
+            bt_rune(98, 5, 1, bt_link ? C_BLUE : C_DIM);
+        if (vox_lv)
+            text(&F_S8, 106, 3, "VOX", vox_tx && txing ? C_RED : C_DIM, C_BAR);
+        batt_icon();
+        draw_bars(level);
+        lcd_rect(0, 22, WIDTH, 1, C_SEG);
+        return;
+    }
+#endif
     if (theme == THEME_AU_LIGHT) {
         lcd_rect(0, 0, WIDTH, 22, C_BAR);
         gps_status_pin(88);
@@ -2110,7 +2273,16 @@ static void status_top(uint32_t level)          /* time left; percent, signal, b
     batt_icon();
     draw_bars(level);
     local_time(b);
+#if WX_HACKED
+    if (b[0] != '-') {                             /* Hacked Edition: 24-hour, as the military reads it */
+        b[5] = 0;
+        lcd_rect(0, 0, 116, 22, C_BAR);
+        text(&F_MED, 10, 0, b, C_TEXT, C_BAR);
+    }
+    if (0) {
+#else
     if (b[0] != '-') {                             /* 12-hour: "4:39 AM" */
+#endif
         uint32_t h = (uint32_t)(b[0] - '0') * 10u + (uint32_t)(b[1] - '0'), r, h12;
         char t[9];
         udiv(h, 12, &h12);
@@ -2127,6 +2299,13 @@ static void status_top(uint32_t level)          /* time left; percent, signal, b
 static uint32_t pill(uint32_t x, const char *s, uint32_t c)
 {
     uint32_t w = slen(s) * 11u + 14u;
+#if WX_HACKED
+    if (theme != THEME_AU_LIGHT) {                 /* HX: a dark chip, the colour in the word */
+        rcard(x, Y_CHIP, w, 28, C_GROUP);
+        text(&F_MED, x + 7u, Y_CHIP + 3u, s, c == C_GROUP ? C_TEXT : c, C_GROUP);   /* A / B came in the chip's own colour */
+        return x + w + 6u;
+    }
+#endif
     rcard(x, Y_CHIP, w, 28, c);
     text(&F_MED, x + 7u, Y_CHIP + 3u, s, theme == THEME_AU_LIGHT && c != C_GROUP ? 0xFFFFu : C_TEXT, c);
     return x + w + 6u;
@@ -2138,8 +2317,10 @@ static void draw_status(void)
     if (in_menu || nb_left)
         return;
     status_top(mode == M_FM ? 0 : s_level());
+#if !WX_HACKED
     if (theme != THEME_AU_LIGHT)
         gps_status_pin(160);
+#endif
     /* the pills inside the card: mode, squelch, scan / dual / side */
     lcd_rect(14, Y_CHIP, 214, 28, C_TILE);
     ln_clear(21);
@@ -2193,9 +2374,17 @@ static void name_put(uint32_t color)              /* ln, left in the card where 
     text(&F_MED, 18, Y_NAME + 7u, ln, color, C_TILE);   /* 8.5c: the sharp medium font (no doubled small one) */
 }
 
+#if WX_HACKED
+static void vx_set(const char *a, const char *b);
+static void vx_sync(void);
+static void vx_note(const char *s);
+#endif
 /* A short message where the name is; the name comes back after a second and a half. */
 static void note(const char *s)
 {
+#if WX_HACKED
+    vx_note(s);
+#endif
     if (in_menu)
         return;
     ln_clear(21);
@@ -2314,6 +2503,7 @@ static void draw_freq_std(void)
     }
 }
 
+#if !WX_HACKED
 static void draw_freq_au(void);
 static void draw_name_au(void)
 {
@@ -2430,13 +2620,22 @@ static void draw_freq_au(void)
 
 /* 8.5c: the home readout of #11 (the name large in channel mode) with AU Light; the other themes keep the 8.5b
    layout (the frequency large) */
+#endif
 static void draw_name(void)
 {
+#if WX_HACKED
+    draw_name_std();
+#else
     if (theme == THEME_AU_LIGHT) draw_name_au(); else draw_name_std();
+#endif
 }
 static void draw_freq(void)
 {
+#if WX_HACKED
+    draw_freq_std();
+#else
     if (theme == THEME_AU_LIGHT) draw_freq_au(); else draw_freq_std();
+#endif
 }
 
 static void of_short(uint32_t at, int32_t s)       /* "+0.6", "+0.15", "-5.0", "+12.5", "+290" into ln (5 places) */
@@ -2563,12 +2762,43 @@ static uint32_t fm_level(void)                    /* 8.2: FM radio bars from the
     }
     return lv;
 }
+#if WX_HACKED
+static uint32_t ck_t;
+#endif
 static void draw_meter(uint32_t force)
 {
     uint32_t level;
     if (in_menu)
         return;
     level = mode == M_FM && !fmw_open ? fm_level() : s_level();
+#if WX_HACKED
+    {   /* HX 9.1: 20 segments as on the Mini (S9 at the 12th), falling one segment a look so it reads steady, the
+           highest of the last 2 s marked in yellow; on the air the bar is the time left of the 3 minutes, in red */
+        static uint32_t shown, pk, pk_t;
+        uint32_t n = level > 9u ? 12u + (level - 9u) * 2u : level * 43u >> 5, key;   /* 43/32: 4/3 for 0..9 */
+        if (txing)
+            n = 20u;                               /* on the air: all red (the card shows the time left) */
+        else if (n + 1u < shown)
+            n = shown - 1u;
+        shown = n;
+        if (n >= pk || ck_t - pk_t > 2000u) {
+            pk = n;
+            pk_t = ck_t;
+        }
+        key = n | (txing ? 0x100u : pk << 9);
+        if (key == meter_level && !force)
+            return;
+        meter_level = key;
+        for (uint32_t i = 0; i < 20u; i++) {
+            uint32_t c = i < n ? (txing || i >= 16u ? C_RED : i < 12u ? C_GREEN : C_ORNG) : C_SEG, x = 18u + i * 10u;
+            lcd_rect(x, Y_METER, 8, 14, c);
+            if (!txing && i >= n && i + 1u == pk)
+                lcd_rect(x, Y_METER, 8, 4, C_YEL);
+        }
+        draw_bars(level);
+        return;
+    }
+#endif
     if (level != meter_level || force) {
         meter_level = level;
         for (uint32_t i = 0; i < 12; i++)
@@ -2614,7 +2844,7 @@ static void draw_rx(void)
 }
 
 /* The other side, small, at the bottom: "B 146.520 2M CALL". */
-static void draw_other(void)
+__attribute__((unused)) static void draw_other(void)
 {
     uint32_t r, f = other.mode == M_CH ? CH(other.ch).f : other.freq, mhz;
     if (in_menu)
@@ -2633,10 +2863,17 @@ static void draw_other(void)
 }
 
 static void draw_gps_home(void);
+#if WX_HACKED
+static void tac_draw(uint32_t all);
+#endif
 static void draw_all(void)
 {
+#if WX_HACKED
+    tac_draw(1);
+#else
     draw_gps_home();
     draw_other();
+#endif
     draw_name();
     draw_status();
     draw_freq();
@@ -2670,15 +2907,38 @@ static void retune(void)
 
 /* 1: a scan does not stop on channel i: marked "skip" in the list or on the radio, or outside the group chosen
    in Settings > Scan (All, Ham = 2 m and 70 cm, GMRS = 462/467 MHz, Air = 108-137 MHz, Other = the rest). */
+#if WX_HACKED
+/* Hacked Edition: the kind of band a frequency is in, for Settings > Scan (Brazil):
+   1 Ham (2 m, 70 cm), 2 Air (108-137, 225-400 AM), 3 Marine (156-163), 4 Walkie (PMR446, FRS),
+   5 Service (the rest of 136-174 and 400-520), 6 Other. */
+#define NGRP 7u
+static uint32_t band_grp(uint32_t f)
+{
+    if ((f >= 14400000u && f <= 14800000u) || (f >= 43000000u && f <= 44000000u)) return 1;
+    if ((f >= 10800000u && f < 13700000u) || (f >= 22500000u && f < 40000000u)) return 2;
+    if (f >= 15600000u && f <= 16302500u) return 3;
+    if ((f >= 44600000u && f <= 44620000u) || (f >= 46255000u && f <= 46772500u)) return 4;
+    if ((f >= 13600000u && f <= 17400000u) || (f >= 40000000u && f <= 52000000u)) return 5;
+    return 6;
+}
+#else
+#define NGRP 5u
+#endif
 static uint32_t scan_pass(uint32_t i)
 {
     uint32_t f = CH(i).f;
+#if WX_HACKED
+    if ((CH(i).flags & CH_SKIP) || sk_get(i))
+        return 1;
+    return scan_grp && band_grp(f) != scan_grp;
+#endif
     uint32_t ham = (f >= 14400000u && f <= 14800000u) || (f >= 22200000u && f <= 22500000u) || (f >= 42000000u && f <= 45000000u);
     uint32_t gm = f >= 46200000u && f <= 46800000u, air = f >= 10800000u && f < 13700000u;
     if ((CH(i).flags & CH_SKIP) || sk_get(i))
         return 1;
     return scan_grp == 1u ? !ham : scan_grp == 2u ? !gm : scan_grp == 3u ? !air : scan_grp == 4u ? ham || gm || air : 0;
 }
+
 
 static uint32_t ch_key(uint32_t i)                  /* 0: an empty place; else the zone is in the top four bits */
 {
@@ -2762,6 +3022,7 @@ static void side_act(uint32_t a)
 static void bump(uint32_t up)
 {
     entry = nentry = 0;
+    DW_STAY();
     if (mode == M_CH) {
         uint32_t tries = NCHAN;
         do
@@ -2854,7 +3115,7 @@ static void set_pack(uint16_t *w)
     w[11] = (uint16_t)((prio & 0xFFu) | (ap_ssid << 8) | (ap_iv << 12));
     w[13] = (uint16_t)ap_call;
     w[14] = (uint16_t)(ap_call >> 16);
-    w[12] = (uint16_t)(vtone | (tsq << 8) | (bl_i << 9) | (no_speak << 11) | (bt_on << 12) | ((uint32_t)aud_lv << 13));
+    w[12] = (uint16_t)(vtone | (tsq << 8) | (bl_i << 9) | ((no_speak ^ WX_HACKED) << 11) | (bt_on << 12) | ((uint32_t)aud_lv << 13));
     for (uint32_t i = 0; i < 15; i++)
         sum += w[i];
     w[15] = (uint16_t)(sum ^ 0xA5A5u);
@@ -2920,7 +3181,7 @@ static void set_load(void)
     rxm = (w[10] >> 6) & 3u;
     fmw_off = ((w[10] >> 5) & 1u) ^ 1u;            /* 8.5: the bit now means On, so FM watch starts Off (FM sounds cleaner) */
     saver_off = !((w[10] >> 8) & 1u);              /* the bit means "on" (7.2): off after 7.1 and on a fresh radio */
-    if (((w[10] >> 9) & 7u) <= 4u) scan_grp = (w[10] >> 9) & 7u;
+    if (((w[10] >> 9) & 7u) < NGRP) scan_grp = (w[10] >> 9) & 7u;
     wx_on = (w[10] >> 12) & 1u;
     sq_fac = (w[10] >> 13) & 1u;
     if (((w[11] & 0xFFu) | ((w[9] >> 14) << 8)) <= NCHAN) prio = (w[11] & 0xFFu) | ((w[9] >> 14) << 8);
@@ -2930,7 +3191,7 @@ static void set_load(void)
     if (ap_call >= 2565726409u) ap_call = 0;
     if ((w[12] & 0xFFu) <= 50u + NDCS && (w[12] >> 15) == 0) {
         aud_lv = (uint8_t)((w[12] >> 13) & 3u);
-        no_speak = (w[12] >> 11) & 1u;
+        no_speak = ((w[12] >> 11) & 1u) ^ WX_HACKED;
         bt_on = (w[12] >> 12) & 1u;
         vtone = w[12] & 0xFFu;
         tsq = (w[12] >> 8) & 1u;
@@ -3032,7 +3293,7 @@ static void set_tick(void)
         if (w[i] != set_seen[i]) same_as_seen = 0;
         set_seen[i] = w[i];
     }
-    if (same_as_saved || !same_as_seen || scanning) {
+    if (same_as_saved || !same_as_seen || scanning || dw_away) {   /* 9.3: a dual watch visit is not a choice */
         set_quiet = 0;
         return;
     }
@@ -3057,12 +3318,16 @@ static void set_flush(void)
 
 static void ab_switch(void);
 /* ---- tools: signal hunter and spectrum ----------------------------------------------------------- */
-enum { SCR_HOME, SCR_MENU, SCR_HUNT, SCR_SPEC, SCR_APPS, SCR_GPS, SCR_RANGE, SCR_FLAP, SCR_WPT, SCR_SNAKE, SCR_TEXT, SCR_TET, SCR_DTMF, SCR_PAC, SCR_SAT, SCR_APRS, SCR_SMTR, SCR_OFFS, SCR_RPT, SCR_HW, SCR_FC, SCR_CLK, SCR_TOOLS, SCR_LOG, SCR_CW, SCR_REG, SCR_CHK, SCR_CHM, SCR_PAGER, SCR_BRI };   /* values of in_menu: which screen is up */
+enum { SCR_HOME, SCR_MENU, SCR_HUNT, SCR_SPEC, SCR_APPS, SCR_GPS, SCR_RANGE, SCR_FLAP, SCR_WPT, SCR_SNAKE, SCR_TEXT, SCR_TET, SCR_DTMF, SCR_PAC, SCR_SAT, SCR_APRS, SCR_SMTR, SCR_OFFS, SCR_RPT, SCR_HW, SCR_FC, SCR_CLK, SCR_TOOLS, SCR_LOG, SCR_CW, SCR_REG, SCR_CHK, SCR_CHM, SCR_PAGER, SCR_BRI, SCR_BAND, SCR_SOS };   /* values of in_menu: which screen is up */
 static void set_mode(uint32_t m);
 static void home_draw(void);
 static void move(uint32_t up);
 static uint16_t hunt_peak;
 static uint8_t hunt_div;
+#if WX_HACKED
+static uint8_t hunt_mute;
+static void hx_tone(uint32_t hz, uint32_t ms);
+#endif
 #define SP_BINS 110u
 #define SP_X    10u
 #define SP_TOP  96u
@@ -3076,18 +3341,29 @@ static void tool_bar(const char *title)
 {
     lcd_clear();
     lcd_rect(0, 0, WIDTH, 28, C_BAR);
+#if WX_HACKED
+    lcd_rect(0, 27, WIDTH, 1, C_SEG);              /* Hacked Edition, clean: a hairline and a short accent under the title */
+    lcd_rect(108, 27, 24, 2, C_ACCENT);
+    text_c(&F_MED, 3, title, C_TEXT, C_BAR);
+#else
     lcd_rect(0, 28, WIDTH, 1, C_SEG);
     text_c(&F_MED, 3, title, theme == THEME_AU_LIGHT ? 0xFFFFu : C_TEXT, C_BAR);
+#endif
+}
+
+static void ln_mhz(uint32_t at, uint32_t f)        /* "146.5200" into ln at the given place (f in 10 Hz) */
+{
+    uint32_t r;
+    ln_num(at, udiv(f, 100000, &r), 3, ' ');
+    ln[at + 3u] = '.';
+    ln_num(at + 4u, udiv(r, 10, &r), 4, '0');
 }
 
 /* "146.520 MHz" at the given place */
 static void freq_line(uint32_t f, uint32_t y, uint32_t color)
 {
-    uint32_t r, mhz = udiv(f, 100000, &r);
     ln_clear(16);
-    ln_num(0, mhz, 3, ' ');
-    ln[3] = '.';
-    ln_num(4, udiv(r, 10, &r), 4, '0');
+    ln_mhz(0, f);
     ln_str(9, "MHz");
     text(&F_MED, 10, y, ln, color, C_BG);
 }
@@ -3107,11 +3383,18 @@ static void hunt_static(void)
 {
     tool_bar("SIGNAL HUNTER");
     freq_line(freq, 40, C_CYAN);
+#if WX_HACKED
+    hint(10, 279, "up/down tune  OK reset peak");
+    hint(10, 296, "P1: fox beep on/off");
+#else
     hint(10, 296, "up/down tune  OK reset peak");
+#endif
 }
 
+static uint16_t hb_w, hb_p;                        /* HX: the Hunter bar as drawn (hb_p 0: draw all) */
 static void hunt_open(void)
 {
+    hb_p = 0;
     if (mode == M_FM)
         set_mode(before_fm);
     in_menu = SCR_HUNT;
@@ -3139,15 +3422,38 @@ static void hunt_update(void)
     if (w > 220u) w = 220u;
     p = hunt_peak > 40u ? hunt_peak - 40u : 0;
     if (p > 219u) p = 219u;
-    lcd_rect(10, 150, w, 44, w > 130u ? C_RED : C_GREEN);
-    lcd_rect(10 + w, 150, 220u - w, 44, C_SEG);
-    lcd_rect(10, 146, 222, 4, C_BG);               /* clear where an earlier peak mark stuck out */
-    lcd_rect(10, 194, 222, 4, C_BG);
-    lcd_rect(10 + p, 146, 2, 52, C_TEXT);          /* peak mark */
+    {                                              /* HX: only the part of the bar that changed (a full bar each time took
+                                                      half the time of the main loop); all of it on a new colour or peak */
+        uint32_t c = w > 130u ? C_RED : C_GREEN, bw = hb_w, bp = hb_p;
+        if (bp != p + 1u || (w > 130u) != (bw > 130u)) {
+            lcd_rect(10, 150, w, 44, c);
+            lcd_rect(10 + w, 150, 220u - w, 44, C_SEG);
+            lcd_rect(10, 146, 222, 4, C_BG);       /* clear where an earlier peak mark stuck out */
+            lcd_rect(10, 194, 222, 4, C_BG);
+            lcd_rect(10 + p, 146, 2, 52, C_TEXT);  /* peak mark */
+            hb_p = (uint16_t)(p + 1u);
+        } else if (w > bw)
+            lcd_rect(10 + bw, 150, w - bw, 44, c);
+        else if (w < bw)
+            lcd_rect(10 + w, 150, bw - w, 44, C_SEG);
+        if (p >= (w < bw ? w : bw) && p < (w > bw ? w : bw) + 2u)
+            lcd_rect(10 + p, 146, 2, 52, C_TEXT);  /* the mark again where the bar went over it */
+        hb_w = (uint16_t)w;
+    }
     ln_clear(20);
     ln_str(0, "Peak");
     dbm_text(5, hunt_peak);
     text(&F_MED, 10, 210, ln, C_TEXT, C_BG);
+#if WX_HACKED
+    ln_clear(20);                                  /* how near the peak: the fox is where this reads 100 */
+    ln_str(0, "Near");
+    ln_num(5, hunt_peak > 40u ? udiv(w * 100u, p ? p : 1u, &p) : 0, 3, ' ');
+    ln_str(9, hunt_mute ? "% mute" : "% beep");
+    text(&F_MED, 10, 240, ln, hunt_mute ? C_DIM : C_GREEN, C_BG);
+    if (!hunt_mute && is_open)                   /* fox-hunt beep, only over a real signal (the noise floor reads
+                                                      about 160: 18/12 it beeped all the time): higher the stronger */
+        hx_tone(400u + w * 8u, 25);
+#endif
 }
 
 static void rf_hop(uint32_t f)                     /* quick retune for the sweep: frequency only */
@@ -3444,6 +3750,10 @@ static void hw_release(void);
 static void hl_close(void);
 static void tool_close(void)
 {
+#if WX_HACKED
+    if (in_menu == SCR_SAT)
+        ch_mp = 0;                                 /* leave the satellite's mode behind */
+#endif
     st_txf = 0;
     if (in_menu == SCR_HW)
         hw_release();
@@ -3477,6 +3787,10 @@ static void tool_key(uint32_t k, uint32_t back, uint32_t ok, uint32_t up, uint32
             hunt_peak = 0;
         } else if (k == ok)
             hunt_peak = 0;
+#if WX_HACKED
+        else if (k == p1)
+            hunt_mute ^= 1u;
+#endif
         return;
     }
     if (in_menu == SCR_SMTR) {
@@ -3509,7 +3823,12 @@ static void tool_key(uint32_t k, uint32_t back, uint32_t ok, uint32_t up, uint32
 }
 
 /* ---- menu ------------------------------------------------------------------------------------ */
-enum { MI_BT, MI_MODE, MI_OFFS, MI_SQL, MI_STEP, MI_DEMOD, MI_FMW, MI_MON, MI_SIZE, MI_COLOR, MI_BATT, MI_GPS, MI_TZ, MI_SAVER, MI_CLOSE, MI_CTCSS, MI_DCS, MI_BL, MI_SPEAK, MI_SCAN, MI_SKIPS, MI_WX, MI_SQT, MI_ROGER, MI_MDC, MI_CID, MI_BURST, MI_BUSY, MI_TAIL, MI_VOX, MI_WIDE, MI_AUDIO, MI_TXOFF, MI_CHIP, MI_MIC, MI_SOUND, MI_KNOB, MI_BEEP, MI_DCSI, MI_BRI, MI_BOOT, MI_COUNT, MI_BACKUP, MI_VOICE };
+enum { MI_BT, MI_MODE, MI_OFFS, MI_SQL, MI_STEP, MI_DEMOD, MI_FMW, MI_MON, MI_SIZE, MI_COLOR, MI_BATT, MI_GPS, MI_TZ, MI_SAVER, MI_CLOSE, MI_CTCSS, MI_DCS, MI_BL, MI_SPEAK, MI_SCAN, MI_SKIPS, MI_WX, MI_SQT, MI_ROGER, MI_MDC, MI_CID, MI_BURST, MI_BUSY, MI_TAIL, MI_VOX, MI_WIDE, MI_AUDIO, MI_TXOFF, MI_CHIP, MI_MIC, MI_SOUND, MI_KNOB, MI_BEEP, MI_DCSI, MI_BRI,
+#if WX_HACKED
+       MI_LANG,                                    /* HX 9.1: Language, before Start-up */
+       MI_REGION,                                  /* HX 9.2: the amateur region (TX lock table) */
+#endif
+       MI_BOOT, MI_COUNT, MI_BACKUP, MI_VOICE };
 #define MI_N ((stu_fl & 0x7Fu) ? (uint32_t)MI_COUNT : (uint32_t)MI_BOOT)   /* 8.5e: Start-up shows only while there is a Studio screen to remove */
 #define MENU_ROWS 5u
 #define MENU_Y 56u
@@ -3522,7 +3841,9 @@ static uint32_t bt_sub, bt_si;                     /* the Bluetooth page of Sett
 static void row_val(uint32_t left, uint32_t right, uint32_t y, const char *v, uint32_t fg, uint32_t bg)
 {
     char t[20];
-    uint32_t n = slen(v), m;
+    uint32_t n, m;
+    v = tr(v);                                     /* HX 9.1: translated before it may be cut into t[] */
+    n = slen(v);
     if (right >= left + n * 11u) {
         text(&F_MED, right - n * 11u, y, v, fg, bg);
         return;
@@ -3579,10 +3900,22 @@ static void menu_paint(uint32_t g, uint32_t ic, uint32_t my, uint32_t lx1, uint3
 
 static void menu_row(uint32_t i)
 {
-    static const char *const label[MI_COUNT] = { "Bluetooth", "Mode", "Offset", "Squelch", "Step", "Modulation", "FM watch", "Monitor", "Size", "Colour", "TX power", "GPS", "Zone", "Saver", "Prio", "CTCSS", "DCS", "Light", "Speak", "Scan", "Skips", "WX alert", "Sq", "Roger", "MDC ID", "Caller ID", "1750 Hz", "Busy lock", "Tail cut", "VOX", "Wide RX", "Audio", "TX", "Chip", "Mic", "Sound", "Top knob", "Beep", "DCS TX", "Brightness", "Start-up" };
+    static const char *const label[MI_COUNT] = { "Bluetooth", "Mode", "Offset", "Squelch", "Step", "Modulation", "FM watch", "Monitor", "Size", "Colour", "TX power", "GPS", "Zone", "Saver", "Prio", "CTCSS", "DCS", "Light", "Speak", "Scan", "Skips", "WX alert", "Sq", "Roger", "MDC ID", "Caller ID", "1750 Hz", "Busy lock", "Tail cut", "VOX", "Wide RX", "Audio", "TX", "Chip", "Mic", "Sound", "Top knob", "Beep", "DCS TX", "Brightness",
+#if WX_HACKED
+        "Language", "Region",
+#endif
+        "Start-up" };
     static const char *const color[] = { "Cyan", "Green", "Yellow", "White", "Blue", "Studio", "AU Light" };
-    static const uint16_t ico[MI_COUNT] = { C_BLUE, C_BLUE, C_ORNG, C_BLUE, C_GREEN, C_RED, C_BLUE, C_DIM, C_PURP, C_ORNG, C_ORNG, C_BLUE, C_GREEN, C_GREEN, C_RED, C_PURP, C_PURP, C_PURP, C_GREEN, C_GREEN, C_DIM, C_RED, C_BLUE, C_GREEN, C_ORNG, C_ORNG, C_BLUE, C_RED, C_PURP, C_GREEN, C_CYAN, C_RED, [MI_CHIP] = C_CYAN, [MI_MIC] = C_ORNG, [MI_SOUND] = C_GREEN, [MI_KNOB] = C_BLUE, [MI_BEEP] = C_GREEN, [MI_DCSI] = C_PURP, [MI_BRI] = C_YEL, [MI_BOOT] = C_PURP };
-    static const uint8_t glyph[MI_COUNT] = { 0, 0, 5, 1, 5, 6, 6, 3, 12, 16, 0, 7, 2, 17, 11, 10, 10, 17, 13, 5, 11, 6, 1, 13, 0, 0, 13, 11, 10, 13, 6, 0, [MI_CHIP] = 6, [MI_MIC] = 13, [MI_SOUND] = 13, [MI_KNOB] = 5, [MI_BEEP] = 13, [MI_DCSI] = 10, [MI_BRI] = 17, [MI_BOOT] = 16 };
+    static const uint16_t ico[MI_COUNT] = { C_BLUE, C_BLUE, C_ORNG, C_BLUE, C_GREEN, C_RED, C_BLUE, C_DIM, C_PURP, C_ORNG, C_ORNG, C_BLUE, C_GREEN, C_GREEN, C_RED, C_PURP, C_PURP, C_PURP, C_GREEN, C_GREEN, C_DIM, C_RED, C_BLUE, C_GREEN, C_ORNG, C_ORNG, C_BLUE, C_RED, C_PURP, C_GREEN, C_CYAN, C_RED, [MI_CHIP] = C_CYAN, [MI_MIC] = C_ORNG, [MI_SOUND] = C_GREEN, [MI_KNOB] = C_BLUE, [MI_BEEP] = C_GREEN, [MI_DCSI] = C_PURP, [MI_BRI] = C_YEL,
+#if WX_HACKED
+        [MI_LANG] = C_CYAN, [MI_REGION] = C_RED,
+#endif
+        [MI_BOOT] = C_PURP };
+    static const uint8_t glyph[MI_COUNT] = { 0, 0, 5, 1, 5, 6, 6, 3, 12, 16, 0, 7, 2, 17, 11, 10, 10, 17, 13, 5, 11, 6, 1, 13, 0, 0, 13, 11, 10, 13, 6, 0, [MI_CHIP] = 6, [MI_MIC] = 13, [MI_SOUND] = 13, [MI_KNOB] = 5, [MI_BEEP] = 13, [MI_DCSI] = 10, [MI_BRI] = 17,
+#if WX_HACKED
+        [MI_LANG] = 13, [MI_REGION] = 0,
+#endif
+        [MI_BOOT] = 16 };
     uint32_t sel = i == menu_i, bg = sel ? C_SELR : C_TILE, n = 0;
     const char *v = "";
     char num[10] = { 0 };
@@ -3637,7 +3970,11 @@ static void menu_row(uint32_t i)
         break;
     }
     case MI_SAVER: v = saver_off ? "Off" : "On"; break;
+#if WX_HACKED
+    case MI_SCAN: { static const char *const gn[NGRP] = { "All", "Ham", "Air", "Marine", "Walkie", "Service", "Other" }; v = gn[scan_grp]; break; }
+#else
     case MI_SCAN: { static const char *const gn[5] = { "All", "Ham", "GMRS", "Air", "Other" }; v = gn[scan_grp]; break; }
+#endif
     case MI_SKIPS: {                               /* how many channels are marked on the radio; OK clears them */
         uint32_t c = 0, r;
         for (uint32_t k = 0; k < NCHAN; k++)
@@ -3668,6 +4005,10 @@ static void menu_row(uint32_t i)
                      if (t) num[k++] = (char)('0' + t);
                      num[k++] = (char)('0' + r); num[k++] = '%'; num[k] = 0; v = num; break; }
     case MI_BOOT:  v = boot_ask ? "Press again" : (stu_fl & 0x7Fu) ? "Studio" : "WaveX"; break;
+#if WX_HACKED
+    case MI_LANG:  { static const char ln3[3][6] = { "PT-BR", "EN", "ES" }; v = ln3[lang]; break; }
+    case MI_REGION: { static const char *const rg[4] = { "Brazil", "ITU R1", "ITU R2", "ITU R3" }; v = rg[reg_pick & 3u]; break; }
+#endif
     case MI_SOUND: v = snd_wx ? "Classic" : "Clear"; break;
     case MI_MIC:   num[0] = (char)('0' + mic_level()); num[1] = 0; v = MIC_AUTO ? "Auto" : num; break;
     case MI_AUDIO: { static const char *const an[3] = { "Normal", "Low", "High" }; v = an[aud_lv < 3u ? aud_lv : 0]; break; }
@@ -3829,17 +4170,26 @@ static void tn_page_draw(void)
    and texts are only received inside the TEXT app. */
 static void menu_foot(void)                        /* the line is painted around its text, not under it (no flicker) */
 {
+#if WX_HACKED
+    const char *s = menu_i == MI_CID && cid ? "Disables Background Texts"
+                    : menu_i == MI_REGION && reg_pick != hx_reg ? "Operate only with your licence"   /* HX 9.2: OK sets it */
+                    : "WaveX " FW_VER FW_TAG "  por PU2TQF";   /* the edition's credit */
+#else
     const char *s = menu_i == MI_CID && cid ? "Disables Background Texts" : "WaveX " FW_VER FW_TAG "  wavexradio.com";
+#endif
     uint32_t w = slen(s) * F_S8.w, x = (WIDTH - w) >> 1;
     lcd_rect(0, 298, WIDTH, 2, C_BG);
     lcd_rect(0, 300, x, F_S8.h, C_BG);
     lcd_rect(x + w, 300, WIDTH - x - w, F_S8.h, C_BG);
     lcd_rect(0, 300u + F_S8.h, WIDTH, 20u - F_S8.h, C_BG);
-    text_c(&F_S8, 300, s, s[0] == 'D' ? C_ORNG : C_DIM, C_BG);
+    text_c(&F_S8, 300, s, s[0] != 'W' ? C_ORNG : C_DIM, C_BG);
 }
 
 static void menu_draw(void)
 {
+#if WX_HACKED
+    reg_pick = hx_reg;                             /* HX 9.2.1: a page jump or a fresh Settings shows the saved region */
+#endif
     if (menu_i >= MI_N)                            /* 8.5e: a row that is not shown now */
         menu_i = MI_N - 1u;
     if (bt_sub) {
@@ -3864,7 +4214,6 @@ static void home_draw(void)
     in_menu = SCR_HOME;
     bt_sub = 0;
     lcd_clear();
-    lcd_rect(0, 22, WIDTH, 118, C_WALL);
     rcard(6, 30, 228, 166, C_TILE);
     draw_all();
 }
@@ -3872,6 +4221,9 @@ static void home_draw(void)
 static void menu_move(uint32_t down)
 {
     boot_ask = 0;
+#if WX_HACKED
+    reg_pick = hx_reg;                             /* HX 9.2: a region not confirmed is dropped */
+#endif
     uint32_t old = menu_i;
     menu_i = down ? (menu_i + 1 < MI_N ? menu_i + 1 : 0) : (menu_i ? menu_i - 1 : MI_N - 1u);
     if (menu_i < menu_top || menu_i >= menu_top + MENU_ROWS) {     /* the list scrolls */
@@ -3980,7 +4332,7 @@ static void menu_change(uint32_t more)
         saver_off ^= 1u;
         break;
     case MI_SCAN:
-        scan_grp = more ? (scan_grp < 4u ? scan_grp + 1u : 0) : (scan_grp ? scan_grp - 1u : 4u);
+        scan_grp = more ? (scan_grp < NGRP - 1u ? scan_grp + 1u : 0) : (scan_grp ? scan_grp - 1u : NGRP - 1u);
         break;
     case MI_SKIPS:                                 /* every channel back into the scan */
         for (uint32_t k = SK_WORD; k < SK_WORD + 13u; k++)
@@ -4048,13 +4400,27 @@ static void menu_change(uint32_t more)
             theme = 0;
             pal_load();
         }
-        menu_i = MI_BRI;                           /* the row goes away: the list without it */
+        menu_i = MI_BOOT - 1u;                     /* the row goes away: the list without it */
         if (menu_top + MENU_ROWS > MI_N) menu_top = MI_N > MENU_ROWS ? MI_N - MENU_ROWS : 0;
         menu_draw();
         return;
     case MI_BRI:                                   /* 8.5e: its own page (knob, Up/Down, P1/P2) */
         bri_open();
         return;
+#if WX_HACKED
+    case MI_LANG:                                  /* HX 9.1: Portuguese, English, Spanish; every word on the list changes */
+        lang = (uint8_t)(more ? (lang < 2u ? lang + 1u : 0u) : (lang ? lang - 1u : 2u));
+        of_put(LANG_WORD, lang);
+        menu_draw();
+        return;
+    case MI_REGION:                                /* HX 9.2: P1/P2 (or OK) pick, the line under the list warns; OK on a
+                                                      new one sets it */
+        if (more > 1u && reg_pick != hx_reg)
+            of_put(REG_WORD, hx_reg = reg_pick);
+        else
+            reg_pick = (uint8_t)((reg_pick + (more ? 1u : 3u)) & 3u);
+        break;
+#endif
     case MI_SOUND:                                 /* 8.5a: WaveX or the DM-32's audio words (FD6818B radios) */
         snd_pref = snd_wx ? 2u : 1u;               /* 8.5b: both chips */
         of_put(SND_WORD, snd_pref);
@@ -4129,6 +4495,8 @@ static void ab_switch(void)
     other.mode = mode;
     other.ch = ch;
     other.freq = freq;
+    dw_away = 0;                                   /* 9.3: this side is the one to come back to */
+    dw_hold = 100;
     ab ^= 1u;
     ch = c;
     freq = f;
@@ -4260,12 +4628,9 @@ static int32_t of_now(void)                         /* the value on the screen, 
 
 static void of_fline(uint32_t y, const char *what, uint32_t f, uint32_t color)
 {
-    uint32_t r, mhz = udiv(f, 100000, &r);
     ln_clear(11);
     ln_str(0, what);
-    ln_num(3, mhz, 3, ' ');
-    ln[6] = '.';
-    ln_num(7, udiv(r, 10, &r), 4, '0');
+    ln_mhz(3, f);
     if (color == C_RED)
         ln_str(11, "  no TX");
     lcd_rect(20, y, 200, 18, C_TILE);
@@ -4958,7 +5323,7 @@ static uint32_t moving(void)
 }
 
 /* The line at the bottom of the home screen while the GPS runs: "GPS 12mph 235SW   21:39". */
-static void draw_gps_home(void)
+__attribute__((unused)) static void draw_gps_home(void)
 {
     char b[10];
     uint32_t r;
@@ -5211,11 +5576,25 @@ static void gps_open(void)
 }
 
 /* ---- range scanner: sweep a band over and over and keep a list of where signals were found ------- */
+#if WX_HACKED
+/* Hacked Edition: the Brazilian band plan. go = where BAND puts the VFO, md = receive mode (1 FM, 2 NFM, 3 AM),
+   si = tuning step (index in steps[]). RANGE sweeps lo-hi in `step`. */
+static const struct { char name[8]; uint32_t lo, hi, go; uint16_t step; uint8_t md, si; } bands[] = {
+    {"2 m", 14400000, 14800000, 14600000, 1250, 1, 2}, {"70 cm", 43000000, 44000000, 43900000, 1250, 1, 2},
+    {"Sat 2m", 14580000, 14600000, 14580000, 500, 1, 0}, {"Sat 70", 43500000, 43800000, 43680000, 500, 1, 0},
+    {"Air", 11800000, 13700000, 11800000, 2500, 3, 3}, {"MilAir", 22500000, 40000000, 24300000, 2500, 3, 3},
+    {"Marine", 15600000, 16202500, 15680000, 2500, 1, 3}, {"PMR446", 44600625, 44619375, 44600625, 1250, 2, 1},
+    {"FRS", 46256250, 46771250, 46256250, 1250, 2, 1}, {"Sondes", 40000000, 40600000, 40300000, 1000, 2, 0},
+    {"WxSat", 13700000, 13800000, 13790000, 500, 1, 0}, {"VHF svc", 14800000, 17400000, 15000000, 1250, 2, 2},
+    {"UHF svc", 44000000, 47000000, 45000000, 1250, 2, 2}, {"VFO+-1", 0, 0, 0, 0, 0, 0}
+};
+#else
 static const struct { char name[8]; uint32_t lo, hi; uint16_t step; } bands[] = {
     {"2 m", 14400000, 14800000, 1250}, {"70 cm", 44000000, 45000000, 2500}, {"GMRS", 46255000, 46272500, 1250},
     {"MURS", 15182000, 15460000, 1250}, {"Marine", 15600000, 15740000, 2500}, {"Air", 11800000, 13700000, 2500},
     {"1.25 m", 22200000, 22500000, 2000}, {"MilAir", 22500000, 40000000, 2500}, {"VFO+-1", 0, 0, 0}
 };
+#endif
 #define NBANDS (sizeof bands / sizeof bands[0])
 #define NHITS 8u
 static struct { uint32_t f; uint16_t level, seen; } hits[NHITS];
@@ -5337,6 +5716,60 @@ static void rg_key(uint32_t k)
         home_draw();
     }
 }
+
+#if WX_HACKED
+/* ---- BAND (Hacked Edition): pick a band and the VFO lands there with the right mode and step ------ */
+static uint8_t bd_i;
+static void bd_draw(void)
+{
+    uint32_t r;
+    for (uint32_t i = 0; i + 1u < NBANDS; i++) {
+        uint32_t on = i == bd_i;
+        ln_clear(21);
+        ln_str(0, bands[i].name);
+        ln_num(8, udiv(bands[i].lo, 100000, &r), 3, ' ');
+        ln[11] = '-';
+        ln_num(12, udiv(bands[i].hi, 100000, &r), 3, ' ');
+        ln_str(16, bands[i].md == 3u ? "AM" : bands[i].md == 2u ? "NFM" : "FM");
+        text(&F_SML, 8, 48 + i * 17u, ln, on ? C_BG : C_TEXT, on ? C_ACCENT : C_BG);
+    }
+}
+static void bd_open(void)
+{
+    if (mode == M_FM)
+        set_mode(before_fm);
+    in_menu = SCR_BAND;
+    lcd_clear();
+    status_top(0);
+    text_c(&F_MED, 24, "Bands", C_TEXT, C_BG);
+    text_c(&F_S8, 296, "Up/Down  OK: tune  back", C_DIM, C_BG);
+    bd_draw();
+}
+static void bd_key(uint32_t k)
+{
+    if (k == K_BACK)
+        tool_close();
+    else if (k == K_UP || k == K_DOWN) {
+        bd_i = (uint8_t)(k == K_DOWN ? (bd_i + 2u < NBANDS ? bd_i + 1u : 0) : (bd_i ? bd_i - 1u : NBANDS - 2u));
+        bd_draw();
+    } else if (k == K_OK) {
+        in_menu = SCR_HOME;
+        freq = bands[bd_i].go;
+        rxm = bands[bd_i].md;
+        step_i = bands[bd_i].si;
+        ch_mp = 0;
+        set_mode(M_VFO);
+        home_draw();
+        {
+            char t[6] = "bd";
+            t[2] = (char)('a' + bd_i);
+            t[3] = 0;
+            vx_sync();
+            vx_set(t, 0);
+        }
+    }
+}
+#endif
 
 /* ---- GPS waypoints: six saved places, with distance and direction from where you are ---------------
    Kept in their own flash page (0x0801F800), written with the same register sequence as the settings. */
@@ -5702,6 +6135,7 @@ static void wp_key(uint32_t k)
     }
 }
 
+#if !WX_HACKED                                      /* Hacked Edition: no Snake */
 static void game_over(void)
 {
     text_c(&F_MED, 140, " GAME OVER  OK ", C_TEXT, C_RED);
@@ -5830,6 +6264,7 @@ static void sn_key(uint32_t k)
 /* ---- Pac-Man: 19 x 21 maze of 12-pixel tiles, three ghosts --------------------------------------------
    The maze is stored as its left half (columns 0-9, column 9 the middle) and mirrored. '#' wall, '.' dot,
    'o' power pill, '-' the ghost-house door (ghosts only), ' ' empty. Row 9 wraps round at the sides. */
+#endif /* !WX_HACKED (Snake) */
 #if !WX_PAGER                                      /* 9.0: the pager build leaves out Pac-Man too (room) */
 #define PM_W 19u
 #define PM_H 21u
@@ -6059,6 +6494,7 @@ static void pm_key(uint32_t k)
         pm_want = 3;
 }
 #endif
+#if !WX_HACKED                                      /* Hacked Edition: no Flappy (room for BAND and CW) */
 
 /* ---- Flappy: like the real one. Any key flaps; fly through the gaps. Sky, green pipes with lips, ground.
    Positions in 1/16 pixel; one frame every 9 main-loop passes. */
@@ -6179,6 +6615,7 @@ static void fl_key(uint32_t k)
     }
 }
 
+#endif /* !WX_HACKED (Flappy) */
 #if !WX_PAGER
 /* ---- Tetris: 10 x 20 well of 13-pixel cells. P1/P2 or 4/6 move, Up/2/OK turn, Down/8 drop. ------------ */
 #define TR_X 10u
@@ -6363,6 +6800,7 @@ static void tr_key(uint32_t k)
    the pulse, plus hiss for the noisy sounds. 8000 samples a second go to tts_out(), -127..127. */
 static const int8_t tts_sin[256] = {0,3,6,9,12,16,19,22,25,28,31,34,37,40,43,46,49,51,54,57,60,63,65,68,71,73,76,78,81,83,85,88,90,92,94,96,98,100,102,104,106,107,109,111,112,113,115,116,117,118,120,121,122,122,123,124,125,125,126,126,126,127,127,127,127,127,127,127,126,126,126,125,125,124,123,122,122,121,120,118,117,116,115,113,112,111,109,107,106,104,102,100,98,96,94,92,90,88,85,83,81,78,76,73,71,68,65,63,60,57,54,51,49,46,43,40,37,34,31,28,25,22,19,16,12,9,6,3,0,-3,-6,-9,-12,-16,-19,-22,-25,-28,-31,-34,-37,-40,-43,-46,-49,-51,-54,-57,-60,-63,-65,-68,-71,-73,-76,-78,-81,-83,-85,-88,-90,-92,-94,-96,-98,-100,-102,-104,-106,-107,-109,-111,-112,-113,-115,-116,-117,-118,-120,-121,-122,-122,-123,-124,-125,-125,-126,-126,-126,-127,-127,-127,-127,-127,-127,-127,-126,-126,-126,-125,-125,-124,-123,-122,-122,-121,-120,-118,-117,-116,-115,-113,-112,-111,-109,-107,-106,-104,-102,-100,-98,-96,-94,-92,-90,-88,-85,-83,-81,-78,-76,-73,-71,-68,-65,-63,-60,-57,-54,-51,-49,-46,-43,-40,-37,-34,-31,-28,-25,-22,-19,-16,-12,-9,-6,-3};
 enum { K_VOICED = 1, K_HISS_S = 2, K_HISS_SH = 4, K_HISS_LOW = 6, K_HISSMASK = 6, K_STOP = 8, K_SILENT = 16 };
+#if !WX_HACKED
 typedef struct { char code; uint8_t f1, f2, f3, a12, a3n, dur, kind; } Phon;   /* formants in units of 16 Hz; dur in 5 ms */
 static const Phon phons[] = {
     /* vowels */
@@ -6647,6 +7085,7 @@ static void tts_say(const char *s, uint32_t n)
     }
     tts_frames(&phons[32], 8, 0, 0, 0);
 }
+#endif
 
 /* The sound goes out the way the factory's voice prompts did (set-up at 0x0800CD40, start at 0x0800CEB0):
    timer 1 channel 4 on PA11 as a 48 kHz pulse train of 2000 steps, a new width every sixth pulse = 8000
@@ -6698,12 +7137,20 @@ static void spk_begin(uint32_t arr, uint32_t mid)
 }
 
 static void boot_note(uint32_t hz, uint32_t ms);
+static void fm_watch_arm(void);
+static void fm_tune(void);
 static void spk_end(void)                          /* the speaker back to the radio chip, and the chip back to listening */
 {
     R32(GPIOC + BRR) = SPK;
     R32(TIM1_BASE + 0x00) = 0;
     R32(TIM1_BASE + 0x44) = 0;
     R32(GPIOA + 0x00) = R32(GPIOA + 0x00) & ~(3u << 22);
+    if (mode == M_FM && !txing) {                  /* HX: in FM broadcast the speaker stayed off after a word or a beep and
+                                                      the radio chip went back to the main side: the music went quiet */
+        fm_watch_arm();
+        fm_tune();
+        return;
+    }
     rf_tune();
 }
 static void stu_play(const uint16_t *nt, uint32_t n, uint32_t off, uint32_t own)   /* a tune: the built-in notes, or Studio's own */
@@ -6738,7 +7185,42 @@ static void beep_out(uint32_t talk)                /* a key beep, or the talk pe
         boot_note(1480u, 80u);
     spk_end();
 }
+#if WX_HACKED
+static void hx_tone(uint32_t hz, uint32_t ms)      /* Hacked Edition: one note on the speaker (fox hunt, SOS, CW drill) */
+{
+    if (is_open)
+        squelch(0);
+    rf_write(0x30, 0x0000);
+    spk_begin(1999u, 1000u);
+    tts_dead = 0;
+    boot_note(hz, ms);
+    spk_end();
+}
+#endif
 
+#if WX_HACKED
+static void vc_check(void);
+static void speak(const char *s, uint32_t n)       /* Hacked Edition: the recorded Portuguese words in the memory chip */
+{
+    uint32_t woke;
+    if (no_speak)
+        return;
+    woke = xf_wake();
+    if (!vc_n)
+        vc_check();
+    if (vc_n) {
+        if (is_open)
+            squelch(0);
+        rf_write(0x30, 0x0000);
+        spk_begin(vc_arr, vc_arr >> 1);
+        tts_dead = 0;
+        vc_say(s, n);
+        spk_end();
+    }
+    if (woke)
+        hw_release();
+}
+#else
 static void speak(const char *s, uint32_t n)
 {
     if (is_open)
@@ -6749,6 +7231,7 @@ static void speak(const char *s, uint32_t n)
     tts_say(s, n);
     spk_end();
 }
+#endif
 
 
 /* ---- the second memory chip (serial flash) --------------------------------------------------------
@@ -6943,7 +7426,11 @@ __attribute__((unused)) static void xf_report(void)
    Index at VC_INDEX: "UVV1", count (u32), sample rate (u32), 0; then count entries of 20 bytes sorted by
    key: key[12] (zero padded; words in lower case, "LA".."LZ" letters, "D0".."D9" digits), address (u32),
    number of samples (u32). Sounds are IMA ADPCM, 4 bits a sample, low nibble first, starting from 0. */
+#if WX_HACKED
+#define VC_INDEX 0x1B8000u                         /* Hacked Edition: the Portuguese voice, written by tools/wx.py voice */
+#else
 #define VC_INDEX 0x167000u
+#endif
 static const uint16_t ima_step[89] = { 7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767 };
 static const int8_t ima_idx[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
 
@@ -6993,6 +7480,19 @@ __attribute__((unused)) static void vc_sample(int32_t v)
     uint32_t n = 0;
     if (tts_dead)
         return;
+#if WX_HACKED
+    {
+        static uint32_t cnt, down;
+        if (!(++cnt & 255u)) {
+            uint32_t k = scan() != K_NONE;
+            if ((k && !down) || !(R16(GPIOA + IDR) & (1u << 10))) {
+                tts_dead = 1;
+                return;
+            }
+            down = k;
+        }
+    }
+#endif
     while (!(R32(TIM1_BASE + 0x10) & 1u))
         if (++n > 20000u) {
             tts_dead = 1;
@@ -7937,7 +8437,7 @@ static void t_modem_poll(void)
             text_hush = 20;
             squelch(0);
         }
-        if (flags & 0x0800u)                       /* a DTMF digit */
+        if ((flags & 0x0800u) && dt_sig && !dw_phase)   /* a DTMF digit (9.3: with a signal there, not on noise) */
             dtmf_got((rf_read(0x0B) >> 8) & 15u);
         if ((flags & 0x2000u) && t_rxact)
             while (t_rxi < (t_mdc ? 14u : 32u))
@@ -7993,7 +8493,11 @@ static void t_poll(void)
             nb_show(t_say_slot);                   /* heard from home: an iPhone-style banner, OK opens it */
         msg_chime();
         if (!no_speak && t_say_slot < T_LOG && tlog[t_say_slot].st == TS_GOT) {
+#if WX_HACKED
+            speak("msg", 3);
+#else
             speak(tlog[t_say_slot].t, tlog[t_say_slot].len);
+#endif
             t_modem_rx();
             t_now += 3000u;
             t_lastbusy = t_now;
@@ -8887,6 +9391,56 @@ static void st_list(void)
         hw_release();
 }
 
+#if WX_HACKED
+/* HX: sky plot: the horizon ring, 45 degrees, north up; the pass as dots, the satellite now as a square. */
+static int32_t hx_sin(uint32_t a)                  /* degrees -> x 128 */
+{
+    static const uint8_t t[19] = { 0, 11, 22, 33, 44, 54, 64, 73, 82, 91, 98, 105, 111, 116, 120, 124, 126, 127, 128 };
+    uint32_t r;
+    int32_t sg = 1;
+    udiv(a, 360, &r);
+    if (r >= 180u) { r -= 180u; sg = -1; }
+    if (r > 90u) r = 180u - r;
+    return sg * (int32_t)t[udiv(r + 2u, 5, &r)];
+}
+#define SK_X 190
+#define SK_Y 162
+#define SK_R 40
+static uint32_t sk_at(uint32_t az, uint32_t el, uint32_t *y)   /* screen x (and y) of a direction and height */
+{
+    uint32_t r;
+    int32_t d = (int32_t)udiv((el > 90u ? 0u : 90u - el) * SK_R, 90, &r);
+    *y = (uint32_t)(SK_Y - ((d * hx_sin(az + 90u)) >> 7));
+    return (uint32_t)(SK_X + ((d * hx_sin(az)) >> 7));
+}
+static uint16_t sk_ox, sk_oy;
+static void sk_frame(void)
+{
+    half_disc(SK_X, SK_Y, SK_R + 1u, C_SEG, 1);
+    half_disc(SK_X, SK_Y, SK_R, C_BG, 1);
+    half_disc(SK_X, SK_Y, SK_R / 2u + 1u, C_SEG, 1);
+    half_disc(SK_X, SK_Y, SK_R / 2u, C_BG, 1);
+    lcd_rect(SK_X - SK_R, SK_Y, 2u * SK_R, 1, C_SEG);
+    lcd_rect(SK_X, SK_Y - SK_R, 1, 2u * SK_R, C_SEG);
+    text(&F_S8, SK_X + 4u, SK_Y - SK_R + 2u, "N", C_RED, C_BG);
+    sk_ox = 0;
+}
+static void sk_track(const void *pp, uint32_t az, uint32_t el)
+{
+    const Pass *p = (const Pass *)pp;
+    uint32_t x, y;
+    if (sk_ox)
+        lcd_rect(sk_ox - 3u, sk_oy - 3u, 7, 7, C_BG);
+    for (uint32_t i = 0; i < 9u; i++) {
+        x = sk_at(p->az[i] * 2u, p->el[i], &y);
+        lcd_rect(x - 1u, y - 1u, 3, 3, i ? C_DIM : C_GREEN);   /* green: where it rises */
+    }
+    x = sk_at(az, el, &y);
+    lcd_rect(x - 3u, y - 3u, 7, 7, C_ACCENT);
+    sk_ox = (uint16_t)x;
+    sk_oy = (uint16_t)y;
+}
+#endif
 static int32_t st_lerp(int32_t a, int32_t b, uint32_t fr)
 {
     return a + (((b - a) * (int32_t)fr) >> 8);
@@ -8924,13 +9478,17 @@ static void st_follow(void)
         st_txf = rr >= 0 ? st_up + udiv((uint32_t)rr * k, 10000, &r) : st_up - udiv((uint32_t)(-rr) * k, 10000, &r);
         ln_clear(21);
         ln_str(0, "Uplink");
-        ln_num(7, udiv(st_txf, 100000, &r), 3, ' ');
-        ln[10] = '.';
-        ln_num(11, udiv(r, 10, &r), 4, '0');
+        ln_mhz(7, st_txf);
         text(&F_MED, 6, 208, ln, C_ORNG, C_BG);
     }
     k = udiv(down, 49965, &r);
     f = rr >= 0 ? down - udiv((uint32_t)rr * k, 10000, &r) : down + udiv((uint32_t)(-rr) * k, 10000, &r);
+#if WX_HACKED
+    if (sa->pad[0] >= 1u && sa->pad[0] <= 4u && (ch_mp >> 2) != sa->pad[0]) {   /* the satellite's own mode (1 FM 2 NFM 3 AM 4 USB) */
+        ch_mp = (uint8_t)(sa->pad[0] << 2);
+        st_last = 0;
+    }
+#endif
     if (f > freq + 30u || freq > f + 30u || st_last == 0) {        /* retune in steps of 300 Hz or more */
         freq = f;
         rf_tune();
@@ -8948,6 +9506,22 @@ static void st_follow(void)
     } else
         ln_str(0, "Pass is over");
     text(&F_MED, 6, 96, ln, now >= p->t && now < p->t + p->dur ? C_GREEN : C_FREQ, C_BG);
+#if WX_HACKED
+    ln_clear(13);
+    ln_str(0, "Az ");
+    ln_num(3, az, 3, '0');
+    ln_str(7, wind8[udiv(az * 2u + 45u, 90, &r) & 7u]);
+    text(&F_MED, 6, 130, ln, C_TEXT, C_BG);
+    ln_clear(13);
+    ln_str(0, "El ");
+    ln_num(3, el, 2, ' ');
+    ln_str(6, "max");
+    ln_num(10, p->maxel, 2, ' ');
+    text(&F_MED, 6, 156, ln, el >= 10u ? C_GREEN : C_TEXT, C_BG);
+    sk_track(p, az, el);
+    ln_clear(13);
+    ln_str(0, "Dop");
+#else
     ln_clear(21);
     ln_str(0, "Point");
     ln_num(6, az, 3, '0');
@@ -8961,12 +9535,22 @@ static void st_follow(void)
     text(&F_MED, 6, 156, ln, C_TEXT, C_BG);
     ln_clear(21);
     ln_str(0, "Shift");
+#endif
+#if WX_HACKED
+    ln[4] = rr > 0 ? '-' : '+';
+    k = freq > down ? freq - down : down - freq;
+    ln_num(5, udiv(k, 100, &r), 2, ' ');
+    ln[7] = '.';
+    ln[8] = (char)('0' + udiv(r, 10, &r));
+    ln_str(9, "kHz");
+#else
     ln[6] = rr > 0 ? '-' : '+';
     k = freq > down ? freq - down : down - freq;
     ln_num(7, udiv(k, 100, &r), 2, ' ');
     ln[9] = '.';
     ln[10] = (char)('0' + udiv(r, 10, &r));
     ln_str(12, "kHz");
+#endif
     text(&F_MED, 6, 182, ln, C_DIM, C_BG);
 }
 
@@ -9016,6 +9600,9 @@ static void st_key(uint32_t k)
         text(&F_MED, 6, 34, ln, C_ACCENT, C_BG);
         hint(6, 284, st_up ? "Talk button: the uplink." : "Listen only. Tunes itself.");
         hint(6, 301, "back: pass list");
+#if WX_HACKED
+        sk_frame();
+#endif
         st_follow();
     }
 }
@@ -9089,6 +9676,12 @@ static void ap_byte(uint32_t v, uint32_t stuff)
 }
 
 static int32_t ap_lat, ap_lon;
+#if WX_HACKED
+static uint8_t sos_on, sos_n;                      /* SOS: an emergency beacon every minute until cancelled */
+static uint32_t sos_t;
+static void sos_live(void);
+static void apps_open(void);
+#endif
 static uint32_t ap_pos(void)                       /* 8.5e: the position a beacon sends: the fix, else my position */
 {
     if (g_fix) { ap_lat = g_lati; ap_lon = g_loni; return 1; }
@@ -9127,7 +9720,11 @@ static uint32_t ap_frame(uint8_t *f)
     f[n++] = '.'; f[n++] = (uint8_t)('0' + udiv(m, 10, &r)); f[n++] = (uint8_t)('0' + r);
     f[n++] = ap_lon < 0 ? 'W' : 'E';
     f[n++] = '[';
+#if WX_HACKED
+    for (const char *c = sos_on ? "SOS EMERGENCY - NEED HELP" : "UV-32 HX"; *c; c++) f[n++] = (uint8_t)*c;
+#else
     for (const char *c = "UV-32 open fw"; *c; c++) f[n++] = (uint8_t)*c;
+#endif
     {                                              /* X.25 check, sent low byte first */
         uint32_t crc = 0xFFFFu;
         for (uint32_t i = 0; i < n; i++) {
@@ -9306,7 +9903,104 @@ static void ap_tick(void)
         ap_send();
         if (in_menu == SCR_APRS) ap_draw();
     }
+#if WX_HACKED
+    if (sos_on) {
+        if (!txing && !ptt && up_s - sos_t >= 60u) {
+            sos_t = up_s;
+            if (ap_send())
+                sos_n++;
+        }
+        if (in_menu == SCR_SOS) {
+            sos_live();
+            hx_tone(up_s & 1u ? 1760u : 1320u, 140);   /* the alarm, two notes, while the SOS screen is up */
+        }
+    }
+#endif
 }
+
+#if WX_HACKED
+static void hx_grid(char *o, int32_t la_, int32_t lo_)   /* six-character Maidenhead locator */
+{
+    uint32_t r, lo = (uint32_t)(lo_ + 108000000), la = (uint32_t)(la_ + 54000000);
+    o[0] = (char)('A' + udiv(lo, 12000000, &lo));
+    o[1] = (char)('A' + udiv(la, 6000000, &la));
+    o[2] = (char)('0' + udiv(lo, 1200000, &lo));
+    o[3] = (char)('0' + udiv(la, 600000, &la));
+    o[4] = (char)('a' + udiv(lo, 50000, &r));
+    o[5] = (char)('a' + udiv(la, 25000, &r));
+}
+static void sos_ll(int32_t v, uint32_t dd, char pos, char neg)   /* "S 23 39.12'" into ln */
+{
+    uint32_t r, a = (uint32_t)(v < 0 ? -v : v), d = udiv(a, 600000, &r), m = udiv(r, 100, &r);
+    ln_clear(21);
+    ln[0] = v < 0 ? neg : pos;
+    ln_num(2, d, dd, '0');
+    ln_num(3u + dd, udiv(m, 100, &r), 2, '0');
+    ln[5u + dd] = '.';
+    ln_num(6u + dd, r, 2, '0');
+    ln[8u + dd] = '\'';
+}
+static void sos_live(void)                         /* the part that changes every second */
+{
+    uint32_t c = sos_on && (up_s & 1u) ? C_RED : C_BG, r;
+    lcd_rect(0, 30, 4, 290, c);                    /* flashing side bars */
+    lcd_rect(236, 30, 4, 290, c);
+    ln_clear(21);
+    ln_str(0, "SENT");
+    ln_num(5, sos_n, 3, ' ');
+    if (sos_on) {
+        ln_str(10, "NEXT");
+        ln_num(15, up_s - sos_t >= 60u ? 0 : 60u - (up_s - sos_t), 2, ' ');
+        ln[17] = 's';
+    }
+    text(&F_MED, 12, 196, ln, C_TEXT, C_BG);
+    (void)r;
+}
+static void sos_draw(void)
+{
+    char g[8];
+    in_menu = SCR_SOS;
+    lcd_clear();
+    lcd_rect(0, 0, WIDTH, 30, sos_on ? C_RED : C_BAR);
+    text_c(&F_MED, 4, sos_on ? "SOS // ACTIVE" : "SOS // SAFE", sos_on ? 0xFFFFu : C_ACCENT, sos_on ? C_RED : C_BAR);
+    ln_clear(21);
+    ln_str(0, "CALL ");
+    if (ap_call) {
+        ap_unpack(g);
+        ln_str(5, g);
+    } else
+        ln_str(5, "SET IN APRS");
+    text(&F_MED, 12, 40, ln, ap_call ? C_TEXT : C_ORNG, C_BG);
+    if (ap_pos()) {
+        sos_ll(ap_lat, 2, 'N', 'S');
+        text(&F_MED, 12, 68, ln, C_GREEN, C_BG);
+        sos_ll(ap_lon, 3, 'E', 'W');
+        text(&F_MED, 12, 94, ln, C_GREEN, C_BG);
+        ln_clear(21);
+        ln_str(0, "GRID ");
+        hx_grid(ln + 5, ap_lat, ap_lon);
+        ln_str(12, g_fix ? "GPS" : "MANUAL");
+        text(&F_MED, 12, 120, ln, C_TEXT, C_BG);
+    } else
+        text(&F_MED, 12, 80, gps_on ? "WAITING FOR GPS" : "NO POSITION: GPS OFF", C_RED, C_BG);
+    freq_line(AP_F, 158, C_CYAN);
+    sos_live();
+    rcard(10, 228, 220, 34, sos_on ? C_RED : C_TILE);
+    text_c(&F_S8, 236, sos_on ? "APRS EMERGENCY EVERY 60 S" : "OK ARMS THE BEACON", sos_on ? 0xFFFFu : C_YEL, sos_on ? C_RED : C_TILE);
+    hint(12, 270, sos_on ? "OK: cancel the SOS" : "OK: send SOS now, then each min");
+    hint(12, 287, "back: leave (SOS keeps going)");
+}
+static void sos_key(uint32_t k)
+{
+    if (k == K_OK) {
+        sos_on ^= 1u;
+        sos_t = up_s - 60u;                        /* armed: the first one goes at once */
+        vx_set(sos_on ? "sos" : "sosoff", 0);
+        sos_draw();
+    } else if (k == K_BACK)
+        apps_open();
+}
+#endif
 
 #if WX_PAGER
 #include "pager_app.h"
@@ -9317,8 +10011,17 @@ static uint32_t app_i;
 #include "icons.h"
 static const struct { char name[8]; uint16_t color; } apps[] = {           /* label, icon colour */
     {"RADIO", C_BLUE}, {"SCOPE", C_GREEN}, {"HUNT", C_ORNG}, {"SCAN", C_RED}, {"SONDE", C_CYAN}, {"DUAL", C_ORNG},
-    {"FM", C_BLUE}, {"GPS", C_BLUE}, {"SETUP", C_DIM}, {"RANGE", C_PURP}, {"FLAPPY", C_GREEN}, {"WAYPT", C_GREEN},
-    {"SNAKE", C_GREEN}, {"TEXT", C_PURP}, {"TETRIS", C_PURP}, {"DTMF", C_GREEN}, {"PACMAN", C_YEL},
+    {"FM", C_BLUE}, {"GPS", C_BLUE}, {"SETUP", C_DIM}, {"RANGE", C_PURP},
+#if WX_HACKED
+    {"BAND", C_CYAN}, {"WAYPT", C_GREEN}, {"CW", C_YEL},
+#else
+    {"FLAPPY", C_GREEN}, {"WAYPT", C_GREEN}, {"SNAKE", C_GREEN},
+#endif
+#if WX_HACKED
+    {"TEXT", C_PURP}, {"TETRIS", C_PURP}, {"DTMF", C_GREEN}, {"SOS", C_RED},
+#else
+    {"TEXT", C_PURP}, {"TETRIS", C_PURP}, {"DTMF", C_GREEN}, {"PACMAN", C_YEL},
+#endif
     {"SAT", C_ORNG}, {"APRS", C_GREEN}, {"COMPASS", C_RED}, {"SMETER", C_YEL}, {"REPEAT", C_CYAN}, {"COUNTER", C_ORNG}, {"CLOCK", C_BLUE}, {"TOOLS", C_DIM}
 #if WX_PAGER
     , {"PAGER", C_PURP}
@@ -9349,13 +10052,27 @@ static uint32_t icon_px(uint32_t g, uint32_t r, uint32_t c)   /* menu_paint: mar
 /* iPhone-style springboard: 3 x 3 big icons a page, a dock of 4 (RADIO TEXT GPS SETUP) under them.
    app_i is a position: < NG on the grid (order[] gives the app), NG + k is dock slot k. */
 #include "icons36.h"
-#define APG 9u
+#if WX_HACKED
+/* HX: a list, six a page in four groups; each row a mark, the name and what it is for. Digits 1-6 open a row. */
+#define APG 6u
+static const uint8_t order0[] = {
+    3, 1, 6, 5, 21, 8,                             /* Radio */
+    17, 7, 19, 18, 11, 9,                          /* Sky and map */
+    20, 2, 12, 13,
+#if WX_PAGER
+    25,
+#endif
+    15,                                            /* Signals */
+    10, 22, 23, 24, 16                             /* Tools */
+};
+#else
+#define APG 9u                                     /* 3 x 3 icons a page */
 static const uint8_t order0[] = {
     1, 2, 3, 21, 18, 17, 6, 5, 19, 20,
 #if WX_PAGER
     25, /* Pager takes Tetris's place in this build. */
 #endif
-#if !WX_PAGER
+#if !WX_PAGER || WX_HACKED
     16,
 #endif
     10,
@@ -9364,10 +10081,14 @@ static const uint8_t order0[] = {
 #endif
     12, 9, 11, 15, 22, 23, 24
 };
+#endif
 /* 8.3: the grid holds only the apps the build keeps (no copy in memory: there is no room left there). */
 static uint32_t vis(uint32_t i)                    /* app at visible place i (i = array size: the count) */
 {
     uint32_t h = wxcfg()->hide, n = 0;
+#if WX_HACKED
+    h &= ~((1u << 7) | (1u << 8));                 /* GPS and Settings are always there */
+#endif
     if ((h & 0x1FFDE6Eu) == 0x1FFDE6Eu)             /* every grid app hidden: TOOLS stays */
         h &= ~(1u << 24);
     for (uint32_t k = 0; k < sizeof order0; k++)
@@ -9379,6 +10100,76 @@ static uint32_t vis(uint32_t i)                    /* app at visible place i (i 
     return n;
 }
 #define NG vis(sizeof order0)
+#if WX_HACKED
+static const char al_name[26][11] = { "Radio", "Scope", "Hunt", "Scan", "", "Dual watch", "FM radio", "GPS", "Settings",
+    "Sweep", "Bands", "Waypoints", "CW", "Text", "", "DTMF", "SOS", "Satellites", "APRS", "Compass", "S-meter",
+    "Repeaters", "Counter", "Timer", "Tools", "Pager" };
+static const char al_sub[26][21] = { "", "Live band spectrum", "Find a transmitter", "Search the channels", "",
+    "Listen to A and B", "Broadcast stations", "Fix, sats, position", "All radio options", "Sweep a whole band",
+    "Ham, air, marine...", "Saved places", "Morse practice", "Messages on the air", "", "Tone dialer",
+    "Emergency beacon", "Passes and Doppler", "Position reports", "Heading from GPS", "Signal strength",
+    "Repeaters near you", "Find a frequency", "Stopwatch, countdown", "Log, antenna, more", "POCSAG messages" };
+static const char al_grp[4][12] = { "RADIO", "SKY & MAP", "SIGNALS", "TOOLS" };
+static uint32_t app_page(uint32_t i)
+{
+    uint32_t r;
+    return udiv(i, APG, &r);
+}
+static uint32_t app_of(uint32_t i)
+{
+    return vis(i);
+}
+static void draw_icon36(uint32_t i, uint32_t x, uint32_t y, uint32_t fg)
+{
+#if WX_PAGER
+    if (i == 25u) {
+        lcd_rect(x + 3u, y + 7u, 30, 22, fg);
+        lcd_rect(x + 6u, y + 10u, 24, 11, fg == C_BG ? C_PURP : C_BG);
+        lcd_rect(x + 20u, y + 24u, 8, 2, fg == C_BG ? C_PURP : C_BG);
+        return;
+    }
+#endif
+    for (uint32_t row = 0; row < 36; row++) {
+        uint32_t start = 0, on = 0;
+        for (uint32_t c = 0; c <= 36; c++) {
+            uint32_t bit = c < 36u && ((app_icons36[i][row * 5u + (c >> 3)] >> (7u - (c & 7u))) & 1u);
+            if (bit && !on) { start = c; on = 1; }
+            if (!bit && on) { lcd_rect(x + start, y + row, c - start, 1, fg); on = 0; }
+        }
+    }
+}
+static void apps_tile(uint32_t i)                  /* row i of the list (on its page) */
+{
+    uint32_t a = app_of(i), r, y, sel = i == app_i, bg = sel ? C_SELR : C_BG, col = apps[a].color;
+    udiv(i, APG, &r);
+    y = 46u + r * 44u;
+    rcard(4, y, 232, 42, bg);
+    if (sel)
+        lcd_rect(4, y + 9u, 3, 24, C_ACCENT);
+    rcard(10, y + 1u, 40, 40, sel ? col : C_TILE);
+    draw_icon36(a, 12, y + 3u, sel ? C_BG : col);
+    text(&F_MED, 60, y, al_name[a], C_TEXT, bg);
+    text(&F_S8, 60, y + 23u, al_sub[a], sel ? C_TEXT : C_DIM, bg);
+    ln[0] = (char)('1' + r);
+    ln[1] = 0;
+    text(&F_S8, 220, y + 12u, ln, C_DIM, bg);
+}
+static void apps_draw(void)
+{
+    uint32_t r, pages = udiv(NG + APG - 1u, APG, &r), page = app_page(app_i);
+    lcd_clear();
+    status_top(mode == M_FM ? 0 : s_level());
+    in_menu = SCR_APPS;
+    text(&F_S8, 10, 25, al_grp[page & 3u], C_ACCENT, C_BG);
+    ln[0] = (char)('1' + page);
+    ln[1] = '/';
+    ln[2] = (char)('0' + pages);
+    ln[3] = 0;
+    text(&F_S8, 202, 25, ln, C_DIM, C_BG);
+    for (uint32_t i = page * APG; i < page * APG + APG && i < NG; i++)
+        apps_tile(i);
+}
+#else
 static const uint8_t dock[4] = { 0, 13, 7, 8 };
 static uint32_t app_pg;
 static uint32_t app_page(uint32_t i)
@@ -9460,6 +10251,7 @@ static void apps_draw(void)
     for (uint32_t k = 0; k < 4u; k++)
         apps_tile(NG + k);
 }
+#endif
 
 static void apps_open(void)
 {
@@ -9482,7 +10274,7 @@ static void apps_launch(uint32_t i)
         break;
     case 5:
         dual ^= 1u;
-        dw_phase = dw_cnt = dw_hold = 0;
+        dw_phase = dw_cnt = dw_hold = dw_away = dw_deaf = 0;
         home_draw();                               /* back home, where the DUAL pill shows it */
         ln_clear(21);
         ln_str(0, dual ? "Dual watch on" : "Dual watch off");
@@ -9505,15 +10297,25 @@ static void apps_launch(uint32_t i)
         menu_draw();
         break;
     case 9: rg_open(); break;
+#if !WX_HACKED
     case 10: fl_open(); break;
+#else
+    case 10: bd_open(); break;
+#endif
     case 11: wp_open(); break;
+#if !WX_HACKED
     case 12: sn_open(); break;
+#else
+    case 12: cw_open(); break;
+#endif
     case 13: t_open(); break;
 #if !WX_PAGER
     case 14: tr_open(); break;
 #endif
     case 15: dt_open(); break;
-#if !WX_PAGER
+#if WX_HACKED
+    case 16: sos_draw(); break;
+#elif !WX_PAGER
     case 16: pm_open(); break;
 #endif
     case 17: st_open(); break;
@@ -9531,6 +10333,39 @@ static void apps_launch(uint32_t i)
     }
 }
 
+#if WX_HACKED
+static void apps_pick(uint32_t i)
+{
+    uint32_t old = app_i;
+    app_i = i;
+    if (app_page(old) == app_page(i)) {
+        apps_tile(old);
+        apps_tile(i);
+    } else
+        apps_draw();
+}
+static void apps_key(uint32_t k)
+{
+    uint32_t r, page = app_page(app_i), pages = udiv(NG + APG - 1u, APG, &r), d = k < 20u ? digit_of[k] : 0xFFu;
+    if (d == 0u || k == K_P2)                      /* 0 / P2: the next group, P1 the one before */
+        apps_pick(page + 1u < pages ? (page + 1u) * APG : 0);
+    else if (k == K_P1)
+        apps_pick((page ? page - 1u : pages - 1u) * APG);
+    else if (d <= 6u) {
+        if (page * APG + d - 1u < NG) {
+            apps_pick(page * APG + d - 1u);
+            apps_launch(app_of(app_i));
+        }
+    } else if (k == K_OK)
+        apps_launch(app_of(app_i));
+    else if (k == K_BACK)
+        home_draw();
+    else if (k == K_DOWN || k == K_KNOB_R)
+        apps_pick(app_i + 1u < NG ? app_i + 1u : 0);
+    else if (k == K_UP || k == K_KNOB_L)
+        apps_pick(app_i ? app_i - 1u : NG - 1u);
+}
+#else
 static void apps_pick(uint32_t i)
 {
     uint32_t old = app_i, same = app_page(old) == app_page(i);
@@ -9614,6 +10449,8 @@ static void apps_key(uint32_t k)
             apps_pick(app_i - 3u);
     }
 }
+
+#endif
 
 static void tn_step(uint32_t *p, uint32_t more, uint32_t dcs)
 {
@@ -10217,8 +11054,15 @@ static void hw_release(void)
 /* ---- TOOLS (8.1) ---------------------------------------------------------------------------------- */
 static uint32_t xf_wake(void)                       /* 1 if this call woke the memory chip (and so must put it back) */
 {
-    if (xf_ok)
+    if (xf_ok) {
+#if WX_HACKED
+        uint32_t o = lg_own;                       /* HX: woken for the language pack: the caller puts it back */
+        lg_own = 0;
+        return o;
+#else
         return 0;
+#endif
+    }
     hw_save[0] = R32(GPIOA + 0x00); hw_save[1] = R32(GPIOA + 0x0C); hw_save[2] = R32(GPIOA + 0x14);
     hw_save[3] = R32(GPIOA + 0x08); hw_save[4] = R32(GPIOA + 0x20);
     xf_dead = 0;
@@ -10498,12 +11342,12 @@ static void hl_key(uint32_t k)
    # plays the APRS callsign; * changes the speed. Sound from the speaker only, nothing is transmitted. */
 static uint8_t cw_wpm;                            /* 0 = 15 wpm */
 #define CW_WPM (cw_wpm ? cw_wpm : 15u)
+static const uint8_t mc[36] = {                    /* bits from the top: 1 = dash; length in the low 3 bits */
+    0x42, 0x84, 0xA4, 0x83, 0x01, 0x24, 0xC3, 0x04, 0x02, 0x74, 0xA3, 0x44, 0xC2, 0x82, 0xE3, 0x64,
+    0xD4, 0x43, 0x03, 0x81, 0x23, 0x14, 0x63, 0x94, 0xB4, 0xC4,
+    0xFD, 0x7D, 0x3D, 0x1D, 0x0D, 0x05, 0x85, 0xC5, 0xE5, 0xF5 };
 static void cw_char(uint32_t c)                    /* one letter or digit, then the gap after it */
 {
-    static const uint8_t mc[36] = {                /* bits from the top: 1 = dash; length in the low 3 bits */
-        0x42, 0x84, 0xA4, 0x83, 0x01, 0x24, 0xC3, 0x04, 0x02, 0x74, 0xA3, 0x44, 0xC2, 0x82, 0xE3, 0x64,
-        0xD4, 0x43, 0x03, 0x81, 0x23, 0x14, 0x63, 0x94, 0xB4, 0xC4,
-        0xFD, 0x7D, 0x3D, 0x1D, 0x0D, 0x05, 0x85, 0xC5, 0xE5, 0xF5 };
     uint32_t r, dot = udiv(1200u, CW_WPM, &r), v, n;
     if (c == ' ') {
         boot_note(0, dot * 4u);
@@ -10537,20 +11381,172 @@ static void cw_draw(void)
     lcd_rect(0, 60, WIDTH, 24, C_BG);
     text_c(&F_MED, 60, ln, C_TEXT, C_BG);
 }
+#if WX_HACKED
+static char cw_g[6];                               /* the drill: the group just played, and the score */
+static uint8_t cw_st, cw_ok, cw_n, cw_run;
+static void cw_score(void)
+{
+    uint32_t r;
+    ln_clear(21);
+    ln_str(0, "SCORE");
+    ln_num(6, cw_ok, 3, ' ');
+    ln[9] = '/';
+    ln_num(10, cw_n, 3, ' ');
+    ln_num(14, cw_n ? udiv(cw_ok * 100u, cw_n, &r) : 0, 3, ' ');
+    ln[17] = '%';
+    lcd_rect(0, 92, WIDTH, 24, C_BG);
+    text_c(&F_MED, 92, ln, C_GREEN, C_BG);
+}
+#endif
 static void cw_open(void)
 {
     in_menu = SCR_CW;
+#if WX_HACKED
+    tool_bar("CW // MORSE");
+    cw_draw();
+    cw_score();
+    text_c(&F_S8, 196, "OK: drill group  then 1 right 0 wrong", C_DIM, C_BG);
+#else
     lcd_clear();
     status_top(0);
     text_c(&F_MED, 26, "Morse", C_TEXT, C_BG);
     cw_draw();
+#endif
+#if !WX_HACKED
     text_c(&F_S8, 250, "OK: 5 letters to copy", C_DIM, C_BG);
+#endif
     text_c(&F_S8, 268, "#: my call   *: speed", C_DIM, C_BG);
+#if WX_HACKED
+    text_c(&F_S8, 232, "P1: TX DE call  P2: TX CQ", C_ORNG, C_BG);
+#endif
     text_c(&F_S8, 286, "back: leave", C_DIM, C_BG);
 }
+#if WX_HACKED
+/* Hacked Edition: send text on the air as MCW, a 700 Hz tone keyed in Morse on FM, with the same tone path
+   as DTMF while talking (microphone off, the chip's tone generator into the transmitter). Only where
+   tx_ok() allows (Brazil: 2 m and 70 cm), within the 3 minute limit. */
+static void cw_tx(const char *s)
+{
+    uint32_t r, dot = udiv(1200u, CW_WPM, &r), v, n, r50;
+    if (!tx_ok()) {
+        text_c(&F_S8, 190, "No TX here", C_RED, C_BG);
+        return;
+    }
+    text_c(&F_MED, 170, " ON AIR ", C_BG, C_RED);
+    tx_start();
+    r50 = rf_read(0x50);
+    rf_write(0x50, 0xBB20);
+    rf_write(0x30, 0xC3FA);                        /* microphone off */
+    rf_write(0x71, 7227);                          /* 700 Hz, in the units of the DTMF table */
+    rf_write(0x72, 0);
+    rf_write(0x50, 0x3B20);                        /* tones out */
+    delay_ms(250);
+    for (; *s; s++) {
+        uint32_t c = (uint8_t)*s;
+        if (c == ' ') {
+            delay_ms(dot * 4u);
+            continue;
+        }
+        v = c >= 'A' && c <= 'Z' ? mc[c - 'A'] : c >= '0' && c <= '9' ? mc[26u + c - '0'] : c == '/' ? 0x95u : 0;
+        n = v & 7u;
+        for (uint32_t i = 0; i < n; i++) {
+            rf_write(0x70, 0xD300);
+            delay_ms((v & (0x80u >> i)) ? dot * 3u : dot);
+            rf_write(0x70, 0x0000);
+            delay_ms(dot);
+        }
+        delay_ms(dot * 2u);
+    }
+    rf_write(0x50, 0xBB20);
+    rf_write(0x70, 0x0000);
+    rf_audio(0);
+    delay_ms(30);
+    rf_write(0x30, 0xC1FE);                        /* microphone back, as tx_start set it up */
+    rf_write(0x50, r50);
+    tx_stop();
+    lcd_rect(0, 170, WIDTH, 24, C_BG);
+}
+static void cw_call(char *g)                       /* the APRS call sign, or else Studio's */
+{
+    if (ap_call) {
+        ap_unpack(g);
+        return;
+    }
+    {
+        const char *t = xr(STU_BASE + 0x34u, 12, 0);
+        uint32_t i = 0;
+        if (stu_fl & 0x80u)
+            for (; i < 10u && t[i] >= ' ' && t[i] < 0x7F; i++)
+                g[i] = t[i];
+        g[i] = 0;
+    }
+}
+#endif
 static void cw_key(uint32_t k)
 {
-    char g[8];
+    char g[16];
+#if WX_HACKED
+    if (k == K_P1 || k == K_P2) {                  /* P1: "DE call" on the air; P2: "CQ CQ DE call K" */
+        char m[40];
+        uint32_t n = 0;
+        cw_call(g);
+        if (!g[0]) {
+            text_c(&F_S8, 190, "Set a callsign first", C_ORNG, C_BG);
+            return;
+        }
+        for (const char *p = k == K_P2 ? "CQ CQ DE " : "DE "; *p; p++) m[n++] = *p;
+        for (const char *p = g; *p && n < 30u; p++) m[n++] = *p;
+        if (k == K_P2) { m[n++] = ' '; m[n++] = 'K'; }
+        m[n] = 0;
+        cw_tx(m);
+        return;
+    }
+#endif
+#if WX_HACKED
+    if (k == K_BACK) {
+        apps_open();
+        return;
+    }
+    if (cw_st == 2u && k < 20u && digit_of[k] <= 1u) {   /* the drill: marked right or wrong */
+        uint32_t ok = digit_of[k];
+        cw_n++;
+        cw_ok = (uint8_t)(cw_ok + ok);
+        cw_run = ok ? (uint8_t)(cw_run + 1u) : 0;
+        if (cw_run >= 3u && CW_WPM < 30u) {       /* three right in a row: one word a minute faster */
+            cw_wpm = (uint8_t)(CW_WPM + 1u);
+            cw_run = 0;
+        } else if (!ok && CW_WPM > 5u)
+            cw_wpm = (uint8_t)(CW_WPM - 1u);
+        hx_tone(ok ? 1320u : 330u, ok ? 60u : 160u);
+        cw_st = 0;
+        cw_draw();
+        cw_score();
+        return;
+    }
+    if (k == K_OK && cw_st == 1u) {                /* show what was sent */
+        lcd_rect(0, 120, WIDTH, 60, C_BG);
+        text_c(&F_MED, 130, cw_g, C_ACCENT, C_BG);
+        text_c(&F_S8, 160, "1: copied   0: missed", C_YEL, C_BG);
+        cw_st = 2;
+        return;
+    }
+    if (k == K_OK) {                               /* a new group of five, letters and figures */
+        uint32_t r;
+        for (uint32_t i = 0; i < 5u; i++) {
+            tick_seed = tick_seed * 1103515245u + 12345u;
+            udiv(tick_seed >> 16, 36, &r);
+            cw_g[i] = (char)(r < 26u ? 'A' + r : '0' + r - 26u);
+        }
+        lcd_rect(0, 120, WIDTH, 60, C_BG);
+        text_c(&F_MED, 130, "COPY...", C_DIM, C_BG);
+        cw_play(cw_g);
+        lcd_rect(0, 120, WIDTH, 60, C_BG);
+        text_c(&F_MED, 130, "? ? ? ? ?", C_TEXT, C_BG);
+        text_c(&F_S8, 160, "OK: show the group", C_DIM, C_BG);
+        cw_st = 1;
+        return;
+    }
+#endif
     if (k == K_BACK)
         tl_open();
     else if (k == K_STAR) {
@@ -10842,9 +11838,7 @@ static void cm_save(void)                           /* the name is typed: a new 
     c.mp = 0;
     if (!cm_n) {                                   /* no name typed: the frequency */
         ln_clear(8);
-        ln_num(0, udiv(freq, 100000, &r), 3, ' ');
-        ln[3] = '.';
-        ln_num(4, udiv(r, 10, &r), 4, '0');
+        ln_mhz(0, freq);
         for (r = 0; r < 9u; r++)
             CM_T[r] = ln[r];
     }
@@ -11002,6 +11996,7 @@ static void tl_key(uint32_t k)
 
 static void on_key(uint32_t k)
 {
+    DW_STAY();
     if (ck_ring) {                                 /* any key: the timer alarm stops */
         ck_ring = 0;
         return;
@@ -11043,11 +12038,15 @@ static void on_key(uint32_t k)
     if (in_menu >= SCR_RANGE) {
         if (in_menu == SCR_RANGE) rg_key(k);
         else if (in_menu == SCR_WPT) wp_key(k);
+#if !WX_HACKED
         else if (in_menu == SCR_SNAKE) sn_key(k);
+#endif
 #if !WX_PAGER
         else if (in_menu == SCR_PAC) pm_key(k);
 #endif
+#if !WX_HACKED
         else if (in_menu == SCR_FLAP) fl_key(k);
+#endif
 #if !WX_PAGER
         else if (in_menu == SCR_TET) tr_key(k);
 #endif
@@ -11072,6 +12071,10 @@ static void on_key(uint32_t k)
         }
         else if (in_menu == SCR_LOG) hl_key(k);
         else if (in_menu == SCR_CW) cw_key(k);
+#if WX_HACKED
+        else if (in_menu == SCR_BAND) bd_key(k);
+        else if (in_menu == SCR_SOS) sos_key(k);
+#endif
         else if (in_menu == SCR_REG) rg2_key(k);
         else if (k == K_BACK) tool_close();       /* any screen without keys of its own: back still leaves */
         return;
@@ -11096,8 +12099,19 @@ static void on_key(uint32_t k)
             mdc_new = ((mdc_id() << 4) | digit_of[k]) & 0xFFFFu;
             mdc_dirty = 1;
             menu_row(menu_i);
-        } else if (k == K_OK || k == K_P2)
-            menu_change(1);
+        }
+#if WX_HACKED
+        else if (k < 20u && digit_of[k] != 0xFFu) {  /* HX 9.1: a digit is a page of five rows: 1 = rows 1-5 ... 9 = 41-45 */
+            uint32_t r = (digit_of[k] ? digit_of[k] - 1u : 9u) * MENU_ROWS;
+            if (r < MI_N) {
+                menu_i = r;
+                menu_top = r + MENU_ROWS > MI_N ? MI_N - MENU_ROWS : r;
+                menu_draw();
+            }
+        }
+#endif
+        else if (k == K_OK || k == K_P2)
+            menu_change(1u + (k == K_OK));          /* HX 9.2: 2 = OK (Region tells it from P2) */
         else if (k == K_P1)
             menu_change(0);
         else if (k == K_BACK) {
@@ -11298,17 +12312,30 @@ static void key_beep(void)                         /* 9.0: Settings > Beep: the 
 }
 
 static uint8_t car_tone;                           /* 9.0c: a carrier is there and its tone or code not yet decided */
+static NI void dw_visit(void)                      /* 9.3: to the other side by itself, or back from it */
+{
+    uint32_t a = dw_away ^ 1u;
+    ab_switch();
+    t_bg_stop();                                   /* the home-screen modem/DTMF listener is set up again for the new side */
+    dw_away = (uint8_t)a;
+    dw_hold = 50;
+}
 static void listen(void)
 {
     uint32_t th = SQ_TH, want, car;
     if (dw_phase) {                                /* dual watch: a short look at the other side */
         uint32_t r = rf_read(0x67) & 0x1FFu;
-        dw_hit = sq_seen(r) ? dw_hit + 1 : 0;
-        if (dw_hit >= 2u) {                        /* a signal there: that side becomes the one in use */
-            ab_switch();
-            t_bg_stop();                           /* the home-screen modem/DTMF listener is set up again for the new side */
-            dw_hold = 150;
-        } else if (++dw_cnt >= (sq_fac ? 6u : 4u)) {       /* the chip's decision takes a little longer to come */
+        uint32_t s = sq_seen(r);
+        dw_hit = dw_cnt >= 2u && s ? dw_hit + 1u : 0;   /* 9.3: not the two readings after the hop (the chip's noise
+                                                      measure is still filling: it "opened" on nothing), then four in a row */
+        if (dw_hit >= 4u && !dw_deaf) {            /* a signal there: that side becomes the one in use */
+            dw_visit();
+            dw_ret = 40;                           /* 0.8 s for its squelch (and tone) to open */
+            dw_real = 0;
+        } else if (++dw_cnt >= 6u && (dw_deaf || !dw_hit) && (dw_deaf || dw_cnt >= 15u || r < sq_look(other_freq()) + 12u)) {
+            /* (a strong reading gets up to 0.3 s: the chip's decision can come late, #130) */
+            if (!s)
+                dw_deaf = 0;
             dw_phase = 0;
             rf_hop(rxf());
             if (t_armed)
@@ -11343,6 +12370,7 @@ static void listen(void)
     tone_lost = found ? 0 : tone_lost + (need && (f0c & tmask) ? 5u : 1u);   /* 9.0c: the other station's tail counts
                                                       five looks: a tone channel shuts at once, a code channel at the second */
     car_tone = (uint8_t)(need && car);
+    dt_sig = (uint8_t)(sq_fac ? (f0c >> 1) & 1u : car);   /* 9.3 */
     want = is_open;
     if (mon || (sql == 0 && !need))
         want = 1;
@@ -11423,9 +12451,16 @@ static void listen(void)
     if (dual && !scanning && !mon && sql && in_menu != SCR_HUNT && other_freq() != rxf()) {   /* 9.0d: not when the other
                                                       side is on this same frequency: with no tone or code of its own
                                                       it took over every signal this side's code had just kept out */
-        if (is_open)
-            dw_hold = 150;                         /* stay three seconds after a signal ends */
-        else if (dw_hold)
+        if (is_open) {
+            dw_hold = 50;                          /* stay a second after a signal ends (9.1, #130: was three) */
+            if (dw_real < 25u)
+                dw_real++;
+            else
+                dw_ret = 250;                      /* 9.3: a real call: five seconds to answer it, then back */
+        } else if (dw_away && !--dw_ret) {
+            dw_deaf = dw_real < 25u;               /* nothing opened: that side only looked busy */
+            dw_visit();
+        } else if (dw_hold)
             dw_hold--;
         else if (++dw_cnt >= (car_tone ? 50u : 15u)) {   /* every 300 ms of quiet (9.0c: a second for a carrier
                                                       whose tone or code is still being read) */
@@ -11491,6 +12526,302 @@ static void boot_wave(uint32_t r, uint32_t color)  /* a ring: a coloured half di
     half_disc(120, 126, 8, C_YEL, 1);
 }
 
+#if WX_HACKED
+/* ---- the voice of the Hacked Edition: what changes on the home screen is said in Portuguese ----------
+   Channel and its number, zone, frequency digit by digit, receive mode, scan; the notes (keys locked, no
+   transmit here, busy...). Half a second after the last change, never over a signal or while talking. */
+static char vx_txt[28];
+static uint32_t vx_at, vx_was[6];
+static void vx_set(const char *a, const char *b)
+{
+    uint32_t n = 0;
+    for (; *a && n < 26u; a++)
+        vx_txt[n++] = *a;
+    if (b) {
+        vx_txt[n++] = ' ';
+        for (; *b && n < 27u; b++)
+            vx_txt[n++] = *b;
+    }
+    vx_txt[n] = 0;
+    vx_at = 250;                                   /* main loop passes, about half a second */
+}
+static void vx_now(uint32_t *v)
+{
+    v[0] = mode; v[1] = ch; v[2] = zone; v[3] = freq; v[4] = rxm; v[5] = scanning;
+}
+static void vx_sync(void)
+{
+    vx_now(vx_was);
+}
+static uint32_t vx_dig(char *o, uint32_t v, uint32_t w)   /* v in at least w digits */
+{
+    char t[10];
+    uint32_t k = 0, r, n = 0;
+    do {
+        v = udiv(v, 10, &r);
+        t[k++] = (char)('0' + r);
+    } while ((v || k < w) && k < 10u);
+    while (k)
+        o[n++] = t[--k];
+    o[n] = 0;
+    return n;
+}
+static void vx_note(const char *s)
+{
+    static const char *const en[] = { "Keys locked", "Keys unlocked", "Locked: hold *", "No transmit on this freq.", "Busy",
+        "New message", "Getting GPS position", "Timer done", "Stopped", "No station found", "Skipped", "No offset here" };
+    static const char pt[][10] = { "trava", "destrava", "trava", "txno", "ocupado", "msg", "gpsbusca", "tempo", "parado",
+        "nada", "pulado", "semoffset" };
+    for (uint32_t i = 0; i < sizeof en / sizeof en[0]; i++) {
+        const char *a = en[i], *b = s;
+        while (*a && *a == *b)
+            a++, b++;
+        if (!*a && !*b) {
+            vx_set(pt[i], 0);
+            return;
+        }
+    }
+}
+static void vx_poll(void)
+{
+    uint32_t now[6];
+    char b[20];
+    if (txing || ptt || is_open)
+        return;                                    /* later: never over a signal or a transmission */
+    vx_now(now);
+    if (in_menu == SCR_HOME && (now[0] != vx_was[0] || now[1] != vx_was[1] || now[2] != vx_was[2] || now[3] != vx_was[3] ||
+                                now[4] != vx_was[4] || now[5] != vx_was[5])) {
+        static const char *const md[5] = { "auto", "fm", "nfm", "am", "usb" };
+        if (now[5]) {
+            if (!vx_was[5])
+                vx_set("varredura", 0);
+        } else if (now[2] != vx_was[2]) {
+            vx_dig(b, now[2], 1);
+            vx_set("zona", now[2] ? b : "todas");
+        } else if (now[4] != vx_was[4] && now[0] == vx_was[0] && now[1] == vx_was[1] && now[3] == vx_was[3])
+            vx_set(md[now[4] < 5u ? now[4] : 0], 0);
+        else if (now[0] == M_CH) {
+            vx_dig(b, CH(ch).num, 1);
+            vx_set(now[0] != vx_was[0] ? "memoria canal" : "canal", b);
+        } else if (now[0] == M_VFO) {
+            uint32_t r, n = vx_dig(b, udiv(freq, 100000, &r), 1), d;
+            b[n++] = ' '; b[n++] = 'p'; b[n++] = 'o'; b[n++] = 'n'; b[n++] = 't'; b[n++] = 'o'; b[n++] = ' ';
+            d = vx_dig(b + n, r, 5);
+            while (d > 1u && b[n + d - 1u] == '0')
+                d--;
+            b[n + d] = 0;
+            vx_set(now[0] != vx_was[0] ? "vfo" : b, now[0] != vx_was[0] ? b : 0);
+        } else
+            vx_set("radio", 0);
+        vx_sync();
+    }
+    if (vx_at && !--vx_at)
+        speak(vx_txt, slen(vx_txt));
+}
+
+/* ---- tactical panel (Hacked Edition): under the main card, from y 200 to the bottom ------------------
+   Left, one line each: call and flag; the band here and whether it may transmit; side B; Zulu time and
+   grid locator; the next satellite pass; satellites and height, or speed and heading. Right: a radar scope,
+   sweeping all the time: faster while scanning, red while transmitting, a blip each time a signal opens. */
+#define TAC_Y 200u
+#define RD_X 196
+#define RD_Y 264
+#define RD_R 34
+static uint32_t tac_sum[6];
+static void tac_row(uint32_t i, uint32_t color)    /* ln on row i, only if it changed; ln is left clear for the next */
+{
+    uint32_t h = color, n = 0;
+    for (; ln[n] && n < 18u; n++)
+        h = h * 31u + (uint8_t)ln[n];
+    ln[n] = 0;
+    if (h != tac_sum[i]) {
+        tac_sum[i] = h;
+        lcd_rect(10, TAC_Y + 18u + i * 16u, 150, 16, C_TILE);
+        text(&F_S8, 12, TAC_Y + 18u + i * 16u, ln, color, C_TILE);
+    }
+    ln_clear(21);
+}
+/* Signal history: one bar every half second, the newest at the right; green with a signal, red on the air,
+   grey for the noise floor. 28 bars of 2 dots: the last 14 seconds. */
+#define SG_X 168u
+#define SG_Y 224u
+#define SG_H 80u
+static uint8_t sg_v[28], sg_i;
+static void rd_step(void)
+{
+    uint32_t lv = mode == M_FM && !fmw_open ? 0 : s_level();
+    sg_v[sg_i] = (uint8_t)((lv > 12u ? 12u : lv) | (txing ? 0x40u : is_open ? 0x20u : 0));
+    sg_i = (uint8_t)(sg_i < 27u ? sg_i + 1u : 0);
+    for (uint32_t i = 0, k = sg_i; i < 28u; i++, k = k < 27u ? k + 1u : 0) {
+        uint32_t v = sg_v[k], h = (v & 15u) * 6u + 2u, x = SG_X + i * 2u;
+        lcd_rect(x, SG_Y, 2, SG_H - h, C_TILE);
+        lcd_rect(x, SG_Y + SG_H - h, 2, h, v & 0x40u ? C_RED : v & 0x20u ? C_GREEN : C_SEG);
+    }
+}
+static void tac_draw(uint32_t all);
+static uint32_t tac_tx(void)                       /* HX 9.1: talk button held: on the air, or why not, in words */
+{
+    static const char *const lo[2][3] = { { "TX only on:", "ham bands (Region)", "Let go of PTT" },
+                                          { "Limit 3:00 a press", "", "Let go of PTT" } };
+    uint32_t r, f = tx_freq();
+    const char *why = busy_lock && is_open && !mon ? "Channel busy" : wx_ptt ? "Alert ended" : tx_spent ? "3 min limit"
+                      : mode == M_FM ? "FM radio mode" : mode == M_CH && (CH(ch).flags & CH_NOTX) ? "Listen-only chan."
+                      : "Outside the bands";
+    if (!txing && !ptt)
+        return 0;
+    ln_clear(21);
+    ln_str(0, txing ? "ON AIR" : "CAN'T TRANSMIT");
+    tac_row(0, C_RED);
+    ln_str(0, "TX");
+    ln_mhz(3, f);
+    ln_str(12, "MHz");
+    tac_row(1, C_TEXT);
+    if (!txing)                                    /* on the air the card above shows the power */
+        ln_str(0, why);
+    tac_row(2, txing ? C_TEXT : C_ORNG);
+    for (r = 0; r < 3u; r++) {
+            ln_str(0, lo[txing != 0][r]);
+        tac_row(3u + r, C_DIM);
+    }
+    return 1;
+}
+static void tac_draw(uint32_t all)
+{
+    uint32_t r, f = mode == M_CH ? CH(ch).f : freq, now;
+    if (in_menu || nb_left)
+        return;
+    if (!all && tac_tx())
+        return;
+    if (all) {
+        char g[16];
+        rcard(6, TAC_Y, 228, 118, C_TILE);
+        cw_call(g);
+        text(&F_S8, 12, TAC_Y + 2u, g[0] ? g : "UV-32 HX", C_ACCENT, C_TILE);
+        text(&F_S8, SG_X, TAC_Y + 2u, "Signal", C_DIM, C_TILE);
+        lcd_rect(12, TAC_Y + 16u, 216, 1, C_SEG);
+        for (uint32_t i = 0; i < 6u; i++)
+            tac_sum[i] = 0;
+    }
+    ln_clear(21);                                  /* the band, and may it transmit */
+    if (mode == M_FM)
+        ln_str(0, "FM broadcast");
+    else {
+        uint32_t i = 0, ok = tx_band_ok(f) && !RX_LOCK && !(mode == M_CH && (CH(ch).flags & CH_NOTX));
+        while (i + 1u < NBANDS && !(f >= bands[i].lo && f <= bands[i].hi))
+            i++;
+        ln_str(0, i + 1u < NBANDS ? bands[i].name : f < 30000000u ? "VHF" : "UHF");
+        ln_str(8, ok ? "TX ok" : "RX only");
+        tac_row(0, ok ? C_GREEN : C_ORNG);
+    }
+    if (mode == M_FM)
+        tac_row(0, C_DIM);
+    {                                              /* the other side */
+        uint32_t of = other.mode == M_CH ? CH(other.ch).f : other.freq;
+        ln[0] = ab ? 'A' : 'B';
+        ln_num(2, udiv(of, 100000, &r), 3, ' ');
+        ln[5] = '.';
+        ln_num(6, udiv(r, 100, &r), 3, '0');
+        ln_str(10, other.mode == M_CH ? CH(other.ch).name : "VFO");
+        tac_row(1, C_TEXT);
+    }
+    /* Zulu time and grid */
+    if (!gps_on)
+        ln_str(0, "GPS off");
+    else if (!g_time[0])
+        ln_str(0, "GPS searching");
+    else {
+        ln[0] = g_time[0]; ln[1] = g_time[1]; ln[2] = ':'; ln[3] = g_time[3]; ln[4] = g_time[4]; ln[5] = 'z';
+        if (g_fix)
+            hx_grid(ln + 7, g_lati, g_loni);
+        else
+            ln_str(7, "no fix");
+    }
+    tac_row(2, gps_on && g_fix ? C_TEXT : C_ORNG);
+    /* the next satellite pass */
+    now = utc_now();
+    if (!st_np)
+        ln_str(0, "No passes");
+    else if (!now)
+        ln_str(0, "Sat: wait GPS");
+    else {
+        uint32_t woke = xf_wake();
+        const Pass *p;
+        for (; st_first < st_np; st_first++) {
+            p = ST_P(st_first);
+            if (p->t + p->dur >= now)
+                break;
+        }
+        if (st_first < st_np) {
+            p = ST_P(st_first);
+            ln_str(0, ST_S(p->sat)->name);
+            ln[8] = ' ';
+            if (p->t <= now)
+                ln_str(9, " now ");
+            else
+                st_span(9, p->t - now);
+            ln_num(16, p->maxel, 2, ' ');
+            {                                      /* two minutes before it rises: said aloud, once a pass */
+                static uint16_t told;                  /* pass number + 1 (no initial values: no .data here) */
+                if (p->t > now && p->t - now <= 120u && told != st_first + 1u) {
+                    char nm[9];
+                    uint32_t k = 0;
+                    told = (uint16_t)(st_first + 1u);
+                    for (const char *q = ST_S(p->sat)->name; k < 8u && q[k] > ' '; k++)
+                        nm[k] = q[k];
+                    nm[k] = 0;
+                    vx_set("satelite", nm);
+                }
+            }
+        } else
+            ln_str(0, "Passes over");
+        if (woke)
+            hw_release();
+    }
+    tac_row(3, ln[9] == ' ' && ln[10] == 'n' ? C_GREEN : C_TEXT);
+    /* moving: speed and heading; else satellites and height */
+    if (gps_on && g_fix && moving()) {
+        ln_num(0, udiv(g_kn10 * 1852u, 10000, &r), 3, ' ');
+        ln_str(3, "km/h");
+        ln_num(8, g_course, 3, '0');
+        ln_str(12, wind8[udiv(g_course * 2u + 45u, 90, &r) & 7u]);
+    } else if (gps_on && g_fix) {
+        ln_str(0, "Sats");
+        ln_num(5, g_sats, 2, '0');
+        ln_str(8, "alt");
+        ln_str(12, g_alt);
+    }
+    tac_row(4, C_DIM);
+    if (sos_on) {
+        ln_str(0, "SOS on");
+        ln_num(11, sos_n, 3, ' ');
+        ln_str(14, "TX");
+        tac_row(5, C_RED);
+        return;
+    }
+    ln_str(0, scanning ? "Scan  Back: skip" : is_open ? "Signal" : "OK Apps  # Scan");   /* HX 9.1: idle, the keys to use */
+    if (is_open && !txing) {                       /* signal strength, and the sub-tone the station sends */
+        uint32_t s = s_level();
+        ln[9] = 'S';
+        ln[10] = s > 9u ? '+' : (char)('0' + s);
+        if (at_tone && at_f == freq) {
+            uint32_t t = tone_regs[at_tone - 1u][0];
+            ln[12] = 'T';
+            ln_num(13, udiv(t, 10, &r), 3, ' ');
+            ln[16] = '.';
+            ln[17] = (char)('0' + r);
+        } else if (ad_code && ad_f == freq) {
+            ln[12] = 'D';
+            ln[13] = (char)('0' + ((ad_code >> 6) & 7u));
+            ln[14] = (char)('0' + ((ad_code >> 3) & 7u));
+            ln[15] = (char)('0' + (ad_code & 7u));
+        }
+    }
+    tac_row(5, is_open ? C_YEL : scanning ? C_GREEN : C_DIM);
+    if (all)
+        tac_tx();
+}
+#endif
+
 static void boot_note(uint32_t hz, uint32_t ms)
 {
     uint32_t phase = 0, step = hz * 2097u, n = ms * 8u;     /* 2^24 / 8000 = 2097: phase in 1/2^24 turns */
@@ -11538,15 +12869,21 @@ static void boot_show(void)
     lcd_rect(82, 312, 76, 3, C_CYAN);
     if (stu_fl & 4u)                               /* 9.0: the version at a glance (Parsons): under the name, or in the
                                                       corner when a call sign takes that place; not over a Studio picture */
-        text(&F_S8, 164, 4, "WaveX " FW_VER, C_DIM, C_BG);
+        text(&F_S8, 164, 4, "WaveX " FW_VER FW_TAG, C_DIM, C_BG);
     else
-        text_c(&F_S8, 292, "WaveX " FW_VER, C_DIM, C_BG);
+        text_c(&F_S8, 292, "WaveX " FW_VER FW_TAG, C_DIM, C_BG);
     }
     if (stu_fl & 4u) {                             /* the call sign, and under it Studio's second line */
         char *t = xr(STU_BASE + 0x34u, 36, 0);
         uint32_t two;
         t[36] = t[11] = 0;
         two = t[12] != 0;
+#if WX_HACKED
+        if (!t[0]) {                               /* no call sign in Studio: its second line takes the call's place */
+            t += 12;
+            two = 0;
+        }
+#endif
         if (y0 == 276u) {                          /* 8.5: over a picture: one even band along the bottom edge,
                                                       not a box around each line */
             uint32_t top = two ? 320u - 22u - 17u - 3u : 320u - 22u - 3u;
@@ -11591,6 +12928,46 @@ static void boot_play(void)
     delay_ms(300);
     rf_tune();
 }
+
+#if WX_HACKED
+static void cl_do(void)                            /* one line of the test channel: "!K15=X", X = 'A' + byte sum mod 26 */
+{
+    uint32_t n = 0, sum = 0, i = 1, r;
+    for (; cl[i] && cl[i] != '='; i++)
+        sum += (uint8_t)cl[i];
+    udiv(sum, 26, &r);
+    if (cl[i] != '=' || cl[i + 1u] != (char)('A' + r)) {
+        puts_("#bad");                             /* a byte was lost on the way: nothing done */
+        eol();
+        return;
+    }
+    for (i = 2; cl[i] >= '0' && cl[i] <= '9'; i++)
+        n = n * 10u + (uint32_t)(cl[i] - '0');
+    bl_wake();
+    ps_kick();
+    if (cl[1] == 'K' && n < 20u && pager_active)
+        pager_key(n);
+    else if (cl[1] == 'K' && n < 0x40u)
+        on_key(n);
+    else if (cl[1] == 'H' && n < 0x90u)            /* 1-63 an app (as apps_launch numbers them), 80-8F a held-key job */
+        side_act(n);
+    else if (cl[1] == 'R' && n < 50u)
+        knob_turned += (int32_t)n;
+    else if (cl[1] == 'L' && n < 50u)
+        knob_turned -= (int32_t)n;
+    puts_("#ok s=");
+    put_hex(in_menu, 2);
+    puts_(" m=");
+    put('0' + mode);
+    puts_(" i=");
+    put_hex(menu_i, 2);
+    puts_(" d=");
+    put('0' + dual);
+    put('0' + !no_speak);
+    put('0' + scanning);
+    eol();
+}
+#endif
 
 void main_c(void)
 {
@@ -11638,6 +13015,23 @@ void main_c(void)
         freq = CH(ch).f;
         ch_mp = CH(ch).mp;                          /* apply the memory's modulation and power before the first tune */
     }
+#if WX_HACKED
+    {                                              /* HX 9.1: the language (Settings > Language) and its pack */
+        volatile const uint16_t *pg = (volatile const uint16_t *)OF_PAGE;
+        uint32_t h[2], woke = xf_wake();
+        if (pg[511] == OF_MAGIC) {                 /* else Portuguese and Brazil (zero) */
+            uint32_t v = pg[LANG_WORD];
+            if (v <= 2u) lang = (uint8_t)v;
+            v = pg[REG_WORD];                      /* HX 9.2: the amateur region */
+            if (v <= 3u) reg_pick = hx_reg = (uint8_t)v;
+        }
+        xf_read(LG_BASE, (uint8_t *)h, 8);
+        if (h[0] == 0x474C5857u && (h[1] & 0xFF0000u) == 0x10000u && (h[1] & 0xFFFFu) <= 3000u)   /* "WXLG", version 1 */
+            lg_n = h[1] & 0xFFFFu;
+        if (woke)
+            hw_release();
+    }
+#endif
     pal_load();
     lcd_clear();
     boot_show();                                  /* stays up until the home screen is drawn */
@@ -11695,6 +13089,14 @@ void main_c(void)
     rf_tune();
     r30 = rf_read(0x30);
     boot_play();
+#if WX_HACKED
+    {
+        char g[16];
+        cw_call(g);
+        vx_sync();
+        vx_set("bemvindo", g[0] ? g : 0);
+    }
+#endif
     /* The memory chip is left alone: no voice from it, no backup, no loading. */
     puts_("#chip r30=");
     put_hex(r30, 4);
@@ -11706,6 +13108,9 @@ void main_c(void)
     cable_brr = R32(0x4001380Cu);                  /* the loader's cable speed (115200); the GPS speed comes from it */
     if (cable_brr < 100u || cable_brr > 5000u)
         cable_brr = 833u;
+#if WX_HACKED
+    gps_keep = 1;
+#endif
     if (gps_keep)
         gps_start();
     bt_pins(0);                                    /* Bluetooth wires idle the factory way before the module wakes */
@@ -11720,10 +13125,41 @@ void main_c(void)
 #if WX_PAGER
         if (pager_active) {
             pager_poll(tick);
+            ck_poll();                             /* HX: the clock and its timers keep time while the pager is up */
+#if WX_HACKED
+            if (cl_go) {
+                cl_go = 0;
+                cl_do();
+            }
+#endif
             continue;  /* Pager owns the receiver until Back restores the normal radio. */
         }
 #endif
         ck_poll();
+#if WX_HACKED
+        {
+            static uint32_t lp_t;
+            uint32_t d = ck_t - lp_t;
+            lp_t = ck_t;
+            if (d > lp_max)
+                lp_max = d;
+        }
+        if (cl_go) {
+            cl_go = 0;
+            cl_do();
+        }
+        vx_poll();
+        if (lg_own && ++lg_idle > 25u) {           /* HX: the language pack's chip back to sleep, 50 ms after its last word */
+            lg_own = 0;
+            hw_release();
+        }
+        if (in_menu == SCR_HOME && !nb_left && !pager_active) {
+            if (!(tick & 255u))
+                rd_step();
+            if ((tick & 255u) == 128u)
+                tac_draw(0);
+        }
+#endif
         dmr_step();
         if ((tick & 63u) == 0 && in_menu == SCR_CLK)
             ck_draw();
@@ -11839,6 +13275,11 @@ void main_c(void)
                 }
                 draw_name();
                 draw_rx();
+#if WX_HACKED
+                if (in_menu == SCR_HOME)           /* HX 9.1: the panel shows the air (or why not) at once */
+                    tac_draw(0);
+                draw_meter(1);
+#endif
             }
             if (vox_hold)
                 vox_hold--;
@@ -11916,7 +13357,7 @@ void main_c(void)
                 static const uint16_t bl_lim[4] = { 1875, 3750, 0, 937 };      /* in key scans of 16 ms */
                 bl_swallow = 0;
                 if (bl_lim[bl_i] && !bl_dark && in_menu != SCR_SPEC && in_menu != SCR_HUNT && in_menu != SCR_RANGE && in_menu != SCR_SMTR
-                    && in_menu != SCR_FLAP && in_menu != SCR_GPS && in_menu != SCR_WPT && in_menu != SCR_SAT
+                    && in_menu != SCR_FLAP && in_menu != SCR_SOS && in_menu != SCR_GPS && in_menu != SCR_WPT && in_menu != SCR_SAT
                     && (is_open ? (bl_idle = 0) : ++bl_idle) >= bl_lim[bl_i]) {   /* 8.5e: on while a signal is heard, then the usual time */
                     bl_dark = 1;
                     bl_off();
@@ -11994,18 +13435,24 @@ void main_c(void)
                 }
                 else if (in_menu == SCR_HOME) {
                     gps_new = 0;
+#if !WX_HACKED
                     draw_gps_home();
+#endif
                 }
             }
         }
+#if !WX_HACKED
         if (in_menu == SCR_SNAKE)
             sn_tick();
+#endif
 #if !WX_PAGER
         if (in_menu == SCR_PAC)
             pm_tick();
 #endif
+#if !WX_HACKED
         if (in_menu == SCR_FLAP)
             fl_tick();
+#endif
 #if !WX_PAGER
         if (in_menu == SCR_TET)
             tr_tick();
@@ -12080,7 +13527,7 @@ void main_c(void)
         if ((tick & 2047u) == 0 && !txing) {      /* battery about every four seconds */
             uint32_t was = batt_bar();
             batt_read();
-            if (batt_bar() != was)
+            if (batt_bar() != was || WX_HACKED)
                 draw_status();
         }
         if ((tick & 127u) == 0 && in_menu == SCR_FC)
@@ -12111,6 +13558,16 @@ void main_c(void)
                 put('0' + txing);
                 puts_(" bat=");
                 put_hex(batt, 2);
+#if WX_HACKED
+                puts_(" s=");
+                put_hex(in_menu, 2);
+                puts_(" lp=");
+                put_hex(lp_max, 4);
+                lp_max = 0;
+                puts_(" sp=");
+                put('0' + ((R32(GPIOC + 0x14) >> 4) & 1u));   /* the speaker amplifier: on or off */
+                put('0' + fmw_open);
+#endif
                 if (gps_on) {
                     puts_(" gps=");
                     put_hex(gps_bytes, 6);

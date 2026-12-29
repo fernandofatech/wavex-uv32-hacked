@@ -1,0 +1,31 @@
+{
+  "_sobre": "Satélites de radioamador da página satelites.html. name: até 7 letras sem acento (vai para a tela do rádio); norad: número do catálogo (o TLE é achado por ele); down/up em MHz (up vazio = só recepção); tone em Hz (0 = sem tom); mode: '' (o padrão do rádio), FM, NFM, AM ou USB; pre: já vem marcado. Frequências das listas da AMSAT; confira antes de transmitir, satélite muda de modo e sai do ar.",
+  "satelites": [
+    {"name": "ISS RPT", "norad": 25544, "down": 437.8, "up": 145.99, "tone": 67.0, "mode": "", "pre": true, "nota": "repetidora FM da ISS", "nota_en": "ISS FM repeater", "nota_es": "repetidora FM de la ISS"},
+    {"name": "SO-50", "norad": 27607, "down": 436.795, "up": 145.85, "tone": 67.0, "mode": "", "pre": true, "nota": "FM; 74,4 Hz liga o temporizador", "nota_en": "FM; 74.4 Hz arms the timer", "nota_es": "FM; 74,4 Hz activa el temporizador"},
+    {"name": "AO-123", "norad": 61781, "down": 435.4, "up": 145.85, "tone": 67.0, "mode": "", "pre": true, "nota": "FM (ASRTU-1)", "nota_en": "FM (ASRTU-1)", "nota_es": "FM (ASRTU-1)"},
+    {"name": "PO-101", "norad": 43678, "down": 145.9, "up": 437.5, "tone": 141.3, "mode": "", "pre": true, "nota": "FM (Diwata-2), liga em horários marcados", "nota_en": "FM (Diwata-2), on at scheduled times", "nota_es": "FM (Diwata-2), se enciende en horarios fijos"},
+    {"name": "AO-91", "norad": 43017, "down": 145.96, "up": 435.25, "tone": 67.0, "mode": "", "pre": true, "nota": "FM (Fox-1B), só no sol", "nota_en": "FM (Fox-1B), in sunlight only", "nota_es": "FM (Fox-1B), solo con sol"},
+    {"name": "RS95S", "norad": 67291, "down": 436.95, "up": 145.92, "tone": 67.0, "mode": "", "pre": true, "nota": "FM (QMR-KWT-2)", "nota_en": "FM (QMR-KWT-2)", "nota_es": "FM (QMR-KWT-2)"},
+    {"name": "TEVEL1", "norad": 63217, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": true, "nota": "FM (TEVEL2-1), liga em horários marcados", "nota_en": "FM (TEVEL2-1), on at scheduled times", "nota_es": "FM (TEVEL2-1), se enciende en horarios fijos"},
+    {"name": "TEVEL2", "norad": 63219, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": true, "nota": "FM (TEVEL2-2), liga em horários marcados", "nota_en": "FM (TEVEL2-2), on at scheduled times", "nota_es": "FM (TEVEL2-2), se enciende en horarios fijos"},
+    {"name": "TEVEL3", "norad": 63218, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": false, "nota": "FM (TEVEL2-3)", "nota_en": "FM (TEVEL2-3)", "nota_es": "FM (TEVEL2-3)"},
+    {"name": "TEVEL4", "norad": 63213, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": false, "nota": "FM (TEVEL2-4)", "nota_en": "FM (TEVEL2-4)", "nota_es": "FM (TEVEL2-4)"},
+    {"name": "TEVEL5", "norad": 63214, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": false, "nota": "FM (TEVEL2-5)", "nota_en": "FM (TEVEL2-5)", "nota_es": "FM (TEVEL2-5)"},
+    {"name": "TEVEL6", "norad": 63215, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": false, "nota": "FM (TEVEL2-6)", "nota_en": "FM (TEVEL2-6)", "nota_es": "FM (TEVEL2-6)"},
+    {"name": "TEVEL7", "norad": 63238, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": false, "nota": "FM (TEVEL2-7)", "nota_en": "FM (TEVEL2-7)", "nota_es": "FM (TEVEL2-7)"},
+    {"name": "TEVEL8", "norad": 63239, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": false, "nota": "FM (TEVEL2-8)", "nota_en": "FM (TEVEL2-8)", "nota_es": "FM (TEVEL2-8)"},
+    {"name": "TEVEL9", "norad": 63237, "down": 436.4, "up": 145.97, "tone": 0, "mode": "", "pre": false, "nota": "FM (TEVEL2-9)", "nota_en": "FM (TEVEL2-9)", "nota_es": "FM (TEVEL2-9)"},
+    {"name": "AO-27", "norad": 22825, "down": 436.795, "up": 145.85, "tone": 0, "mode": "", "pre": false, "nota": "FM, liga de vez em quando", "nota_en": "FM, on now and then", "nota_es": "FM, se enciende de vez en cuando"},
+    {"name": "LILAC2", "norad": 40908, "down": 437.2, "up": 144.35, "tone": 0, "mode": "", "pre": false, "nota": "FM (LilacSat-2), liga de vez em quando", "nota_en": "FM (LilacSat-2), on now and then", "nota_es": "FM (LilacSat-2), se enciende de vez en cuando"},
+    {"name": "ISS FM", "norad": 25544, "down": 145.8, "up": 0, "tone": 0, "mode": "FM", "pre": false, "nota": "voz e SSTV da ISS, só recepção", "nota_en": "ISS voice and SSTV, receive only", "nota_es": "voz y SSTV de la ISS, solo recepción"},
+    {"name": "ISSAPRS", "norad": 25544, "down": 145.825, "up": 0, "tone": 0, "mode": "FM", "pre": false, "nota": "APRS da ISS, só recepção", "nota_en": "ISS APRS, receive only", "nota_es": "APRS de la ISS, solo recepción"},
+    {"name": "SONATE2", "norad": 59112, "down": 145.825, "up": 0, "tone": 0, "mode": "FM", "pre": false, "nota": "APRS, só recepção", "nota_en": "APRS, receive only", "nota_es": "APRS, solo recepción"},
+    {"name": "AO-7", "norad": 7530, "down": 145.95, "up": 0, "tone": 0, "mode": "USB", "pre": false, "nota": "linear (modo B), só recepção em USB", "nota_en": "linear (mode B), receive only, USB", "nota_es": "lineal (modo B), solo recepción en USB"},
+    {"name": "FO-29", "norad": 24278, "down": 435.85, "up": 0, "tone": 0, "mode": "USB", "pre": false, "nota": "linear, só recepção em USB", "nota_en": "linear, receive only, USB", "nota_es": "lineal, solo recepción en USB"},
+    {"name": "RS-44", "norad": 44909, "down": 435.64, "up": 0, "tone": 0, "mode": "USB", "pre": false, "nota": "linear, só recepção em USB", "nota_en": "linear, receive only, USB", "nota_es": "lineal, solo recepción en USB"},
+    {"name": "JO-97", "norad": 43803, "down": 145.865, "up": 0, "tone": 0, "mode": "USB", "pre": false, "nota": "linear, só recepção em USB", "nota_en": "linear, receive only, USB", "nota_es": "lineal, solo recepción en USB"},
+    {"name": "CAS-9", "norad": 50466, "down": 145.88, "up": 0, "tone": 0, "mode": "USB", "pre": false, "nota": "linear (XW-3), só recepção em USB", "nota_en": "linear (XW-3), receive only, USB", "nota_es": "lineal (XW-3), solo recepción en USB"},
+    {"name": "AO-73", "norad": 39444, "down": 145.96, "up": 0, "tone": 0, "mode": "USB", "pre": false, "nota": "linear (FUNcube-1), só recepção em USB", "nota_en": "linear (FUNcube-1), receive only, USB", "nota_es": "lineal (FUNcube-1), solo recepción en USB"}
+  ]
+}

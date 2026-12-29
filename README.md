@@ -1,3 +1,9 @@
+> **UV-32 Hacked Edition (branch `hacked`).** This fork transmits only on amateur bands: by default Brazil's, 144-148 and 430-440 MHz. Since hx3 (hx-9.2.0) Settings > Region picks the amateur region (Brazil, ITU Region 1 144-146/430-440, Region 2 144-148/222-225/420-450, Region 3 144-148/430-440), with a warning to confirm; the lock stays, only the table changes. Operate only within your own licence. Manual, browser installer and releases in English: <https://uv32.moretes.com/en/>
+>
+> **Español.** Este fork transmite solo en bandas de radioaficionado: por defecto las de Brasil, 144-148 y 430-440 MHz. Desde la hx3 (hx-9.2.0) Ajustes > Región elige la región de radioaficionado (Brasil, UIT Región 1, 2 o 3), con un aviso para confirmar; el bloqueo sigue, solo cambia la tabla. Opere solo dentro de su licencia. Manual, instalación desde el navegador y versiones en español: <https://uv32.moretes.com/es/>
+>
+> **Português.** Manual, instalação pelo navegador e versões: <https://uv32.moretes.com/>
+
 <div align="center">
 
 <img src="assets/wavex-logo.png" width="140" alt="WaveX logo">
@@ -93,6 +99,18 @@ Optional on the flasher page: your build (which apps, transmit choice) and your 
 | OK | apps |
 | Top side button (first under the talk button) | channels ⇄ VFO · **hold** the channel menu (find, save, rename, zones) |
 | Lower side button | FM broadcast on/off |
+
+## Hacked Edition: Portuguese voice pack
+
+The Hacked Edition (branch `hacked`) can speak the home screen in Brazilian Portuguese: channel, zone, frequency, mode, scan and notes. The words live in the radio's serial flash, written separately from the firmware:
+
+```sh
+python3 tools/wx.py --port PORT voice hacked/voz-ptbr.bin
+```
+
+The voice is off by default; turn it on in OK > Settings > Speak.
+
+`hacked/voz-ptbr.bin` is the own voice of Fernando Moretes (PU2TQF), generated with OmniVoice voice cloning from his recording, and it is released under this repository's licence (GPL-3.0). `hacked/voz.py` rebuilds it, or makes a pack from any other backend: OmniVoice over ssh, your own WAV recordings, or the macOS `say` voices (personal use only: Apple's voices may not be redistributed, so never share a pack made with them).
 
 ## Build from source
 

@@ -1,0 +1,34 @@
+name: "Ideia / Feature request / Sugerencia"
+description: "Uma função nova ou uma melhoria. A new feature or an improvement. Una función nueva o una mejora."
+title: "[ideia] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Escreva em português, inglês ou espanhol. English and Spanish are welcome.
+        Fora do escopo: transmitir fora das faixas de radioamador do Brasil ou desligar a trava de TX.
+        Out of scope: transmitting outside the amateur bands or removing the TX lock.
+  - type: textarea
+    id: problema
+    attributes:
+      label: "Que problema isso resolve? / What problem does it solve? / ¿Qué problema resuelve?"
+      description: "Conte a situação de uso: no carro, na repetidora, num evento, numa escuta."
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: "Como você imagina / How you picture it / Cómo lo imagina"
+      description: "Teclas, telas, menus. Um desenho ou foto ajuda."
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: "Alternativas que você já usa / Alternatives / Alternativas"
+  - type: input
+    id: versao
+    attributes:
+      label: "Versão que você usa / Version you use / Versión que usa"
+      description: "Em OK › Settings, no rodapé da tela (bottom of the Settings screen)."

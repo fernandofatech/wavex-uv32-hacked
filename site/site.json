@@ -1,0 +1,183 @@
+{
+  "name": "UV-32 Hacked Edition",
+  "short": "UV-32 HX",
+  "home_label": "Página inicial do UV-32 Hacked Edition",
+  "description": "WaveX em português para o Baofeng UV-32, com transmissão só nas faixas de radioamador do Brasil (144-148 e 430-440 MHz). Manual, instalação pelo navegador, versões e vídeos.",
+  "url": "https://uv32.moretes.com/",
+  "repo": "fernandofatech/wavex-uv32-hacked",
+  "accent": "#2dd4bf",
+  "theme_color": "#07090d",
+  "year": "2026",
+  "credit": "Hacked Edition por Fernando Moretes, PU2TQF, sobre o <a href=\"https://github.com/uv32-wavex/wavex-uv32\" rel=\"noopener\" target=\"_blank\">WaveX</a> (GPL-3.0). Sem relação com a Baofeng.",
+  "footer_note": "Site no mesmo sistema do UV-5R Mini Hacked Edition; a organização foi inspirada no Ferrite (ferritefw.dev), sem usar nada dele. Use por sua conta e risco: no UV-32 não existe volta ao firmware de fábrica.",
+  "nav": [
+    {
+      "key": "inicio",
+      "label": "Início",
+      "href": "index.html"
+    },
+    {
+      "key": "instalar",
+      "label": "Instalar",
+      "href": "instalar.html"
+    },
+    {
+      "key": "manual",
+      "label": "Manual",
+      "href": "manual/index.html"
+    },
+    {
+      "key": "ferramentas",
+      "label": "Ferramentas",
+      "href": "ferramentas.html"
+    },
+    {
+      "key": "versoes",
+      "label": "Versões",
+      "href": "versoes.html"
+    },
+    {
+      "key": "videos",
+      "label": "Vídeos",
+      "href": "videos.html"
+    },
+    {
+      "key": "creditos",
+      "label": "Créditos",
+      "href": "creditos.html"
+    }
+  ],
+  "projects": [
+    {
+      "name": "UV-5R Mini Hacked Edition",
+      "url": "https://mini.moretes.com/"
+    },
+    {
+      "name": "ESP32 MMDVM Hotspot CE",
+      "url": "https://hotspot.moretes.com"
+    },
+    {
+      "name": "QRV Radio (DM-1701)",
+      "url": "https://qrv-radio.moretes.com/"
+    },
+    {
+      "name": "Escuta Aberta",
+      "url": "https://escuta.moretes.com"
+    },
+    {
+      "name": "Atalaia",
+      "url": "https://atalaia.moretes.com"
+    }
+  ],
+  "social": [
+    {
+      "name": "fernando.moretes.com",
+      "url": "https://fernando.moretes.com"
+    },
+    {
+      "name": "QRZ: PU2TQF",
+      "url": "https://www.qrz.com/db/PU2TQF"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/fernandofatech"
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/in/fernando-francisco-azevedo/"
+    }
+  ],
+  "accent2": "#38bdf8",
+  "accent_light": "#0f766e",
+  "media_dir": "uv32",
+  "author": "Fernando Moretes",
+  "hub": {
+    "name": "Todos os firmwares",
+    "url": "https://firmware.moretes.com"
+  },
+  "banner_alt": {
+    "mini": "Rádio portátil em 3D, de perto, com a tela da Hacked Edition acesa.",
+    "uv32": "Rádio portátil em 3D com a tela da Hacked Edition acesa.",
+    "duo": "Os dois rádios da Hacked Edition lado a lado, em 3D."
+  },
+  "i18n": {
+    "en": {
+      "home_label": "UV-32 Hacked Edition home page",
+      "description": "WaveX for the Baofeng UV-32, Brazilian edition, that transmits only on the Brazilian amateur bands (144-148 and 430-440 MHz). Manual, browser installer, releases and videos.",
+      "credit": "Hacked Edition by Fernando Moretes, PU2TQF, based on <a href=\"https://github.com/uv32-wavex/wavex-uv32\" rel=\"noopener\" target=\"_blank\">WaveX</a> (GPL-3.0). Not affiliated with Baofeng.",
+      "footer_note": "Site built on the same system as the UV-5R Mini Hacked Edition; its organization was inspired by Ferrite (ferritefw.dev), without using anything from it. Use at your own risk: on the UV-32 there is no way back to the factory firmware.",
+      "nav_labels": {
+        "inicio": "Home",
+        "instalar": "Install",
+        "manual": "Manual",
+        "versoes": "Releases",
+        "videos": "Videos",
+        "creditos": "Credits",
+        "ferramentas": "Tools",
+        "simulador": "Simulator",
+        "canais": "Channel editor",
+        "repetidoras": "Brazilian repeaters",
+        "meu-radio": "Which radio do I have?",
+        "status": "Test status"
+      },
+      "banner_alt": {
+        "mini": "Handheld radio in 3D, close up, with the Hacked Edition screen lit.",
+        "uv32": "Handheld radio in 3D with the Hacked Edition screen lit.",
+        "duo": "The two Hacked Edition radios side by side, in 3D."
+      },
+      "hub": {
+        "name": "All firmwares"
+      }
+    },
+    "es": {
+      "home_label": "Página de inicio del UV-32 Hacked Edition",
+      "description": "WaveX para el Baofeng UV-32, edición brasileña, que transmite solo en las bandas de radioaficionado de Brasil (144-148 y 430-440 MHz). Manual, instalación desde el navegador, versiones y videos.",
+      "credit": "Hacked Edition por Fernando Moretes, PU2TQF, sobre <a href=\"https://github.com/uv32-wavex/wavex-uv32\" rel=\"noopener\" target=\"_blank\">WaveX</a> (GPL-3.0). Sin relación con Baofeng.",
+      "footer_note": "Sitio hecho con el mismo sistema del UV-5R Mini Hacked Edition; la organización se inspiró en Ferrite (ferritefw.dev), sin usar nada de él. Úselo bajo su propio riesgo: en el UV-32 no hay vuelta al firmware de fábrica.",
+      "nav_labels": {
+        "inicio": "Inicio",
+        "instalar": "Instalar",
+        "manual": "Manual",
+        "versoes": "Versiones",
+        "videos": "Videos",
+        "creditos": "Créditos",
+        "ferramentas": "Herramientas",
+        "simulador": "Simulador",
+        "canais": "Editor de canales",
+        "repetidoras": "Repetidoras de Brasil",
+        "meu-radio": "¿Cuál es mi radio?",
+        "status": "Estado de las pruebas"
+      },
+      "banner_alt": {
+        "mini": "Radio portátil en 3D, de cerca, con la pantalla de la Hacked Edition encendida.",
+        "uv32": "Radio portátil en 3D con la pantalla de la Hacked Edition encendida.",
+        "duo": "Los dos radios de la Hacked Edition lado a lado, en 3D."
+      },
+      "hub": {
+        "name": "Todos los firmwares"
+      }
+    }
+  },
+  "nav_extra": [
+    {
+      "key": "canais",
+      "label": "Editor de canais",
+      "href": "canais.html"
+    },
+    {
+      "key": "repetidoras",
+      "label": "Repetidoras do Brasil",
+      "href": "repetidoras.html"
+    },
+    {
+      "key": "meu-radio",
+      "label": "Qual é o meu rádio?",
+      "href": "meu-radio.html"
+    },
+    {
+      "key": "status",
+      "label": "Status dos testes",
+      "href": "status.html"
+    }
+  ]
+}

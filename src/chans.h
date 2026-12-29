@@ -3,6 +3,17 @@ typedef struct { uint32_t f; int32_t shift; uint16_t num, dcs; uint8_t tone, fla
 #define CH_SKIP 1u
 #define CH_NOTX 2u
 #define CH_DCS 4u
+#if WX_HACKED
+/* Hacked Edition: the channels live in the memory chip (tools/wx.py channels); the build keeps a fallback of four. */
+#define CH_MAX 4u
+typedef struct { uint32_t magic, n; Chan c[CH_MAX]; } ChTab;
+static const ChTab chtab_ = { 0x42544843u, 4, {
+    {14652000, 0, 1, 0, 0, 0, "2M SIMPLEX", 0, 0},
+    {14580000, 0, 2, 0, 0, 2, "ISS DOWN", 0, 0},
+    {43350000, 0, 3, 0, 0, 0, "70CM SIMPL", 0, 0},
+    {12150000, 0, 4, 0, 0, 2, "AIR GUARD", 0, 12},
+} };
+#else
 #define CH_MAX 128u
 /* The loader page finds this table by its first word ("CHTB") and can replace the list before loading. */
 typedef struct { uint32_t magic, n; Chan c[CH_MAX]; } ChTab;
@@ -50,6 +61,7 @@ static const ChTab chtab_ = { 0x42544843u, 42, {
     {43780000, 0, 41, 0, 0, 3, "ISS RPT DN", 0, 0},
     {43679500, 0, 42, 0, 0, 3, "SO-50 DN", 0, 0},
 } };
+#endif
 /* per tone: tenths of Hz, then registers 0x51, 0x07, 0x07, 0x52 as the factory routine writes them */
 static const uint16_t tone_regs[][5] = {
     {670, 0x904a, 0x0567, 0x21cd, 0x0049},
