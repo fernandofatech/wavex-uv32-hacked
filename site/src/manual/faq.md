@@ -44,7 +44,7 @@ Não, só no UV-32. Para o UV-5R Mini existe a [UV-5R Mini Hacked Edition](https
 
 ## A versão nova já foi testada num rádio? {#hx2-segura}
 
-Sim. A hx3 (hx-9.2.1), a hx2 e a hx1 foram testadas num UV-32 de verdade, além dos testes de computador e do emulador que roda o próprio firmware; veja o [status dos testes](../status.html).
+Sim. A hx4 (hx-9.2.2), a hx3, a hx2 e a hx1 foram testadas num UV-32 de verdade, além dos testes de computador e do emulador que roda o próprio firmware; veja o [status dos testes](../status.html).
 
 ## Por que o rádio continua em inglês depois da hx2? {#idioma-ingles}
 

@@ -11,6 +11,7 @@ O que cada versão já passou. "Num rádio" quer dizer um UV-32 gravado pelo cab
 
 | Versão | Base | Como foi testado |
 | --- | --- | --- |
+| hx4 (hx-9.2.2) | WaveX 9.0 | <span class="selo ok">sim, num rádio</span> |
 | hx3 (hx-9.2.1) | WaveX 9.0 | <span class="selo ok">sim, num rádio</span> |
 | hx2 (hx-9.1.1) | WaveX 9.0 | <span class="selo ok">sim, num rádio</span> |
 | hx1 (hx-9.0.1) | WaveX 9.0 | <span class="selo ok">sim, num rádio</span> |

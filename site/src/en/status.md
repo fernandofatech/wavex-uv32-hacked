@@ -11,6 +11,7 @@ What each version has been through. "On a radio" means a UV-32 flashed over the 
 
 | Version | Base | How it was tested |
 | --- | --- | --- |
+| hx4 (hx-9.2.2) | WaveX 9.0 | <span class="selo ok">yes, on a radio</span> |
 | hx3 (hx-9.2.1) | WaveX 9.0 | <span class="selo ok">yes, on a radio</span> |
 | hx2 (hx-9.1.1) | WaveX 9.0 | <span class="selo ok">yes, on a radio</span> |
 | hx1 (hx-9.0.1) | WaveX 9.0 | <span class="selo ok">yes, on a radio</span> |

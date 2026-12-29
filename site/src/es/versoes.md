@@ -12,9 +12,20 @@ Los archivos están en la [página de versiones de GitHub](https://github.com/fe
 
 | Versión | Fecha | Base | ¿Probada en un radio? |
 | --- | --- | --- | --- |
+| [hx4 (hx-9.2.2)](#hx4) | 28/12/2026 | WaveX 9.0 | <span class="selo ok">probada en un radio</span> |
 | [hx3 (hx-9.2.1)](#hx3) | 21/12/2026 | WaveX 9.0 | <span class="selo ok">probada en un radio</span> |
 | [hx2 (hx-9.1.1)](#hx2) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">probado en un radio</span> |
 | [hx1 (hx-9.0.1)](#hx1) | 19/12/2026 | WaveX 9.0 | <span class="selo ok">sí, por el cable con wx.py</span>; instalación desde el navegador <span class="selo beta">beta</span> |
+
+## hx4: dual watch y DTMF {#hx4}
+
+Correcciones de WaveX 9.3 traídas a la Hacked Edition. El formato de la configuración no cambia: puedes volver a la hx-9.2.1 sin perder nada.
+
+- **Dual watch:** después de oír el otro lado, la radio vuelve sola al lado que elegiste. El ruido ya no cambia de lado.
+- **DTMF:** los dígitos solo aparecen con señal de verdad, no con ruido.
+- **Archivo:** `wavex-uv32-9.0-hacked-edition-hx4.bin`, en la [versión hx-9.2.2](https://github.com/fernandofatech/wavex-uv32-hacked/releases/tag/hx-9.2.2). El paquete `idiomas-hx.lng` es el mismo.
+
+**Probada en un UV-32 real** por el cable: las 21 apps, VFO, canales, zonas, escaneo, dual y FM, con canales y zonas iguales antes y después. El bloqueo de cada región pasó en el emulador y ninguna prueba transmitió. Falta oír en el aire la vuelta del dual watch con dos estaciones.
 
 ## hx3: región de radioaficionado {#hx3}
 
