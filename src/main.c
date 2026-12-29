@@ -918,7 +918,7 @@ static inline const WxCfg *wxcfg(void)
 #error "WX_HACKED needs WX_PAGER=1"
 #endif
 #if WX_HACKED
-#define FW_TAG " HX3"                              /* Hacked Edition hx3, release hx-9.2.1 (credit: PU2TQF) */
+#define FW_TAG " HX4"                              /* Hacked Edition hx4, release hx-9.2.2 (credit: PU2TQF) */
 #else
 #define FW_TAG ""                                  /* test build letter ("" for a release) */
 #endif
@@ -1124,7 +1124,13 @@ static void of_fmt(char *b, int32_t s)             /* "+0.600", "-5.000", "+12.5
     *b++ = (char)('0' + k);
     *b = 0;
 }
+#ifndef NI
+#define NI __attribute__((noinline))
+#endif
+static uint8_t dw_away, dw_deaf, dw_real, dw_ret, dt_sig;   /* 9.3: on the side picked by hand (0) or on a visit; that side only
+                                                      has noise; how long it was really open; time left there; a signal now */
 static uint32_t dual, dw_phase, dw_cnt, dw_hit, dw_hold;   /* dual watch: see listen() */
+#define DW_STAY() (dw_away = 0, dw_hold = 100)      /* 9.3: somebody uses this side: it is the one to stay on */
 static uint32_t gps_keep, gps_on, tz12;                    /* GPS on all the time; running now; time zone + 12 hours */
 /* 8.5e (#17): 27-31 are the half-hour zones: Newfoundland (-3:30, with daylight time), +3:30, +4:30, +5:30, +9:30.
    tz_min(): the zone + 12 hours, in minutes. */
@@ -1680,6 +1686,7 @@ static void tx_start(void)
     ps_idle = 0;
     scanning = 0;
     dw_phase = 0;
+    dw_ret = 250;                                  /* 9.3: an answer on the side visited: stay for the next one */
     if (is_open)
         squelch(0);
     R32(GPIOC + BRR) = SPK;                        /* nothing from the radio's own speaker while talking */
@@ -3015,6 +3022,7 @@ static void side_act(uint32_t a)
 static void bump(uint32_t up)
 {
     entry = nentry = 0;
+    DW_STAY();
     if (mode == M_CH) {
         uint32_t tries = NCHAN;
         do
@@ -3285,7 +3293,7 @@ static void set_tick(void)
         if (w[i] != set_seen[i]) same_as_seen = 0;
         set_seen[i] = w[i];
     }
-    if (same_as_saved || !same_as_seen || scanning) {
+    if (same_as_saved || !same_as_seen || scanning || dw_away) {   /* 9.3: a dual watch visit is not a choice */
         set_quiet = 0;
         return;
     }
@@ -4487,6 +4495,8 @@ static void ab_switch(void)
     other.mode = mode;
     other.ch = ch;
     other.freq = freq;
+    dw_away = 0;                                   /* 9.3: this side is the one to come back to */
+    dw_hold = 100;
     ab ^= 1u;
     ch = c;
     freq = f;
@@ -8427,7 +8437,7 @@ static void t_modem_poll(void)
             text_hush = 20;
             squelch(0);
         }
-        if (flags & 0x0800u)                       /* a DTMF digit */
+        if ((flags & 0x0800u) && dt_sig && !dw_phase)   /* a DTMF digit (9.3: with a signal there, not on noise) */
             dtmf_got((rf_read(0x0B) >> 8) & 15u);
         if ((flags & 0x2000u) && t_rxact)
             while (t_rxi < (t_mdc ? 14u : 32u))
@@ -10264,7 +10274,7 @@ static void apps_launch(uint32_t i)
         break;
     case 5:
         dual ^= 1u;
-        dw_phase = dw_cnt = dw_hold = 0;
+        dw_phase = dw_cnt = dw_hold = dw_away = dw_deaf = 0;
         home_draw();                               /* back home, where the DUAL pill shows it */
         ln_clear(21);
         ln_str(0, dual ? "Dual watch on" : "Dual watch off");
@@ -11986,6 +11996,7 @@ static void tl_key(uint32_t k)
 
 static void on_key(uint32_t k)
 {
+    DW_STAY();
     if (ck_ring) {                                 /* any key: the timer alarm stops */
         ck_ring = 0;
         return;
@@ -12301,17 +12312,30 @@ static void key_beep(void)                         /* 9.0: Settings > Beep: the 
 }
 
 static uint8_t car_tone;                           /* 9.0c: a carrier is there and its tone or code not yet decided */
+static NI void dw_visit(void)                      /* 9.3: to the other side by itself, or back from it */
+{
+    uint32_t a = dw_away ^ 1u;
+    ab_switch();
+    t_bg_stop();                                   /* the home-screen modem/DTMF listener is set up again for the new side */
+    dw_away = (uint8_t)a;
+    dw_hold = 50;
+}
 static void listen(void)
 {
     uint32_t th = SQ_TH, want, car;
     if (dw_phase) {                                /* dual watch: a short look at the other side */
         uint32_t r = rf_read(0x67) & 0x1FFu;
-        dw_hit = sq_seen(r) ? dw_hit + 1 : 0;
-        if (dw_hit >= 2u) {                        /* a signal there: that side becomes the one in use */
-            ab_switch();
-            t_bg_stop();                           /* the home-screen modem/DTMF listener is set up again for the new side */
-            dw_hold = 150;
-        } else if (++dw_cnt >= (sq_fac ? 6u : 4u)) {       /* the chip's decision takes a little longer to come */
+        uint32_t s = sq_seen(r);
+        dw_hit = dw_cnt >= 2u && s ? dw_hit + 1u : 0;   /* 9.3: not the two readings after the hop (the chip's noise
+                                                      measure is still filling: it "opened" on nothing), then four in a row */
+        if (dw_hit >= 4u && !dw_deaf) {            /* a signal there: that side becomes the one in use */
+            dw_visit();
+            dw_ret = 40;                           /* 0.8 s for its squelch (and tone) to open */
+            dw_real = 0;
+        } else if (++dw_cnt >= 6u && (dw_deaf || !dw_hit) && (dw_deaf || dw_cnt >= 15u || r < sq_look(other_freq()) + 12u)) {
+            /* (a strong reading gets up to 0.3 s: the chip's decision can come late, #130) */
+            if (!s)
+                dw_deaf = 0;
             dw_phase = 0;
             rf_hop(rxf());
             if (t_armed)
@@ -12346,6 +12370,7 @@ static void listen(void)
     tone_lost = found ? 0 : tone_lost + (need && (f0c & tmask) ? 5u : 1u);   /* 9.0c: the other station's tail counts
                                                       five looks: a tone channel shuts at once, a code channel at the second */
     car_tone = (uint8_t)(need && car);
+    dt_sig = (uint8_t)(sq_fac ? (f0c >> 1) & 1u : car);   /* 9.3 */
     want = is_open;
     if (mon || (sql == 0 && !need))
         want = 1;
@@ -12426,9 +12451,16 @@ static void listen(void)
     if (dual && !scanning && !mon && sql && in_menu != SCR_HUNT && other_freq() != rxf()) {   /* 9.0d: not when the other
                                                       side is on this same frequency: with no tone or code of its own
                                                       it took over every signal this side's code had just kept out */
-        if (is_open)
-            dw_hold = 150;                         /* stay three seconds after a signal ends */
-        else if (dw_hold)
+        if (is_open) {
+            dw_hold = 50;                          /* stay a second after a signal ends (9.1, #130: was three) */
+            if (dw_real < 25u)
+                dw_real++;
+            else
+                dw_ret = 250;                      /* 9.3: a real call: five seconds to answer it, then back */
+        } else if (dw_away && !--dw_ret) {
+            dw_deaf = dw_real < 25u;               /* nothing opened: that side only looked busy */
+            dw_visit();
+        } else if (dw_hold)
             dw_hold--;
         else if (++dw_cnt >= (car_tone ? 50u : 15u)) {   /* every 300 ms of quiet (9.0c: a second for a carrier
                                                       whose tone or code is still being read) */
